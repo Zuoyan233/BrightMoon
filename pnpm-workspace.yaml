@@ -8,6 +8,9 @@ allowBuilds:
   workerd: true
 minimumReleaseAgeExclude:
   - astro@7.4.8
+  - '@cloudflare/workers-utils@0.61.0'
+  - miniflare@5.20261201.0-beta
+  - wrangler@4.171.0
 onlyBuiltDependencies:
   - '@parcel/watcher'
   - cn-font-split
