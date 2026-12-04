@@ -79,6 +79,7 @@ export const ru: Translation = {
 	[Key.systemMode]: "Системная",
 
 	[Key.more]: "Подробнее",
+	[Key.collapse]: "Свернуть",
 
 	[Key.author]: "Автор",
 	[Key.publishedAt]: "Опубликовано",

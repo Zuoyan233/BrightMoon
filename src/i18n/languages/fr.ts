@@ -80,6 +80,7 @@ export const fr: Translation = {
 	[Key.systemMode]: "Système",
 
 	[Key.more]: "Plus",
+	[Key.collapse]: "Réduire",
 
 	[Key.author]: "Auteur",
 	[Key.publishedAt]: "Publié le",

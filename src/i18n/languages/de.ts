@@ -79,6 +79,7 @@ export const de: Translation = {
 	[Key.systemMode]: "System",
 
 	[Key.more]: "Mehr",
+	[Key.collapse]: "Einklappen",
 
 	[Key.author]: "Autor",
 	[Key.publishedAt]: "Veröffentlicht am",
