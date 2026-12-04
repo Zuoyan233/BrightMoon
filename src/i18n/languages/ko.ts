@@ -79,6 +79,7 @@ export const ko: Translation = {
 	[Key.systemMode]: "시스템 설정",
 
 	[Key.more]: "더 보기",
+	[Key.collapse]: "접기",
 
 	[Key.author]: "작성자",
 	[Key.publishedAt]: "게시일",

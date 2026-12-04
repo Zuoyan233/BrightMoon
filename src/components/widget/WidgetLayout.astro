@@ -46,12 +46,17 @@ const className = Astro.props.class;
         isCollapsed && (
             <div class="expand-btn px-4 -mb-2">
                 <button class="btn-plain rounded-lg w-full h-9">
-                    <div class="text-[var(--btn-content)] flex items-center justify-center gap-2 -translate-x-2">
+                    <div class="btn-inner text-[var(--btn-content)] flex items-center justify-center gap-2 -translate-x-2">
                         <Icon
                             name="material-symbols:more-horiz"
-                            class="text-[1.75rem]"
+                            class="btn-icon-more text-[1.75rem]"
+                        />
+                        <Icon
+                            name="material-symbols:keyboard-arrow-up"
+                            class="btn-icon-collapse hidden text-[1.75rem]"
                         />{" "}
-                        {i18n(I18nKey.more)}
+                        <span class="btn-text btn-text-more">{i18n(I18nKey.more)}</span>
+                        <span class="btn-text btn-text-collapse hidden">{i18n(I18nKey.collapse)}</span>
                     </div>
                 </button>
             </div>
@@ -75,9 +80,18 @@ const className = Astro.props.class;
             const id = this.dataset.id;
             const btn = this.querySelector(".expand-btn");
             const wrapper = this.querySelector(`#${id}`);
+            const iconMore = this.querySelector(".btn-icon-more");
+            const iconCollapse = this.querySelector(".btn-icon-collapse");
+            const textMore = this.querySelector(".btn-text-more");
+            const textCollapse = this.querySelector(".btn-text-collapse");
+            let expanded = false;
             btn!.addEventListener("click", () => {
-                wrapper!.classList.remove("collapsed");
-                btn!.classList.add("hidden");
+                expanded = !expanded;
+                wrapper!.classList.toggle("collapsed", !expanded);
+                iconMore?.classList.toggle("hidden", expanded);
+                iconCollapse?.classList.toggle("hidden", !expanded);
+                textMore?.classList.toggle("hidden", expanded);
+                textCollapse?.classList.toggle("hidden", !expanded);
             });
         }
     }

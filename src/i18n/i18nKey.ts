@@ -70,6 +70,7 @@ enum I18nKey {
 
 	// 通用
 	more = "more",
+	collapse = "collapse",
 
 	// 文章元信息
 	author = "author",
