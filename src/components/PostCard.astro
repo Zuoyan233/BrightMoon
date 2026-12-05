@@ -228,69 +228,52 @@ const TAG_VISIBLE_LIMIT = 5;
 <style define:vars={{ coverWidth }}></style>
 
 <script>
-	const setupTagToggles = () => {
-		const containers = document.querySelectorAll<HTMLElement>(
-			".post-tags[data-tag-bound]",
-		);
+	const handleTagToggleClick = (event: MouseEvent) => {
+		const target = event.target instanceof Element ? event.target : null;
+		const toggle = target?.closest<HTMLElement>(".tag-toggle");
+		if (!toggle) return;
 
-		for (const container of containers) {
-			container.removeAttribute("data-tag-bound");
+		const container = toggle.closest<HTMLElement>(".post-tags");
+		if (!container) return;
+
+		event.preventDefault();
+		event.stopPropagation();
+
+		const isCollapsed =
+			container.getAttribute("data-tag-collapsed") === "true";
+		const limit = Number(toggle.dataset.visibleLimit ?? 5);
+		const items = container.querySelectorAll<HTMLElement>(".tag-item");
+
+		for (const [index, item] of items.entries()) {
+			if (index >= limit) {
+				item.classList.toggle("hidden", !isCollapsed);
+			}
 		}
 
-		for (const container of document.querySelectorAll<HTMLElement>(
-			".post-tags",
-		)) {
-			container.setAttribute("data-tag-bound", "");
+		container.setAttribute(
+			"data-tag-collapsed",
+			isCollapsed ? "false" : "true",
+		);
+		toggle.setAttribute("aria-expanded", isCollapsed ? "true" : "false");
 
-			const toggle = container.querySelector<HTMLElement>(".tag-toggle");
-			if (!toggle) continue;
+		const icon = toggle.querySelector<HTMLElement>(".tag-toggle-icon");
+		if (icon) {
+			icon.classList.toggle("rotate-180", isCollapsed);
+		}
 
-			const limit = Number(toggle.dataset.visibleLimit ?? 4);
-
-			toggle.addEventListener("click", (event) => {
-				event.preventDefault();
-				event.stopPropagation();
-
-				const isCollapsed =
-					container.getAttribute("data-tag-collapsed") === "true";
-				const items =
-					container.querySelectorAll<HTMLElement>(".tag-item");
-
-				for (const [index, item] of items.entries()) {
-					if (index >= limit) {
-						item.classList.toggle("hidden", !isCollapsed);
-					}
-				}
-
-				container.setAttribute(
-					"data-tag-collapsed",
-					isCollapsed ? "false" : "true",
-				);
-				toggle.setAttribute(
-					"aria-expanded",
-					isCollapsed ? "true" : "false",
-				);
-
-				const icon =
-					toggle.querySelector<HTMLElement>(".tag-toggle-icon");
-
-				if (icon) {
-					icon.classList.toggle("rotate-180", isCollapsed);
-				}
-
-				const label = isCollapsed
-					? toggle.dataset.labelHide
-					: toggle.dataset.labelShow;
-
-				if (label) {
-					toggle.setAttribute("aria-label", label);
-					toggle.setAttribute("title", label);
-				}
-			});
+		const label = isCollapsed
+			? toggle.dataset.labelHide
+			: toggle.dataset.labelShow;
+		if (label) {
+			toggle.setAttribute("aria-label", label);
+			toggle.setAttribute("title", label);
 		}
 	};
 
-	document.addEventListener("DOMContentLoaded", setupTagToggles);
-	document.addEventListener("swup:page:view", setupTagToggles);
-	document.addEventListener("brightmoon:page:loaded", setupTagToggles);
+	if (!(window as any).__tagToggleDelegationBound) {
+		(window as any).__tagToggleDelegationBound = true;
+		document.addEventListener("click", handleTagToggleClick, {
+			capture: true,
+		});
+	}
 </script>

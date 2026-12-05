@@ -876,6 +876,12 @@ const setup = () => {
 	});
 
 	window.swup.hooks.on("page:view", () => {
+		document.dispatchEvent(
+			new CustomEvent("swup:page:view", {
+				detail: { url: window.location.pathname },
+			}),
+		);
+
 		// hide the temp high element when the transition is done
 		const heightExtend = document.getElementById("page-height-extend");
 		if (heightExtend) {
