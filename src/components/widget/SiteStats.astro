@@ -236,10 +236,10 @@ const stats = [
 			return (
 				<div class="flex items-center justify-between px-2 py-2">
 					<div class="flex items-center gap-2.5 flex-1 min-w-0">
-						<div class="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] shrink-0">
+						<div class="w-7 h-7 rounded-lg flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) shrink-0">
 							<Icon name={stat.icon} class="text-base" />
 						</div>
-						<span class="text-75 font-medium text-sm break-words leading-tight">
+						<span class="text-75 font-medium text-sm wrap-break-word leading-tight">
 							{stat.label}
 						</span>
 					</div>

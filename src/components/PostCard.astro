@@ -51,7 +51,7 @@ const TAG_VISIBLE_LIMIT = 5;
 <!-- 文章卡片：包含标题、元数据、摘要、标签，以及可选的封面图或进入按钮 -->
 <div
 	class:list={[
-		"card-base flex flex-col-reverse md:flex-col w-full rounded-[var(--radius-large)] overflow-hidden relative",
+		"card-base flex flex-col-reverse md:flex-col w-full rounded-(--radius-large) overflow-hidden relative",
 		className,
 	]}
 	style={style}
@@ -61,8 +61,8 @@ const TAG_VISIBLE_LIMIT = 5;
 		class:list={[
 			"pl-6 md:pl-9 pr-6 md:pr-2 pt-6 md:pt-7 pb-6 relative",
 			{
-				"w-full md:w-[calc(100%_-_3.25rem_-_0.75rem)]": !hasCover,
-				"w-full md:w-[calc(100%_-_var(--coverWidth)_-_0.75rem)]":
+				"w-full md:w-[calc(100%-3.25rem-0.75rem)]": !hasCover,
+				"w-full md:w-[calc(100%-var(--coverWidth)-0.75rem)]":
 					hasCover,
 			},
 		]}
@@ -71,18 +71,18 @@ const TAG_VISIBLE_LIMIT = 5;
 		<a
 			href={url}
 			class="transition group w-full block font-bold mb-3 text-3xl text-90
-        hover:text-[var(--primary)] dark:hover:text-[var(--primary)]
-        active:text-[var(--title-active)] dark:active:text-[var(--title-active)]
-        before:w-1 before:h-5 before:rounded-lg before:bg-[var(--primary)]
+        hover:text-(--primary) dark:hover:text-(--primary)
+        active:text-(--title-active) dark:active:text-(--title-active)
+        before:w-1 before:h-5 before:rounded-lg before:bg-(--primary)
         before:absolute
-        before:top-[2.35rem] before:left-[1.125rem] before:hidden md:before:block"
+        before:top-[2.35rem] before:left-4.5 before:hidden md:before:block"
 		>
 			<!-- 置顶图标 -->
 			{pinned && (
 				<Icon
 					name="material-symbols:push-pin"
 					is:inline
-					class="inline text-[var(--primary)] text-2xl mr-2 -translate-y-0.5"
+					class="inline text-(--primary) text-2xl mr-2 -translate-y-0.5"
 				/>
 			)}
 			<!-- 加密图标 -->
@@ -90,20 +90,20 @@ const TAG_VISIBLE_LIMIT = 5;
 				<Icon
 					name="material-symbols:lock-outline"
 					is:inline
-					class="inline text-[var(--primary)] text-2xl mr-2 -translate-y-0.5"
+					class="inline text-(--primary) text-2xl mr-2 -translate-y-0.5"
 				/>
 			)}
 			{title}
 			<!-- 移动端：始终显示的右箭头 -->
 			<Icon
 				is:inline
-				class="inline text-[2rem] text-[var(--btn-content)] md:hidden translate-y-0.5 absolute"
+				class="inline text-[2rem] text-(--btn-content) md:hidden translate-y-0.5 absolute"
 				name="material-symbols:chevron-right-rounded"
 			/>
 			<!-- 桌面端：hover 时淡入的右箭头 -->
 			<Icon
 				is:inline
-				class="text-[var(--primary)] text-[2rem] transition hidden md:inline absolute translate-y-0.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0"
+				class="text-(--primary) text-[2rem] transition hidden md:inline absolute translate-y-0.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0"
 				name="material-symbols:chevron-right-rounded"
 			/>
 		</a>
@@ -145,7 +145,7 @@ const TAG_VISIBLE_LIMIT = 5;
 							"tag-item",
 							{ hidden: index >= TAG_VISIBLE_LIMIT },
 							siteConfig.tagStyle?.useNewStyle
-								? "link-lg transition text-60 text-xs font-medium px-2 py-1 rounded-lg hover:text-[var(--primary)] dark:hover:text-[var(--primary)] active:text-[var(--primary)] dark:active:text-[var(--primary)] group/tag whitespace-nowrap"
+								? "link-lg transition text-60 text-xs font-medium px-2 py-1 rounded-lg hover:text-(--primary) dark:hover:text-(--primary) active:text-(--primary) dark:active:text-(--primary) group/tag whitespace-nowrap"
 								: "btn-regular h-6 text-xs px-2 rounded-lg",
 						]}
 						aria-label={`View all posts tagged with ${tag.trim()}`}
@@ -161,7 +161,7 @@ const TAG_VISIBLE_LIMIT = 5;
 			{tags && tags.length > TAG_VISIBLE_LIMIT ? (
 				<button
 					type="button"
-					class="tag-toggle btn-regular text-[var(--btn-content)] h-6 text-xs px-2 rounded-lg"
+					class="tag-toggle btn-regular text-(--btn-content) dark:text-75 h-6 text-xs px-2 rounded-lg"
 					aria-label={i18n(I18nKey.showAllTags)}
 					title={i18n(I18nKey.showAllTags)}
 					aria-expanded="false"
@@ -187,7 +187,7 @@ const TAG_VISIBLE_LIMIT = 5;
 			class:list={[
 				"group",
 				"max-h-[20vh] md:max-h-none mx-4 mt-4 -mb-2 md:mb-0 md:mx-0 md:mt-0",
-				"md:w-[var(--coverWidth)] relative md:absolute md:top-3 md:bottom-3 md:right-3 rounded-xl overflow-hidden active:scale-95",
+				"md:w-(--coverWidth) relative md:absolute md:top-3 md:bottom-3 md:right-3 rounded-xl overflow-hidden active:scale-95",
 			]}
 		>
 			<div class="absolute pointer-events-none z-10 w-full h-full group-hover:bg-black/30 group-active:bg-black/50 transition" />
@@ -203,6 +203,7 @@ const TAG_VISIBLE_LIMIT = 5;
 				basePath={getFileDirFromPath(entry.filePath || "")}
 				alt="Cover Image of the Post"
 				class="w-full h-full"
+				imgClass="group-hover:scale-105 transition-transform duration-300"
 			/>
 		</a>
 	)}
@@ -212,21 +213,18 @@ const TAG_VISIBLE_LIMIT = 5;
 		<a
 			href={url}
 			aria-label={title}
-			class="!hidden md:!flex btn-regular w-[3.25rem]
-         absolute right-3 top-3 bottom-3 rounded-xl bg-[var(--enter-btn-bg)]
-         hover:bg-[var(--enter-btn-bg-hover)] active:bg-[var(--enter-btn-bg-active)] active:scale-95"
+			class="hidden! md:flex! btn-regular w-13
+         absolute right-3 top-3 bottom-3 rounded-xl bg-(--enter-btn-bg)
+         hover:bg-(--enter-btn-bg-hover) active:bg-(--enter-btn-bg-active) active:scale-95"
 		>
 			<Icon
 				name="material-symbols:chevron-right-rounded"
 				is:inline
-				class="transition text-[var(--btn-content)] text-4xl mx-auto"
+				class="transition text-(--btn-content) text-4xl mx-auto"
 			/>
 		</a>
 	)}
 </div>
-<!-- 移动端卡片分隔线 -->
-<div class="transition border-t-[1px] border-dashed mx-6 border-black/10 dark:border-white/[0.15] last:border-t-0 md:hidden"></div>
-
 <style define:vars={{ coverWidth }}></style>
 
 <script>

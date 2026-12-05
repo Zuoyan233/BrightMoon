@@ -661,7 +661,7 @@ $: if (isMounted && (hue || hue === 0)) {
 	<!-- 标题 -->
 	<div class="flex flex-row gap-2 mb-3 items-center justify-between">
 		<div class="flex gap-2 font-bold text-lg text-90 transition relative ml-3
-			before:w-1 before:h-4 before:rounded-lg before:bg-[var(--primary)]
+			before:w-1 before:h-4 before:rounded-lg before:bg-(--primary)
 			before:absolute before:-left-3 before:top-[0.33rem]"
 		>
 			{i18n(I18nKey.appearance)}
@@ -672,7 +672,7 @@ $: if (isMounted && (hue || hue === 0)) {
 	<div class="mb-3">
 		<div class="flex flex-row gap-2 mb-2 items-center justify-between">
 			<div class="flex items-center gap-2">
-				<Icon icon="material-symbols:colorize-outline" class="text-[var(--btn-content)] text-lg" />
+				<Icon icon="material-symbols:colorize-outline" class="text-(--btn-content) text-lg" />
 				<span class="text-base font-bold text-75">
 					{i18n(I18nKey.themeColor)}
 				</span>
@@ -680,12 +680,12 @@ $: if (isMounted && (hue || hue === 0)) {
 			<div class="flex gap-1">
 				<button aria-label="Reset to Default" class="btn-regular w-7 h-7 rounded-lg active:scale-90"
 					class:opacity-0={hue === defaultHue} class:pointer-events-none={hue === defaultHue} on:click={resetHue}>
-					<div class="text-[var(--btn-content)]">
+					<div class="text-(--btn-content)">
 						<Icon icon="fa6-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
 					</div>
 				</button>
-				<div id="hueValue" class="transition bg-[var(--btn-regular-bg)] w-10 h-7 rounded-lg flex justify-center
-					font-bold text-sm items-center text-[var(--btn-content)]">
+				<div id="hueValue" class="transition bg-(--btn-regular-bg) w-10 h-7 rounded-lg flex justify-center
+					font-bold text-sm items-center text-(--btn-content)">
 					{hue}
 				</div>
 			</div>
@@ -700,14 +700,14 @@ $: if (isMounted && (hue || hue === 0)) {
 	<!-- 樱花特效开关 -->
 	<div class="mb-3 flex items-center justify-between">
 		<div class="flex items-center gap-2">
-			<Icon icon="material-symbols:filter-vintage-outline" class="text-[var(--btn-content)] text-lg" />
+			<Icon icon="material-symbols:filter-vintage-outline" class="text-(--btn-content) text-lg" />
 			<span class="text-base font-bold text-75">
 				{i18n(I18nKey.sakuraEffect)}
 			</span>
 		</div>
 		<button
 			class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300
-				focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:ring-offset-1"
+				focus:outline-none focus:ring-2 focus:ring-(--primary) focus:ring-offset-1"
 			class:bg-[var(--primary)]={sakuraEnabled}
 			class:bg-neutral-300={!sakuraEnabled}
 			class:dark:bg-neutral-600={!sakuraEnabled}
@@ -729,14 +729,14 @@ $: if (isMounted && (hue || hue === 0)) {
 	<!-- 水波纹特效开关 -->
 	<div class="mb-3 flex items-center justify-between">
 		<div class="flex items-center gap-2">
-			<Icon icon="material-symbols:waves" class="text-[var(--btn-content)] text-lg" />
+			<Icon icon="material-symbols:waves" class="text-(--btn-content) text-lg" />
 			<span class="text-base font-bold text-75">
 				{i18n(I18nKey.wavesEffect)}
 			</span>
 		</div>
 		<button
 			class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300
-				focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:ring-offset-1"
+				focus:outline-none focus:ring-2 focus:ring-(--primary) focus:ring-offset-1"
 			class:bg-[var(--primary)]={wavesEnabled}
 			class:bg-neutral-300={!wavesEnabled}
 			class:dark:bg-neutral-600={!wavesEnabled}
@@ -757,14 +757,14 @@ $: if (isMounted && (hue || hue === 0)) {
 	<!-- 水波纹性能模式开关 -->
 	<div class="mb-3 flex items-center justify-between pl-4">
 		<div class="flex items-center gap-2">
-			<Icon icon="material-symbols:speed-outline" class="text-[var(--btn-content)] text-lg" />
+			<Icon icon="material-symbols:speed-outline" class="text-(--btn-content) text-lg" />
 			<span class="text-base font-bold text-75">
 				{i18n(I18nKey.wavesPerformanceMode)}
 			</span>
 		</div>
 		<button
 			class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300
-				focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:ring-offset-1"
+				focus:outline-none focus:ring-2 focus:ring-(--primary) focus:ring-offset-1"
 			class:bg-[var(--primary)]={wavesPerformanceMode}
 			class:bg-neutral-300={!wavesPerformanceMode}
 			class:dark:bg-neutral-600={!wavesPerformanceMode}
@@ -787,14 +787,14 @@ $: if (isMounted && (hue || hue === 0)) {
 	<!-- 横幅显示开关 -->
 	<div class="mb-3 flex items-center justify-between">
 		<div class="flex items-center gap-2">
-			<Icon icon="material-symbols:text-fields-outline" class="text-[var(--btn-content)] text-lg" />
+			<Icon icon="material-symbols:text-fields-outline" class="text-(--btn-content) text-lg" />
 			<span class="text-base font-bold text-75">
 				{i18n(I18nKey.homeText)}
 			</span>
 		</div>
 		<button
 			class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300
-				focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:ring-offset-1"
+				focus:outline-none focus:ring-2 focus:ring-(--primary) focus:ring-offset-1"
 			class:bg-[var(--primary)]={homeTextEnabled}
 			class:bg-neutral-300={!homeTextEnabled}
 			class:dark:bg-neutral-600={!homeTextEnabled}
@@ -815,7 +815,7 @@ $: if (isMounted && (hue || hue === 0)) {
 {#if showWallpaperSection}
 		<!-- 壁纸模式选择 -->
 		 <div class="flex items-center gap-2 mb-3">
-				<Icon icon="material-symbols:wallpaper" class="text-[var(--btn-content)] text-lg" />
+				<Icon icon="material-symbols:wallpaper" class="text-(--btn-content) text-lg" />
 				<span class="text-base font-bold text-75">
 					{i18n(I18nKey.wallpaperMode)}
 				</span>
@@ -890,7 +890,7 @@ $: if (isMounted && (hue || hue === 0)) {
 		<!-- 横幅位置选择（banner / fullscreen-banner 模式） -->
 		<div>
 			<div class="flex items-center gap-2 mb-3">
-				<Icon icon="material-symbols:vertical-align-center" class="text-[var(--btn-content)] text-lg" />
+				<Icon icon="material-symbols:vertical-align-center" class="text-(--btn-content) text-lg" />
 				<span class="text-base font-bold text-75">
 					{i18n(I18nKey.wallpaperPosition)}
 				</span>
@@ -951,7 +951,7 @@ $: if (isMounted && (hue || hue === 0)) {
 		<!-- 壁纸位置选择（全屏壁纸模式） -->
 		<div>
 			<div class="flex items-center gap-2 mb-3">
-				<Icon icon="material-symbols:vertical-align-center" class="text-[var(--btn-content)] text-lg" />
+				<Icon icon="material-symbols:vertical-align-center" class="text-(--btn-content) text-lg" />
 				<span class="text-base font-bold text-75">
 					{i18n(I18nKey.wallpaperPosition)}
 				</span>
@@ -1011,14 +1011,14 @@ $: if (isMounted && (hue || hue === 0)) {
 {#if showWallpaperSection && currentWallpaperMode === WALLPAPER_FULLSCREEN}
 		<!-- 壁纸透明度 -->
 		<div class="flex items-center gap-2 mb-2">
-			<Icon icon="material-symbols:opacity" class="text-[var(--btn-content)] text-lg" />
+			<Icon icon="material-symbols:opacity" class="text-(--btn-content) text-lg" />
 			<span class="text-base font-bold text-75">
 				{i18n(I18nKey.wallpaperOpacity)}
 			</span>
 			<div class="ml-auto flex gap-1">
 				<button aria-label="Reset to Default" class="btn-regular w-7 h-7 rounded-lg active:scale-90"
 					class:opacity-0={currentWallpaperOpacity === defaultWallpaperOpacity} class:pointer-events-none={currentWallpaperOpacity === defaultWallpaperOpacity} on:click={resetWallpaperOpacity}>
-					<div class="text-[var(--btn-content)]">
+					<div class="text-(--btn-content)">
 						<Icon icon="fa6-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
 					</div>
 				</button>
@@ -1032,26 +1032,26 @@ $: if (isMounted && (hue || hue === 0)) {
 				aria-valuemin="20" aria-valuemax="100"
 				on:mousedown={(e) => handleSliderStart(e, "opacity")}
 			>
-				<div data-fill class="h-full rounded select-none bg-[var(--primary)]"
+				<div data-fill class="h-full rounded select-none bg-(--primary)"
 					style="width: {sliderFillPercent('opacity')}%"
 				></div>
 			</div>
-			<div id="opacityValue" class="ignore transition bg-[var(--btn-regular-bg)] w-10 h-7 rounded-lg flex justify-center
-				font-bold text-xs items-center text-[var(--btn-content)]">
+			<div id="opacityValue" class="ignore transition bg-(--btn-regular-bg) w-10 h-7 rounded-lg flex justify-center
+				font-bold text-xs items-center text-(--btn-content)">
 				{currentWallpaperOpacity}%
 			</div>
 		</div>
 
 		<!-- 壁纸模糊程度 -->
 		<div class="flex items-center gap-2 mb-2">
-			<Icon icon="material-symbols:blur-on" class="text-[var(--btn-content)] text-lg" />
+			<Icon icon="material-symbols:blur-on" class="text-(--btn-content) text-lg" />
 			<span class="text-base font-bold text-75">
 				{i18n(I18nKey.wallpaperBlur)}
 			</span>
 			<div class="ml-auto flex gap-1">
 				<button aria-label="Reset to Default" class="btn-regular w-7 h-7 rounded-lg active:scale-90"
 					class:opacity-0={currentWallpaperBlur === defaultWallpaperBlur} class:pointer-events-none={currentWallpaperBlur === defaultWallpaperBlur} on:click={resetWallpaperBlur}>
-					<div class="text-[var(--btn-content)]">
+					<div class="text-(--btn-content)">
 						<Icon icon="fa6-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
 					</div>
 				</button>
@@ -1065,26 +1065,26 @@ $: if (isMounted && (hue || hue === 0)) {
 				aria-valuemin="0" aria-valuemax="100"
 				on:mousedown={(e) => handleSliderStart(e, "blur")}
 			>
-				<div data-fill class="h-full rounded select-none bg-[var(--primary)]"
+				<div data-fill class="h-full rounded select-none bg-(--primary)"
 					style="width: {sliderFillPercent('blur')}%"
 				></div>
 			</div>
-			<div id="blurValue" class="ignore transition bg-[var(--btn-regular-bg)] w-10 h-7 rounded-lg flex justify-center
-				font-bold text-xs items-center text-[var(--btn-content)]">
+			<div id="blurValue" class="ignore transition bg-(--btn-regular-bg) w-10 h-7 rounded-lg flex justify-center
+				font-bold text-xs items-center text-(--btn-content)">
 				{currentWallpaperBlur}%
 			</div>
 		</div>
 
 		<!-- 卡片透明度 -->
 		<div class="flex items-center gap-2 mb-2">
-			<Icon icon="material-symbols:layers-outline" class="text-[var(--btn-content)] text-lg" />
+			<Icon icon="material-symbols:layers-outline" class="text-(--btn-content) text-lg" />
 			<span class="text-base font-bold text-75">
 				{i18n(I18nKey.cardOpacity)}
 			</span>
 			<div class="ml-auto flex gap-1">
 				<button aria-label="Reset to Default" class="btn-regular w-7 h-7 rounded-lg active:scale-90"
 					class:opacity-0={currentCardOpacity === defaultCardOpacity} class:pointer-events-none={currentCardOpacity === defaultCardOpacity} on:click={resetCardOpacity}>
-					<div class="text-[var(--btn-content)]">
+					<div class="text-(--btn-content)">
 						<Icon icon="fa6-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
 					</div>
 				</button>
@@ -1098,12 +1098,12 @@ $: if (isMounted && (hue || hue === 0)) {
 				aria-valuemin="20" aria-valuemax="100"
 				on:mousedown={(e) => handleSliderStart(e, "cardOpacity")}
 			>
-				<div data-fill class="h-full rounded select-none bg-[var(--primary)]"
+				<div data-fill class="h-full rounded select-none bg-(--primary)"
 					style="width: {sliderFillPercent('cardOpacity')}%"
 				></div>
 			</div>
-			<div id="cardOpacityValue" class="ignore transition bg-[var(--btn-regular-bg)] w-10 h-7 rounded-lg flex justify-center
-				font-bold text-xs items-center text-[var(--btn-content)]">
+			<div id="cardOpacityValue" class="ignore transition bg-(--btn-regular-bg) w-10 h-7 rounded-lg flex justify-center
+				font-bold text-xs items-center text-(--btn-content)">
 				{currentCardOpacity}%
 			</div>
 		</div>
@@ -1114,7 +1114,7 @@ $: if (isMounted && (hue || hue === 0)) {
 <!-- 导航栏透明模式选择（banner / fullscreen-banner 模式时显示） -->
 <div class="mb-4 transition-all duration-300">
 	<div class="flex items-center gap-2 mb-3">
-		<Icon icon="material-symbols:menu-rounded" class="text-[var(--btn-content)] text-lg" />
+		<Icon icon="material-symbols:menu-rounded" class="text-(--btn-content) text-lg" />
 		<span class="text-base font-bold text-75">
 			{i18n(I18nKey.navbarTransparentMode)}
 		</span>
@@ -1174,7 +1174,7 @@ $: if (isMounted && (hue || hue === 0)) {
 <div class="hidden lg:block">
 	<div class="flex items-center gap-2 mb-3">
 	<div class="flex items-center gap-2">
-		<Icon icon="material-symbols:grid-view-outline" class="text-[var(--btn-content)] text-lg" />
+		<Icon icon="material-symbols:grid-view-outline" class="text-(--btn-content) text-lg" />
 		<span class="text-base font-bold text-75">
 			{i18n(I18nKey.postListLayout)}
 		</span>

@@ -21,7 +21,7 @@ const initialLayoutClass = defaultLayout === "grid" ? "grid-mode" : "list-mode";
 
 <div
 	id="post-list-container"
-	class={`transition-all duration-300 ease-in-out rounded-[var(--radius-large)] bg-[var(--card-bg)] md:bg-transparent mb-4 ${initialLayoutClass}`}
+	class={`transition-all duration-300 ease-in-out rounded-(--radius-large) bg-(--card-bg) md:bg-transparent mb-4 ${initialLayoutClass}`}
 	data-default-layout={defaultLayout}
 	data-both-sidebars={isBothSidebars}
 >
@@ -223,6 +223,7 @@ const initialLayoutClass = defaultLayout === "grid" ? "grid-mode" : "list-mode";
 </script>
 
 <style>
+	@reference "../styles/main.css";
 	/* 基础容器 */
 	#post-list-container {
 		min-height: 200px;

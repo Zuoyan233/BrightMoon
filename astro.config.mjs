@@ -2,10 +2,10 @@ import cloudflare from "@astrojs/cloudflare";
 import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
 import svelte, { vitePreprocess } from "@astrojs/svelte";
-import tailwind from "@astrojs/tailwind";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import swup from "@swup/astro";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
@@ -52,9 +52,6 @@ export default defineConfig({
 	adapter,
 
 	integrations: [
-		tailwind({
-			nesting: true,
-		}),
 		swup({
 			theme: false,
 			animationClass: "transition-swup-",
@@ -188,6 +185,7 @@ export default defineConfig({
 		}),
 	},
 	vite: {
+		plugins: [tailwindcss()],
 		build: {
 			// 将 CSS 压缩器从默认的 lightningcss 改为 esbuild，因为 lightningcss 不支持 Nesting (`&`) 语法
 			cssMinify: "esbuild",

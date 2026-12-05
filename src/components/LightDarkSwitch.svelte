@@ -50,7 +50,7 @@ function getButtonIcon(): string {
 
 // 获取当前主题的图标类名
 function getButtonIconClass(): string {
-	return "text-[1.25rem] transition-all duration-250 ease-in-out text-75 group-hover:text-[var(--primary)]";
+	return "text-[1.25rem] transition-all duration-250 ease-in-out text-75 group-hover:text-(--primary)";
 }
 
 // 切换主题面板显示状态
@@ -145,23 +145,23 @@ onDestroy(() => {
 	<div
 		bind:this={themePanel}
 		id="theme-panel"
-		class="float-panel-closed absolute top-[4.38rem] right-0 z-50 w-48 rounded-[var(--radius-large)] shadow-lg p-3"
+		class="float-panel-closed absolute top-[4.38rem] right-0 z-50 w-48 rounded-(--radius-large) shadow-lg p-3"
 	>
-		<div class="ignore grid grid-cols-1 gap-1">
+		<div class="ignore grid grid-cols-1 gap-2">
 			{#each themeOptions as option}
 				<button
 					class="group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-300 text-left w-full
 						{currentMode === option.mode
-							? 'bg-[var(--btn-plain-bg-hover)]'
-							: 'hover:bg-[var(--btn-plain-bg-hover)]'}"
+							? 'bg-(--btn-plain-bg-hover)'
+							: 'hover:bg-(--btn-plain-bg-hover)'}"
 					onclick={() => selectTheme(option.mode)}
 				>
 					<Icon
 						icon={option.icon}
-						class={'text-xl transition-all duration-300' + (currentMode === option.mode ? ' text-[var(--primary)]' : ' text-75 group-hover:text-[var(--primary)]')}
+						class={'text-xl transition-all duration-300' + (currentMode === option.mode ? ' text-(--primary)' : ' text-75 group-hover:text-(--primary)')}
 					/>
 					<span
-						class={'text-base font-bold transition-all duration-300' + (currentMode === option.mode ? ' text-[var(--primary)] font-bold' : ' text-75 group-hover:text-[var(--primary)]')}
+						class={'text-base font-bold transition-all duration-300' + (currentMode === option.mode ? ' text-(--primary) font-bold' : ' text-75 group-hover:text-(--primary)')}
 					>
 						{i18n(option.labelKey)}
 					</span>

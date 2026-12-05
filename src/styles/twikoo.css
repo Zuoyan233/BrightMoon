@@ -1,6 +1,7 @@
 /*
  * 评论样式
  */
+@reference "./main.css";
 
 /* 评论标题 */
 :root {
@@ -15,7 +16,7 @@ html.dark {
 
 /* 评论标题 */
 .tk-comments {
-	@apply text-[var(--tk-text)];
+	@apply text-(--tk-text);
 }
 
 /* 提交按钮 */
@@ -32,7 +33,7 @@ html.dark {
 
 /* 文本域输入框 */
 .twikoo .tk-row .tk-col .tk-input textarea {
-	@apply rounded-[var(--radius-large)] py-4 px-6 !min-h-[150px] focus:border-[var(--primary)];
+	@apply rounded-(--radius-large) py-4 px-6 min-h-[150px]! focus:border-(--primary);
 }
 
 /* 元数据输入框 */
@@ -66,14 +67,28 @@ html.dark {
 
 /* 操作按钮行 */
 .tk-row.actions {
-	@apply w-full !ml-0 !mt-0;
+	@apply w-full ml-0! mt-0!;
 	.__markdown {
-		@apply !hidden;
+		@apply hidden!;
 	}
 	.tk-preview,
 	.tk-send,
 	.tk-cancel {
-		@apply border-none rounded-lg px-3 py-0 h-8 !bg-[var(--btn-regular-bg-active)] disabled:!bg-[var(--btn-regular-bg)] !text-[var(--btn-content)] disabled:!text-[#ffffffa1];
+		@apply border-none rounded-lg px-3 py-0 h-8 bg-(--btn-regular-bg-active) disabled:bg-(--btn-regular-bg)! text-(--btn-content)! disabled:text-[#ffffffa1]!;
+		&:focus:not(:disabled) {
+			background-color: var(--btn-regular-bg-active) !important;
+			color: var(--btn-content) !important;
+			border: none !important;
+		}
+		&:hover:not(:disabled),
+		&:focus-visible:not(:disabled) {
+			background-color: var(--btn-plain-bg-hover) !important;
+			color: var(--btn-content) !important;
+			border: none !important;
+		}
+		&:active:not(:disabled) {
+			background-color: var(--btn-regular-bg) !important;
+		}
 	}
 }
 
@@ -84,15 +99,15 @@ html.dark {
 		fill: var(--primary);
 	}
 	.__comments svg {
-		@apply fill-[var(--primary)];
+		@apply fill-(--primary);
 	}
 }
 
 /* 评论 */
 .tk-comment {
-	@apply border-[1px] border-[rgba(144,147,153,0.31)] p-4 rounded-2xl hover:shadow-lg dark:hover:shadow-white/30 transition-all duration-300;
+	@apply border border-[rgba(144,147,153,0.31)] p-4 rounded-2xl hover:shadow-lg dark:hover:shadow-white/30 transition-all duration-300;
 	.tk-action-icon svg path {
-		@apply fill-[var(--primary)];
+		@apply fill-(--primary);
 	}
 
 	.tk-action button svg path {
@@ -103,29 +118,29 @@ html.dark {
 /* 操作按钮 */
 .tk-action {
 	.tk-action-count {
-		@apply text-[var(--btn-content)];
+		@apply text-(--btn-content);
 	}
 }
 
 /* 元数据标签 */
 .twikoo .tk-meta .tk-tag {
-	@apply border-none rounded-lg text-[var(--btn-content)];
+	@apply border-none rounded-lg text-(--btn-content);
 }
 
 /* 元数据标签 - 绿色 */
 .twikoo .tk-meta .tk-tag-green {
-	@apply bg-[var(--btn-regular-bg)] dark:bg-[var(--primary)] dark:text-[var(--deep-text)];
+	@apply bg-(--btn-regular-bg) dark:bg-(--primary) dark:text-(--deep-text);
 }
 
 /* 评论内容 */
 .tk-content,
 .tk-preview-container {
 	img {
-		@apply inline !align-bottom;
+		@apply inline align-bottom!;
 	}
 
 	a {
-		@apply underline text-[var(--primary)] font-medium;
+		@apply underline text-(--primary) font-medium;
 	}
 
 	.tk-ruser {
@@ -133,18 +148,18 @@ html.dark {
 	}
 
 	:not(pre) > code {
-		@apply bg-[var(--inline-code-bg)] rounded-lg text-[--inline-code-color] px-1 py-0.5 font-bold;
+		@apply bg-(--inline-code-bg) rounded-lg text-(--inline-code-color) px-1 py-0.5 font-bold;
 	}
 
 	li {
-		@apply before:content-["•"] before:text-[var(--primary)];
+		@apply before:content-["•"] before:text-(--primary);
 	}
 }
 
 /* 回复评论 */
 .tk-replies {
 	.tk-comment {
-		@apply bg-[var(--page-bg)];
+		@apply bg-(--page-bg);
 		.tk-content {
 			> span:first-of-type {
 				@apply text-xs;
@@ -156,12 +171,12 @@ html.dark {
 /* 代码块 */
 .twikoo .code-block {
 	pre {
-		@apply !rounded-xl;
+		@apply rounded-xl!;
 	}
 
 	/* 代码块 - 回退 */
 	pre:not([class]) {
-		@apply bg-[var(--codeblock-bg)] overflow-auto p-2 text-[var(--code-block-text)];
+		@apply bg-(--codeblock-bg) overflow-auto p-2 text-(--code-block-text);
 	}
 
 	.copy-btn-icon.copy-btn-icon {
@@ -172,17 +187,15 @@ html.dark {
 
 .tk-expand-wrap .tk-expand,
 .tk-collapse-wrap .tk-expand {
-	@apply hover:rounded-lg mt-1 hover:bg-[var(--btn-plain-bg-hover)];
+	@apply hover:rounded-lg mt-1 hover:bg-(--btn-plain-bg-hover);
 }
 
 .card-base {
 	overflow: visible;
 }
 
-/* Twikoo 操作按钮样式 */
 html:root:root .tk-action-icon,
 html:root:root .tk-owo,
-html:root:root .tk-submit,
 html:root:root .tk-cancel,
 html:root:root .tk-preview,
 html:root:root .tk-admin,
@@ -210,12 +223,15 @@ html:root:root .tk-edit {
 	z-index: 100;
 }
 
-.twikoo .tk-sort-item {
-	@apply font-normal !text-[var(--btn-content)] dark:!text-[oklch(0.75_0.1_var(--hue))];
+.twikoo .tk-sort-item,
+.twikoo .tk-sort-item:hover,
+.twikoo .tk-sort-item:focus,
+.twikoo .tk-sort-item.__active {
+	@apply font-normal text-(--btn-content)! dark:text-[oklch(0.75_0.1_var(--hue))]!;
 }
 
 .twikoo .tk-sort-item.__active {
-	@apply border-none rounded-lg px-3 py-0 h-8 bg-[oklch(0.85_0.08_var(--hue))];
+	@apply border-none rounded-lg px-3 py-0 h-8 bg-(--btn-regular-bg-active)!;
 }
 
 html.dark .twikoo .tk-sort-item.__active {

@@ -1416,7 +1416,7 @@ onDestroy(() => {
 {#if musicPlayerConfig.enable}
 <div class="pb-4 card-base {className}">
     <div class="font-bold transition text-lg text-90 relative ml-8 mt-4 mb-2 flex items-center justify-between pr-4
-        before:w-1 before:h-4 before:rounded-lg before:bg-[var(--primary)]
+        before:w-1 before:h-4 before:rounded-lg before:bg-(--primary)
         before:absolute before:left-[-16px] before:top-[5.5px]">
         <span>{i18n(Key.musicPlayer)}</span>
         {#if !isLocalMode}
@@ -1441,10 +1441,10 @@ onDestroy(() => {
     <div class="px-4 mb-2" transition:slide={{ duration: 200, axis: 'y' }}>
         <div bind:this={settingsPanel} class="rounded-lg p-3 bg-[oklch(0.95_0.025_var(--hue))] dark:bg-[oklch(0.33_0.035_var(--hue))] space-y-3">
 			<div class="flex items-center gap-2">
-					<label for="mp-settings-type" class="text-sm text-[var(--primary)] dark:text-75 w-16 shrink-0">{settingsTypeLabel}</label>
+					<label for="mp-settings-type" class="text-sm text-(--primary) dark:text-75 w-16 shrink-0">{settingsTypeLabel}</label>
 					<select id="mp-settings-type" value={settingsType}
 							onchange={(e) => updateSettingsType(e.currentTarget.value)}
-							class="mp-select flex-1 text-sm px-2 py-1.5 rounded-lg bg-[var(--card-bg)] border border-[var(--line-divider)] text-75 focus:outline-none focus:border-[var(--primary)] transition-colors">
+							class="mp-select flex-1 text-sm px-2 py-1.5 rounded-lg bg-(--card-bg) border border-(--line-divider) text-75 focus:outline-none focus:border-(--primary) transition-colors">
 						<option value="playlist">{settingsPlaylistLabel}</option>
 						<option value="song">{settingsSongLabel}</option>
 						<option value="album">{settingsAlbumLabel}</option>
@@ -1452,20 +1452,20 @@ onDestroy(() => {
 					</select>
 			</div>
             <div class="flex items-center gap-2">
-                <label for="mp-settings-id" class="text-sm text-[var(--btn-content)] dark:text-75 w-16 shrink-0">{settingsIdLabel}</label>
+                <label for="mp-settings-id" class="text-sm text-(--btn-content) dark:text-75 w-16 shrink-0">{settingsIdLabel}</label>
                 <input id="mp-settings-id" type="text" bind:value={settingsId}
                        onchange={() => updateSettingsId(settingsId)}
                        onkeydown={(e) => {
                            if (e.key === 'Enter') updateSettingsId(settingsId);
                        }}
                        onblur={() => updateSettingsId(settingsId)}
-                       class="w-full flex-1 text-sm px-2 py-1.5 rounded-lg bg-[var(--card-bg)] border border-[var(--line-divider)] text-75 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-[var(--primary)] transition-colors" />
+                       class="w-full flex-1 text-sm px-2 py-1.5 rounded-lg bg-(--card-bg) border border-(--line-divider) text-75 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-(--primary) transition-colors" />
             </div>
             <div class="flex items-center gap-2">
-                <label for="mp-settings-server" class="text-sm text-[var(--primary)] dark:text-75 w-16 shrink-0">{settingsServerLabel}</label>
+                <label for="mp-settings-server" class="text-sm text-(--primary) dark:text-75 w-16 shrink-0">{settingsServerLabel}</label>
                 <select id="mp-settings-server" value={settingsServer}
                         onchange={(e) => updateSettingsServer(e.currentTarget.value)}
-                        class="mp-select flex-1 text-sm px-2 py-1.5 rounded-lg bg-[var(--card-bg)] border border-[var(--line-divider)] text-75 focus:outline-none focus:border-[var(--primary)] transition-colors">
+                        class="mp-select flex-1 text-sm px-2 py-1.5 rounded-lg bg-(--card-bg) border border-(--line-divider) text-75 focus:outline-none focus:border-(--primary) transition-colors">
                     <option value="netease">{settingsNeteaseLabel}</option>
                     <option value="tencent">{settingsTencentLabel}</option>
                     <option value="kugou">{settingsKugouLabel}</option>
@@ -1479,7 +1479,7 @@ onDestroy(() => {
         <div class="mb-2 transition-all duration-300"
              transition:slide={{ duration: 300, axis: 'y' }}>
             <div class="bg-red-500 text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3">
-                <Icon icon="material-symbols:error" class="text-xl flex-shrink-0" />
+                <Icon icon="material-symbols:error" class="text-xl shrink-0" />
                 <span class="text-sm flex-1">{errorMessage}</span>
                 <button onclick={hideError} class="text-white/80 hover:text-white transition-colors">
                     <Icon icon="material-symbols:close" class="text-lg" />
@@ -1491,7 +1491,7 @@ onDestroy(() => {
         <div bind:this={playerRoot}
              class="music-player w-full transition-all duration-300 ease-in-out">
         <div class="flex items-center gap-4 mb-4">
-            <div class="cover-container relative w-16 h-16 rounded-full overflow-hidden flex-shrink-0">
+            <div class="cover-container relative w-16 h-16 rounded-full overflow-hidden shrink-0">
                 <img src={getAssetPath(sharedCurrentSong.cover)} alt={i18n(Key.musicPlayerCover)} title={i18n(Key.musicPlayerCover)}
                      class="w-full h-full object-cover transition-transform duration-300"
                      class:spinning={sharedIsPlaying && !sharedIsLoading}
@@ -1513,7 +1513,7 @@ onDestroy(() => {
         </div>
 
         <div class="progress-section mb-4">
-            <div class="progress-bar flex-1 h-2 bg-[var(--btn-regular-bg)] rounded-full cursor-pointer touch-none relative"
+            <div class="progress-bar flex-1 h-2 bg-(--btn-regular-bg) rounded-full cursor-pointer touch-none relative"
                  bind:this={progressBar}
                  onpointerdown={startProgressDrag}
                  onkeydown={(e) => {
@@ -1530,7 +1530,7 @@ onDestroy(() => {
                  aria-valuemin="0"
                  aria-valuemax="100"
                  aria-valuenow={sharedDuration > 0 ? Math.min(sharedCurrentTime / sharedDuration * 100, 100) : 0}>
-                <div class="h-full bg-[var(--primary)] rounded-full transition-all"
+                <div class="h-full bg-(--primary) rounded-full transition-all"
                      class:duration-300={!isProgressDragging}
                      class:duration-0={isProgressDragging}
                      style="width: {sharedDuration > 0 ? Math.min((sharedCurrentTime / sharedDuration) * 100, 100) : 0}%"></div>
@@ -1538,7 +1538,7 @@ onDestroy(() => {
             </div>
         </div>
         {#if showLyrics}
-            <div class="lyrics-section mb-4 overflow-hidden rounded-lg max-h-[200px] bg-[var(--btn-regular-bg)]" transition:slide={{ duration: 300, axis: 'y' }}>
+            <div class="lyrics-section mb-4 overflow-hidden rounded-lg max-h-[200px] bg-(--btn-regular-bg)" transition:slide={{ duration: 300, axis: 'y' }}>
                 {#if sharedLyricsLoading}
                     <div class="flex items-center justify-center gap-2 py-8 text-60">
                         <div class="lyrics-spinner">
@@ -1557,7 +1557,7 @@ onDestroy(() => {
                 {:else if sharedLyrics.length > 0}
                     <div class="lyrics-scroll overflow-y-auto hide-scrollbar py-3 px-2 max-h-[200px]">
                         {#each sharedLyrics as line, index}
-                            <div class="lyric-line px-3 py-1.5 rounded-lg transition-all duration-300 text-sm text-center leading-normal whitespace-normal break-words hover:text-[var(--primary)]"
+                            <div class="lyric-line px-3 py-1.5 rounded-lg transition-all duration-300 text-sm text-center leading-normal whitespace-normal wrap-break-word hover:text-(--primary)"
                                  class:text-[var(--primary)]={index === sharedCurrentLyricIndex}
                                  class:text-90={index !== sharedCurrentLyricIndex}
                                  class:font-bold={index === sharedCurrentLyricIndex}
@@ -1642,7 +1642,7 @@ onDestroy(() => {
                     <Icon icon="material-symbols:volume-up" class="text-lg" />
                 {/if}
             </button>
-            <div class="flex-1 h-2 bg-[var(--btn-regular-bg)] rounded-full cursor-pointer touch-none transition-opacity duration-300"
+            <div class="flex-1 h-2 bg-(--btn-regular-bg) rounded-full cursor-pointer touch-none transition-opacity duration-300"
                  class:opacity-50={sharedIsMuted}
                  class:pointer-events-none={sharedIsMuted}
                  bind:this={volumeBar}
@@ -1659,7 +1659,7 @@ onDestroy(() => {
                  aria-valuemin="0"
                  aria-valuemax="100"
                  aria-valuenow={sharedVolume * 100}>
-                <div class="h-full bg-[var(--primary)] rounded-full"
+                <div class="h-full bg-(--primary) rounded-full"
                      class:transition-all={!isVolumeDragging}
                      class:duration-300={!isVolumeDragging}
                      class:opacity-50={sharedIsMuted}
@@ -1703,25 +1703,25 @@ onDestroy(() => {
                              role="button"
                              tabindex="0"
                              aria-label="play {song.title} - {song.artist}">
-                            <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
+                            <div class="w-6 h-6 flex items-center justify-center shrink-0">
                                 {#if index === sharedCurrentIndex && sharedIsPlaying}
-                                    <Icon icon="material-symbols:graphic-eq" class="text-[var(--primary)] group-hover:text-[var(--primary)] duration-300 animate-pulse" />
+                                    <Icon icon="material-symbols:graphic-eq" class="text-(--primary) group-hover:text-(--primary) duration-300 animate-pulse" />
                                 {:else if index === sharedCurrentIndex}
-                                    <Icon icon="material-symbols:pause" class="text-[var(--primary)] group-hover:text-[var(--primary)] duration-300" />
+                                    <Icon icon="material-symbols:pause" class="text-(--primary) group-hover:text-(--primary) duration-300" />
                                 {:else}
-                                    <span class="text-sm text-90 transition-colors duration-300 group-hover:text-[var(--primary)]">{index + 1}</span>
+                                    <span class="text-sm text-90 transition-colors duration-300 group-hover:text-(--primary)">{index + 1}</span>
                                 {/if}
                             </div>
-                            <div class="w-10 h-10 rounded-lg overflow-hidden bg-[var(--btn-regular-bg)] flex-shrink-0 playlist-img-observe" data-index={index}>
+                            <div class="w-10 h-10 rounded-lg overflow-hidden bg-(--btn-regular-bg) shrink-0 playlist-img-observe" data-index={index}>
                                 {#if visiblePlaylistIndices.has(index)}
                                     <img src={getAssetPath(song.cover)} alt={song.title} class="w-full h-full object-cover" />
                                 {/if}
                             </div>
                             <div class="flex-1 min-w-0">
-                                <div class="font-bold truncate text-sm ignore transition-colors duration-300 group-hover:text-[var(--primary)]" class:text-[var(--primary)]={index === sharedCurrentIndex} class:text-90={index !== sharedCurrentIndex} title={song.title}>
+                                <div class="font-bold truncate text-sm ignore transition-colors duration-300 group-hover:text-(--primary)" class:text-[var(--primary)]={index === sharedCurrentIndex} class:text-90={index !== sharedCurrentIndex} title={song.title}>
                                     {song.title}
                                 </div>
-                                <div class="text-xs truncate ignore transition-colors duration-300 group-hover:text-[var(--primary)]" class:text-[var(--primary)]={index === sharedCurrentIndex} class:text-60={index !== sharedCurrentIndex} title={song.artist}>
+                                <div class="text-xs truncate ignore transition-colors duration-300 group-hover:text-(--primary)" class:text-[var(--primary)]={index === sharedCurrentIndex} class:text-60={index !== sharedCurrentIndex} title={song.artist}>
                                     {song.artist}
                                 </div>
                             </div>
@@ -1729,7 +1729,7 @@ onDestroy(() => {
                     {/each}
                 </div>
                 <button
-                    class="absolute bottom-3 right-2 w-8 h-8 rounded-full bg-[var(--btn-plain-bg)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-white flex items-center justify-center transition-all duration-300 z-10"
+                    class="absolute bottom-3 right-2 w-8 h-8 rounded-full bg-(--btn-plain-bg) text-(--primary) hover:bg-(--primary) hover:text-white flex items-center justify-center transition-all duration-300 z-10"
                     onclick={() => scrollToCurrentSong()}
                     title={locateTitle}>
                     <Icon icon="material-symbols:my-location" class="text-lg" />

@@ -129,7 +129,7 @@ class VersionChecker {
 				.replace(/</g, "&lt;")
 				.replace(/>/g, "&gt;");
 			codeBlocks.push(
-				'<pre class="overflow-x-auto text-[0.85rem] leading-snug bg-black/5 dark:bg-white/5 rounded-lg p-2 my-1 text-[var(--btn-plain)]"><code' +
+				'<pre class="overflow-x-auto text-[0.85rem] leading-snug bg-black/5 dark:bg-white/5 rounded-lg p-2 my-1 text-(--btn-plain)"><code' +
 					(lang ? ` class="language-${lang}"` : "") +
 					">" +
 					escaped +
@@ -185,7 +185,7 @@ class VersionChecker {
 					i++;
 				}
 				html +=
-					'<ol class="list-decimal pl-5 my-1 text-[#374151] dark:text-[#D1D5DB] marker:text-[var(--primary)] dark:marker:text-[var(--primary)]">' +
+					'<ol class="list-decimal pl-5 my-1 text-[#374151] dark:text-[#D1D5DB] marker:text-(--primary) dark:marker:text-(--primary)">' +
 					items.map((it) => `<li>${this.inlineFormat(it)}</li>`).join("") +
 					"</ol>";
 				continue;
@@ -223,7 +223,7 @@ class VersionChecker {
 			.replace(/>/g, "&gt;")
 			.replace(
 				/`([^`]+)`/g,
-				'<code class="text-[0.85em] bg-[var(--inline-code-bg)] text-[var(--inline-code-color)] px-1 py-0.5 rounded-lg font-mono">$1</code>',
+				'<code class="text-[0.85em] bg-(--inline-code-bg) text-(--inline-code-color) px-1 py-0.5 rounded-lg font-mono">$1</code>',
 			)
 			.replace(
 				/\*\*(.+?)\*\*/g,
@@ -238,13 +238,13 @@ class VersionChecker {
 			.replace(/~~(.+?)~~/g, '<del class="opacity-50">$1</del>')
 			.replace(
 				/\[([^\]]+)\]\(([^)]+)\)/g,
-				'<a href="$2" target="_blank" rel="noopener noreferrer" class="text-[var(--primary)] font-medium underline decoration-[var(--link-underline)] decoration-1 decoration-dashed underline-offset-4 hover:bg-[var(--btn-plain-bg-hover)] hover:decoration-transparent">$1</a>',
+				'<a href="$2" target="_blank" rel="noopener noreferrer" class="text-(--primary) font-medium underline decoration-(--link-underline) decoration-1 decoration-dashed underline-offset-4 hover:bg-(--btn-plain-bg-hover) hover:decoration-transparent">$1</a>',
 			);
 	}
 
 	/** 递归构建嵌套列表 HTML（根据缩进层级） */
 	buildNestedList(items, tag) {
-		let html = `<${tag} class="list-disc pl-5 my-1 text-[#374151] dark:text-[#D1D5DB] marker:text-[var(--primary)] dark:marker:text-[var(--primary)]">`;
+		let html = `<${tag} class="list-disc pl-5 my-1 text-[#374151] dark:text-[#D1D5DB] marker:text-(--primary) dark:marker:text-(--primary)">`;
 		let idx = 0;
 		while (idx < items.length) {
 			const item = items[idx];

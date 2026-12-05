@@ -337,10 +337,10 @@ window.injectHomepageSuggestion = () => {
 
 	// 使用 iconify-icon 渲染图标
 	var iconHtml = chosen.icon
-		? '<span class="flex items-center justify-center w-8 h-8 mr-2 rounded-lg bg-[var(--btn-plain-bg-hover)] group-hover:bg-[var(--primary)] transition-colors duration-300">' +
+		? '<span class="flex items-center justify-center w-8 h-8 mr-2 rounded-lg bg-(--btn-plain-bg-hover) group-hover:bg-(--primary) transition-colors duration-300">' +
 			'<iconify-icon icon="' +
 			chosen.icon +
-			'" class="text-xl leading-none shrink-0 text-[var(--btn-content)] transition-colors duration-300 group-hover:text-white" style="width:1.25rem;height:1.25rem"></iconify-icon>' +
+			'" class="text-xl leading-none shrink-0 text-(--btn-content) transition-colors duration-300 group-hover:text-white" style="width:1.25rem;height:1.25rem"></iconify-icon>' +
 			"</span>"
 		: "";
 
@@ -353,14 +353,14 @@ window.injectHomepageSuggestion = () => {
 	var href = chosen.href || "#";
 
 	var itemHtml =
-		'<div data-dynamic-suggestion class="flex items-center text-[var(--primary)] opacity-50 shrink-0">' +
+		'<div data-dynamic-suggestion class="flex items-center text-(--primary) opacity-50 shrink-0">' +
 		'<iconify-icon icon="material-symbols:chevron-right-rounded" class="text-xl leading-none" style="width:1.25rem;height:1.25rem"></iconify-icon>' +
 		"</div>" +
 		'<a href="' +
 		href +
 		'" title="' +
 		chosen.label +
-		'" data-dynamic-suggestion class="group flex items-center gap-1 rounded-lg transition-all duration-300 ease-out whitespace-nowrap shrink-0 px-2 py-2 cursor-pointer border-none bg-transparent text-sm text-90 no-underline hover:bg-[var(--btn-plain-bg-hover)] hover:text-[var(--primary)] dark:hover:text-[var(--primary)]">' +
+		'" data-dynamic-suggestion class="group flex items-center gap-1 rounded-lg transition-all duration-300 ease-out whitespace-nowrap shrink-0 px-2 py-2 cursor-pointer border-none bg-transparent text-sm text-90 no-underline hover:bg-(--btn-plain-bg-hover) hover:text-(--primary) dark:hover:text-(--primary)">' +
 		iconHtml +
 		'<span class="leading-none inline-flex items-center gap-1">' +
 		suggestionHtml +

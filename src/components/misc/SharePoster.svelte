@@ -543,7 +543,7 @@ function portal(node: HTMLElement) {
   <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
   <div 
     use:portal 
-    class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 transition-opacity duration-300 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 modal-show:opacity-100"
+    class="fixed inset-0 z-9999 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 transition-opacity duration-300 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 modal-show:opacity-100"
     class:modal-show={false} 
     on:click={closeModal}
     on:keydown={(e) => { if (e.key === 'Escape') closeModal(); }}
@@ -575,7 +575,7 @@ function portal(node: HTMLElement) {
       
       <div class="p-4 border-t border-black/5 dark:border-white/10 dark:bg-[oklch(0.23_0.015_var(--hue))] grid grid-cols-2 gap-3">
         <button 
-          class="py-3 btn-regular text-[var(--btn-content)] dark:text-white/75 rounded-xl font-mediumactive:scale-[0.98] transition-all flex items-center justify-center gap-2"
+          class="py-3 btn-regular text-(--btn-content) dark:text-white/75 rounded-xl font-mediumactive:scale-[0.98] transition-all flex items-center justify-center gap-2"
           on:click={copyLink}
         >
           {#if copied}
@@ -587,7 +587,7 @@ function portal(node: HTMLElement) {
           {/if}
         </button>
         <button 
-          class="py-3 btn-regular text-[var(--btn-content)] dark:text-white/75 rounded-xl font-mediumactive:scale-[0.98] transition-all flex items-center justify-center gap-2"
+          class="py-3 btn-regular text-(--btn-content) dark:text-white/75 rounded-xl font-mediumactive:scale-[0.98] transition-all flex items-center justify-center gap-2"
           on:click={downloadPoster}
           disabled={!posterImage}
         >
@@ -607,7 +607,11 @@ function portal(node: HTMLElement) {
   
   .modal-show > div {
     opacity: 1 !important;
+    /* v4 起 scale-95/translate-y-2.5 使用独立 scale/translate 属性而非 transform，
+       需同时覆盖这三者才能维持原有的缩放+上滑展开动画 */
     transform: scale(1) translateY(0) !important;
+    scale: 1 1 !important;
+    translate: 0 0 !important;
   }
 
   .poster-spinner {

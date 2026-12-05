@@ -45,7 +45,7 @@ const commentEnabled = data.comment ?? true;
       </div>
     )}
     <div id="twikoo-not-configured" class="flex flex-col items-center justify-center py-12 text-center">
-      <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] mb-4">
+      <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) mb-4">
         <Icon name="material-symbols:chat-bubble-off-outline" class="text-4xl"></Icon>
       </div>
       <p class="text-lg font-bold text-90">
@@ -56,7 +56,7 @@ const commentEnabled = data.comment ?? true;
       </p>
     </div>
     <div id="twikoo-privacy-rejected" class="flex flex-col items-center justify-center py-12 text-center">
-      <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] mb-4">
+      <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) mb-4">
         <Icon name="material-symbols:block-outline" class="text-4xl"></Icon>
       </div>
       <p class="text-lg font-bold text-90">
@@ -70,6 +70,8 @@ const commentEnabled = data.comment ?? true;
         var twikooContainer = document.getElementById('twikoo-comment-container');
         var notConfigured = document.getElementById('twikoo-not-configured');
         var privacyRejected = document.getElementById('twikoo-privacy-rejected');
+        if (notConfigured) notConfigured.classList.add('hidden');
+        if (privacyRejected) privacyRejected.classList.add('hidden');
 
         function updateTwikooState(c) {
           // consent 未设置时保持初始化状态，等待用户选择

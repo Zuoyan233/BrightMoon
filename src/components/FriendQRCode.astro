@@ -18,18 +18,18 @@ const methodsToShow = qrCodes
 
 <dialog
   id="contact-dialog"
-  class="dialog fixed inset-0 m-auto rounded-[var(--radius-large)] bg-[var(--float-panel-bg)] p-0 w-[90%] max-w-[480px] shadow-lg overflow-hidden transition-all duration-250 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 scale-95 translate-y-2.5 dialog-show:opacity-100 dialog-show:scale-100 dialog-show:translate-y-0"
+  class="dialog fixed inset-0 m-auto rounded-(--radius-large) bg-(--float-panel-bg) p-0 w-[90%] max-w-[480px] shadow-lg overflow-hidden transition-all duration-250 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 scale-95 translate-y-2.5 dialog-show:opacity-100 dialog-show:scale-100 dialog-show:translate-y-0"
 >
   <div
-    class="absolute inset-0 bg-[image:var(--dialog-bg-img)] bg-auto bg-right-bottom bg-no-repeat opacity-18 z-0 pointer-events-none"
+    class="absolute inset-0 bg-(image:--dialog-bg-img) bg-auto bg-bottom-right bg-no-repeat opacity-18 z-0 pointer-events-none"
   >
   </div>
 
   <div class="relative z-10 p-8 pb-7 flex flex-col gap-5">
     <!-- 标题 -->
-    <div class="flex items-center justify-center gap-2.5 text-[var(--primary)]">
+    <div class="flex items-center justify-center gap-2.5 text-(--primary)">
       <Icon name="material-symbols:group-add-outline" class="text-3xl" />
-      <h3 class="m-0 text-xl font-bold text-[var(--btn-plain)]">
+      <h3 class="m-0 text-xl font-bold text-(--btn-plain)">
         {i18n(I18nKey.addFriends)}
       </h3>
     </div>
@@ -43,7 +43,7 @@ const methodsToShow = qrCodes
             {methodsToShow.map((method) => (
               <button
                 data-tab-id={method.method}
-                class="tab-btn bg-transparent border-2 border-[var(--primary)] text-[var(--primary)] flex-1 max-w-[120px] border-none rounded-lg py-2 px-4 text-sm font-medium cursor-pointer transition-all duration-300 hover:bg-[var(--btn-plain-bg-hover)]"
+                class="tab-btn bg-transparent border-2 border-(--primary) text-(--primary) flex-1 max-w-[120px] border-none rounded-lg py-2 px-4 text-sm font-medium cursor-pointer transition-all duration-300 hover:bg-(--btn-plain-bg-hover)"
               >
                 <span class="flex items-center justify-center gap-1.5">
                   <Icon name={method.icon} class="text-lg" />
@@ -75,17 +75,17 @@ const methodsToShow = qrCodes
 
               {method.account && (
                 <div class="flex items-center justify-center gap-2 w-full">
-                  <div class="ignore flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[var(--btn-regular-bg)]">
+                  <div class="ignore flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-(--btn-regular-bg)">
                     <Icon
                       name="material-symbols:person"
-                      class="text-base text-[var(--btn-content)] flex-shrink-0"
+                      class="text-base text-(--btn-content) shrink-0"
                     />
                     <span class="text-sm text-75 font-mono truncate select-all">
                       {method.account}
                     </span>
                   </div>
                   <button
-                    class="copy-account-btn btn-regular px-3 py-2.5 flex-shrink-0 flex items-center justify-center rounded-lg transition-all duration-300 text-[var(--btn-content)] hover:bg-[var(--btn-regular-bg-hover)] active:scale-95"
+                    class="copy-account-btn btn-regular px-3 py-2.5 shrink-0 flex items-center justify-center rounded-lg transition-all duration-300 text-(--btn-content) hover:bg-(--btn-regular-bg-hover) active:scale-95"
                     data-account={method.account}
                     title={i18n(I18nKey.copyAccount)}
                   >
@@ -97,10 +97,10 @@ const methodsToShow = qrCodes
                 </div>
               )}
 
-              <p class="m-0 text-sm text-[var(--content-meta)] flex items-center gap-1.5">
+              <p class="m-0 text-sm text-(--content-meta) flex items-center gap-1.5">
                 <Icon
                   name="material-symbols:camera"
-                  class="text-xl text-[var(--primary)]"
+                  class="text-xl text-(--primary)"
                 />
                 {method.tip}
               </p>
@@ -115,13 +115,13 @@ const methodsToShow = qrCodes
       <button
         id="dialog-open-app-btn"
         data-link=""
-        class="hidden border-none rounded-[8px] py-2.5 px-7 text-base font-bold cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] active:scale-95 bg-[var(--btn-regular-bg)] text-[var(--btn-content)] hover:bg-[var(--btn-regular-bg-hover)] ignore"
+        class="hidden border-none rounded-[8px] py-2.5 px-7 text-base font-bold cursor-pointer transition-all duration-300 ease-in-out active:scale-95 bg-(--btn-regular-bg) text-(--btn-content) hover:bg-(--btn-regular-bg-hover) ignore"
       >
         {i18n(I18nKey.openAppAdd)}
       </button>
       <button
         id="dialog-close-btn"
-        class="border-none rounded-[8px] py-2.5 px-7 text-base font-bold cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] active:scale-95 bg-transparent border-2 border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--btn-plain-bg-hover)]"
+        class="border-none rounded-[8px] py-2.5 px-7 text-base font-bold cursor-pointer transition-all duration-300 ease-in-out active:scale-95 bg-transparent border-2 border-(--primary) text-(--primary) hover:bg-(--btn-plain-bg-hover)"
       >
         {i18n(I18nKey.cancelText)}
       </button>
@@ -130,6 +130,7 @@ const methodsToShow = qrCodes
 </dialog>
 
 <style>
+  @reference "../styles/main.css";
   .dialog.dialog-show {
     @apply opacity-100 scale-100 translate-y-0;
   }
@@ -232,26 +233,26 @@ const methodsToShow = qrCodes
         tabBtns?.forEach((btn) => {
           btn.classList.remove(
             "active",
-            "bg-[var(--btn-regular-bg)]",
-            "text-[var(--btn-content)]",
+            "bg-(--btn-regular-bg)",
+            "text-(--btn-content)",
           );
           btn.classList.add(
             "bg-transparent",
             "border-2",
-            "border-[var(--primary)]",
-            "text-[var(--primary)]",
+            "border-(--primary)",
+            "text-(--primary)",
           );
         });
         targetBtn.classList.remove(
           "bg-transparent",
           "border-2",
-          "border-[var(--primary)]",
-          "text-[var(--primary)]",
+          "border-(--primary)",
+          "text-(--primary)",
         );
         targetBtn.classList.add(
           "active",
-          "bg-[var(--btn-regular-bg)]",
-          "text-[var(--btn-content)]",
+          "bg-(--btn-regular-bg)",
+          "text-(--btn-content)",
         );
 
         // 更新面板显示
@@ -336,26 +337,26 @@ const methodsToShow = qrCodes
             tabBtns.forEach((btn) => {
               btn.classList.remove(
                 "active",
-                "bg-[var(--btn-regular-bg)]",
-                "text-[var(--btn-content)]",
+                "bg-(--btn-regular-bg)",
+                "text-(--btn-content)",
               );
               btn.classList.add(
                 "bg-transparent",
                 "border-2",
-                "border-[var(--primary)]",
-                "text-[var(--primary)]",
+                "border-(--primary)",
+                "text-(--primary)",
               );
             });
             firstTab.classList.remove(
               "bg-transparent",
               "border-2",
-              "border-[var(--primary)]",
-              "text-[var(--primary)]",
+              "border-(--primary)",
+              "text-(--primary)",
             );
             firstTab.classList.add(
               "active",
-              "bg-[var(--btn-regular-bg)]",
-              "text-[var(--btn-content)]",
+              "bg-(--btn-regular-bg)",
+              "text-(--btn-content)",
             );
 
             // 重置面板显示

@@ -5,6 +5,7 @@ interface Props {
 	id?: string;
 	src: string;
 	class?: string;
+	imgClass?: string;
 	alt?: string;
 	position?: string; // 图片焦点位置（top/center/bottom）
 	basePath?: string; // 本地图片的相对路径前缀
@@ -25,6 +26,7 @@ const {
 	fetchpriority,
 } = Astro.props;
 const className = Astro.props.class;
+const imgClass = Astro.props.imgClass ?? "";
 
 // 判断图片来源：本地（src/content）、公共目录（/assets）、外部 URL、data URI
 const isLocal = !(
@@ -55,7 +57,7 @@ if (isLocal) {
 	}
 }
 
-const imageClass = "w-full h-full object-cover";
+const imageClass = `w-full h-full object-cover ${imgClass}`;
 const imageStyle = `object-position: ${position}`;
 
 // 检查是否是 Bilibili 图片（hdslb.com 域名）

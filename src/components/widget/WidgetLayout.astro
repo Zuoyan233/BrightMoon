@@ -25,7 +25,7 @@ const className = Astro.props.class;
         name && (
             <div
                 class="font-bold transition text-lg text-90 relative ml-8 mt-4 mb-2 flex items-center
-        before:w-1 before:h-4 before:rounded-lg before:bg-[var(--primary)]
+        before:w-1 before:h-4 before:rounded-lg before:bg-(--primary)
         before:absolute before:left-[-16px] before:top-[5.5px]"
             >
                 {name}
@@ -46,7 +46,7 @@ const className = Astro.props.class;
         isCollapsed && (
             <div class="expand-btn px-4 -mb-2">
                 <button class="btn-plain rounded-lg w-full h-9">
-                    <div class="btn-inner text-[var(--btn-content)] flex items-center justify-center gap-2 -translate-x-2">
+                    <div class="btn-inner text-(--btn-content) flex items-center justify-center gap-2 -translate-x-2">
                         <Icon
                             name="material-symbols:more-horiz"
                             class="btn-icon-more text-[1.75rem]"

@@ -1,4 +1,5 @@
 /* 代码块样式 */
+@reference "./main.css";
 
 .expressive-code {
 	/* 代码块容器 */
@@ -14,7 +15,7 @@
 
 	/* 代码块框架 */
 	.frame {
-		@apply !shadow-none;
+		@apply shadow-none!;
 	}
 
 	/* 代码块标题 */
@@ -60,7 +61,7 @@
 
 	/* 成功状态下的切换动画 */
 	.copy-btn.success .copy-icon {
-		@apply opacity-0 fill-[var(--deep-text)];
+		@apply opacity-0 fill-(--deep-text);
 	}
 
 	.copy-btn.success .success-icon {

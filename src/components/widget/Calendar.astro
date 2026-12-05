@@ -60,12 +60,12 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 	<div class="flex justify-between items-center mb-2 mt-2">
 		<div
 			class="font-bold transition text-lg text-90 relative ml-4 flex items-center
-					before:w-1 before:h-4 before:rounded-lg before:bg-[var(--primary)]
+					before:w-1 before:h-4 before:rounded-lg before:bg-(--primary)
 					before:absolute before:left-[-16px] before:top-[13.5px]"
 		>
 			<div
 				id="calendar-title-container"
-				class="flex justify-center items-center cursor-pointer hover:bg-[var(--btn-plain-bg-hover)] px-2 py-2 -ml-2 rounded-lg transition-colors"
+				class="flex justify-center items-center cursor-pointer hover:bg-(--btn-plain-bg-hover) px-2 py-2 -ml-2 rounded-lg transition-colors"
 			>
 				<span
 					id="calendar-title"
@@ -116,18 +116,18 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 			<div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
 			<div id="calendar-posts" class="mt-4">
 				<div
-					class="h-[1px] w-full bg-neutral-200 dark:bg-neutral-700 mb-2 hidden"
+					class="h-px w-full bg-neutral-200 dark:bg-neutral-700 mb-2 hidden"
 					id="calendar-posts-divider"
 				></div>
 				<div
-					class="flex flex-col gap-1 max-h-[9.375rem] overflow-y-auto custom-scrollbar"
+					class="flex flex-col gap-1 max-h-37.5 overflow-y-auto custom-scrollbar"
 					id="calendar-posts-list"
 				></div>
 			</div>
 		</div>
 		<div
 			id="selection-panel"
-			class="absolute inset-0 bg-[var(--card-bg)] z-10 flex flex-col pointer-events-none opacity-0 transition-opacity duration-300"
+			class="absolute inset-0 bg-(--card-bg) z-10 flex flex-col pointer-events-none opacity-0 transition-opacity duration-300"
 		>
 			<div
 				id="selection-content"
@@ -462,18 +462,18 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 
 			if (isSelected || isToday) {
 				bgClass =
-					"bg-[var(--btn-regular-bg)] text-[var(--btn-content)] dark:text-90 font-bold border border-transparent cursor-pointer";
+					"bg-(--btn-regular-bg) text-(--btn-content) dark:text-90 font-bold border border-transparent cursor-pointer";
 			} else if (hasPost) {
 				bgClass =
-					"font-bold text-90 hover:bg-[var(--btn-plain-bg-hover)] border border-transparent cursor-pointer";
+					"font-bold text-90 hover:bg-(--btn-plain-bg-hover) border border-transparent cursor-pointer";
 			}
 
 			html += `
                 <div class="calendar-day aspect-square flex items-center justify-center rounded-lg relative transition-all duration-300 ${bgClass}"
                     data-date="${dateKey}">
                     ${day}
-                    ${hasPost && !(isSelected || isToday) ? `<span class="absolute bottom-0 w-1 h-1 rounded-full bg-[var(--primary)]"></span>` : ""}
-                    ${hasPost && count > 1 ? `<span class="absolute top-0 right-0 text-[10px] text-[var(--primary)] font-bold">${count}</span>` : ""}
+                    ${hasPost && !(isSelected || isToday) ? `<span class="absolute bottom-0 w-1 h-1 rounded-full bg-(--primary)"></span>` : ""}
+                    ${hasPost && count > 1 ? `<span class="absolute top-0 right-0 text-[10px] text-(--primary) font-bold">${count}</span>` : ""}
                 </div>
             `;
 		}
@@ -517,13 +517,13 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 
 				if (isCurrentPost) {
 					containerClass +=
-						" text-[var(--primary)] hover:bg-[var(--btn-plain-bg-hover)] border-[var(--primary)]/10 duration-300";
-					dateClass += " text-[var(--primary)]/80";
+						" text-(--primary) hover:bg-(--btn-plain-bg-hover) border-(--primary)/10 duration-300";
+					dateClass += " text-(--primary)";
 				} else {
 					containerClass +=
-						" text-75 hover:text-[var(--primary)] dark:hover:text-[var(--primary)] hover:bg-[var(--btn-plain-bg-hover)]";
+						" text-75 hover:text-(--primary) dark:hover:text-(--primary) hover:bg-(--btn-plain-bg-hover)";
 					dateClass +=
-						" text-60 group-hover:text-[var(--primary)]/70";
+						" text-60 group-hover:text-(--primary)";
 				}
 
 				return `
@@ -559,16 +559,16 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 			const isCurrentMonth = index === currentMonth;
 			const hasPost = stats.hasPostInMonth[`${currentYear}-${index + 1}`];
 			let cls =
-				"month-item ignore cursor-pointer rounded-lg flex flex-col items-center justify-center p-2 transition-all hover:bg-[var(--btn-plain-bg-hover)] relative border border-transparent";
+				"month-item ignore cursor-pointer rounded-lg flex flex-col items-center justify-center p-2 transition-all hover:bg-(--btn-plain-bg-hover) relative border border-transparent";
 			if (isCurrentMonth)
 				cls +=
-					" border-[var(--primary)] text-[var(--primary)] bg-[var(--primary)]/5";
+					" border-(--primary) text-(--primary) bg-(--primary)/5";
 			else cls += " text-black/75 dark:text-white/75";
 
 			html += `
                 <div class="${cls}" data-month="${index}">
                     <span class="text-sm font-bold">${name}</span>
-                    ${hasPost ? `<span class="w-1 h-1 rounded-full bg-[var(--primary)] mt-1"></span>` : `<span class="w-1 h-1 mt-1"></span>`}
+                    ${hasPost ? `<span class="w-1 h-1 rounded-full bg-(--primary) mt-1"></span>` : `<span class="w-1 h-1 mt-1"></span>`}
                 </div>
              `;
 		});
@@ -586,16 +586,16 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 			const isCurrent = y === currentYear;
 			const hasPost = stats.hasPostInYear[y];
 			let cls =
-				"year-item cursor-pointer rounded-lg flex flex-col items-center justify-center py-3 transition-all hover:bg-[var(--btn-plain-bg-hover)] relative border border-transparent";
+				"year-item cursor-pointer rounded-lg flex flex-col items-center justify-center py-3 transition-all hover:bg-(--btn-plain-bg-hover) relative border border-transparent";
 			if (isCurrent)
 				cls +=
-					" border-[var(--primary)] text-[var(--primary)] bg-[var(--primary)]/5";
+					" border-(--primary) text-(--primary) bg-(--primary)/5";
 			else cls += " text-black/75 dark:text-white/75";
 
 			html += `
                 <div class="${cls}" data-year="${y}" id="year-${y}">
                     <span class="text-sm font-bold">${y}</span>
-                     ${hasPost ? `<span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)] mt-1"></span>` : `<span class="w-1.5 h-1.5 mt-1"></span>`}
+                     ${hasPost ? `<span class="w-1.5 h-1.5 rounded-full bg-(--primary) mt-1"></span>` : `<span class="w-1.5 h-1.5 mt-1"></span>`}
                 </div>
             `;
 		}

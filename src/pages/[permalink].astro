@@ -137,7 +137,7 @@ const jsonLd = {
     <script>
         import("../scripts/right-sidebar-layout.js");
     </script>
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
+    <div class="flex w-full rounded-(--radius-large) overflow-hidden relative mb-4">
         <div
             id="post-container"
             class:list={[
@@ -181,8 +181,8 @@ const jsonLd = {
                     class="transition w-full block font-bold mb-3
                     text-3xl md:text-[2.25rem]/[2.75rem]
                     text-90
-                    md:before:w-1 before:h-5 before:rounded-lg before:bg-[var(--primary)]
-                    before:absolute before:top-[0.75rem] before:left-[-1.125rem]"
+                    md:before:w-1 before:h-5 before:rounded-lg before:bg-(--primary)
+                    before:absolute before:top-3 before:-left-4.5"
                 >
                     {entry.data.title}
                 </div>
@@ -200,7 +200,7 @@ const jsonLd = {
                 />
                 {(!entry.data.image ||
                     (entry.data.image && !siteConfig.showCoverInContent)) && (
-                    <div class="mt-4 border-[var(--line-divider)] border-dashed border-b-[1px] mb-5" />
+                    <div class="mt-4 border-(--line-divider) border-dashed border-b mb-5" />
                 )}
             </div>
 
@@ -321,10 +321,10 @@ const jsonLd = {
                     setInterval(runtime, 1000);
                 </script>
                 <div class="flex items-center gap-3">
-                    <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-[var(--enter-btn-bg)]">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-(--enter-btn-bg)">
                         <Icon
                             name="material-symbols:history-rounded"
-                            class="text-3xl text-[var(--btn-content)]"
+                            class="text-3xl text-(--btn-content)"
                         />
                     </div>
 
@@ -349,13 +349,13 @@ const jsonLd = {
                 class="w-full font-bold overflow-hidden active:scale-95"
                 aria-label={`Next: ${entry.data.nextTitle}`}
             >
-                <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-start gap-4">
+                <div class="btn-card rounded-2xl w-full h-15 max-w-full px-4 flex items-center justify-start! gap-4">
                     <Icon
                         name="material-symbols:chevron-left-rounded"
                         is:inline
-                        class="text-[2rem] text-[var(--primary)]"
+                        class="text-[2rem] text-(--primary)"
                     />
-                    <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-75">
+                    <div class="overflow-hidden transition text-ellipsis whitespace-nowrap max-w-[calc(100%-3rem)] text-75">
                         {entry.data.nextTitle}
                     </div>
                 </div>
@@ -373,14 +373,14 @@ const jsonLd = {
                 class="w-full font-bold overflow-hidden active:scale-95"
                 aria-label={`Previous: ${entry.data.prevTitle}`}
             >
-                <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-end gap-4">
-                    <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-75">
+                <div class="btn-card rounded-2xl w-full h-15 max-w-full px-4 flex items-center justify-end! gap-4">
+                    <div class="overflow-hidden transition text-ellipsis whitespace-nowrap max-w-[calc(100%-3rem)] text-75">
                         {entry.data.prevTitle}
                     </div>
                     <Icon
                         name="material-symbols:chevron-right-rounded"
                         is:inline
-                        class="text-[2rem] text-[var(--primary)]"
+                        class="text-[2rem] text-(--primary)"
                     />
                 </div>
             </a>

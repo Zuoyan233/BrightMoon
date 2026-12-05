@@ -37,13 +37,13 @@ const len = page.data.length;
   <script>
     import("../../scripts/right-sidebar-layout.js");
   </script>
-  <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
+  <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
     <div class="card-base z-10 px-9 py-6 relative w-full">
       <!-- 页面标题 -->
       <header class="mb-8">
         <h1
           class="text-4xl font-bold text-90 mb-3 relative
-                  before:w-1 before:h-8 before:rounded-lg before:bg-[var(--primary)]
+                  before:w-1 before:h-8 before:rounded-lg before:bg-(--primary)
                   before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-4"
         >
           {i18n(I18nKey.albums)}
@@ -54,10 +54,14 @@ const len = page.data.length;
       <!-- 相册网格 -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {page.data.map((album) => (
-          <article class="album-card group bg-white dark:bg-neutral-900 rounded-lg overflow-hidden shadow-sm hover:shadow-lg dark:hover:shadow-white/30 transition-all duration-300 border border-neutral-200 dark:border-neutral-800">
+          <article class="album-card group relative bg-white dark:bg-neutral-900 rounded-lg overflow-hidden shadow-sm hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1 transition-all duration-300 border border-neutral-200 dark:border-neutral-800">
+            <!-- 悬停装饰效果：主题色渐变染色 -->
+            <div
+              class="absolute inset-0 z-10 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+            ></div>
             <a href={`/albums/${album.id}/`} class="block">
               <!-- 封面图片 -->
-              <div class="aspect-[4/3] overflow-hidden bg-neutral-100 dark:bg-neutral-700">
+              <div class="aspect-4/3 overflow-hidden bg-neutral-100 dark:bg-neutral-700">
                 <img
                   src={album.cover}
                   alt={album.title}
@@ -68,7 +72,7 @@ const len = page.data.length;
 
               <!-- 相册信息 -->
               <div class="p-4">
-                <h2 class="font-bold text-lg text-90 mb-2 group-hover:text-[var(--primary)] transition-colors">
+                <h2 class="font-bold text-lg text-90 mb-2 group-hover:text-(--primary) transition-colors">
                   {album.title}
                 </h2>
 

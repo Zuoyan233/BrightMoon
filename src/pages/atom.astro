@@ -16,17 +16,17 @@ const recentPosts = posts.slice(0, 6);
 >
     <div class="onload-animation">
         <!-- Atom 标题和介绍 -->
-        <div class="card-base rounded-[var(--radius-large)] p-8 mb-6">
+        <div class="card-base rounded-(--radius-large) p-8 mb-6">
             <div class="text-center">
                 <div
-                    class="inline-flex items-center justify-center w-16 h-16 bg-[var(--btn-regular-bg)] rounded-2xl mb-4"
+                    class="inline-flex items-center justify-center w-16 h-16 bg-(--btn-regular-bg) rounded-2xl mb-4"
                 >
                     <Icon
                         name="material-symbols:rss-feed"
-                        class="text-[var(--btn-content)] text-3xl"
+                        class="text-(--btn-content) text-3xl"
                     />
                 </div>
-                <h1 class="text-3xl font-bold text-[var(--primary)] mb-3">
+                <h1 class="text-3xl font-bold text-(--primary) mb-3">
                     {i18n(I18nKey.atom)}
                 </h1>
                 <p class="text-75 max-w-2xl mx-auto">
@@ -36,17 +36,17 @@ const recentPosts = posts.slice(0, 6);
         </div>
 
         <!-- Atom 链接复制区域 -->
-        <div class="card-base rounded-[var(--radius-large)] p-6 mb-6">
+        <div class="card-base rounded-(--radius-large) p-6 mb-6">
             <div
                 class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
             >
                 <div class="flex items-center">
                     <div
-                        class="w-12 h-12 bg-[var(--btn-regular-bg)] rounded-xl flex items-center justify-center mr-4"
+                        class="w-12 h-12 bg-(--btn-regular-bg) rounded-xl flex items-center justify-center mr-4"
                     >
                         <Icon
                             name="material-symbols:link"
-                            class="text-[var(--btn-content)] text-xl"
+                            class="text-(--btn-content) text-xl"
                         />
                     </div>
                     <div>
@@ -60,7 +60,7 @@ const recentPosts = posts.slice(0, 6);
                 </div>
                 <div class="flex flex-row items-center gap-3">
                     <code
-                        class="bg-[var(--card-bg)] px-3 py-2 rounded-lg text-sm font-mono text-75 border border-[var(--line-divider)] break-all flex-1"
+                        class="bg-(--card-bg) px-3 py-2 rounded-lg text-sm font-mono text-75 border border-(--line-divider) break-all flex-1"
                     >
                         {Astro.site}atom.xml
                     </code>
@@ -80,14 +80,14 @@ const recentPosts = posts.slice(0, 6);
         </div>
 
         <!-- 最新文章预览 -->
-        <div class="card-base rounded-[var(--radius-large)] p-6 mb-6">
+        <div class="card-base rounded-(--radius-large) p-6 mb-6">
             <h2 class="text-xl font-bold text-90 mb-4 flex items-center">
                 <div
-                    class="w-8 h-8 bg-[var(--btn-regular-bg)] rounded-lg flex items-center justify-center mr-3"
+                    class="w-8 h-8 bg-(--btn-regular-bg) rounded-lg flex items-center justify-center mr-3"
                 >
                     <Icon
                         name="material-symbols:article-outline"
-                        class="text-[var(--btn-content)] text-xl"
+                        class="text-(--btn-content) text-xl"
                     />
                 </div>
                 {i18n(I18nKey.atomLatestPosts)}
@@ -95,8 +95,8 @@ const recentPosts = posts.slice(0, 6);
             <div class="space-y-4">
                 {
                     recentPosts.map((post) => (
-                        <article class="bg-[var(--card-bg)] rounded-xl p-4 border border-[var(--line-divider)] hover:border-[var(--primary)] transition-all duration-300">
-                            <h3 class="text-lg font-bold text-90 mb-2 hover:text-[var(--primary)] transition-colors">
+                        <article class="bg-(--card-bg) rounded-xl p-4 border border-(--line-divider) hover:border-(--primary) transition-all duration-300">
+                            <h3 class="text-lg font-bold text-90 mb-2 hover:text-(--primary) transition-colors">
                                 <a
                                     href={`/posts/${post.id}/`}
                                     class="hover:underline"
@@ -124,14 +124,14 @@ const recentPosts = posts.slice(0, 6);
         </div>
 
         <!-- Atom 说明 -->
-        <div class="card-base rounded-[var(--radius-large)] p-6">
+        <div class="card-base rounded-(--radius-large) p-6">
             <h2 class="text-xl font-bold text-90 mb-4 flex items-center">
                 <div
-                    class="w-8 h-8 bg-[var(--btn-regular-bg)] rounded-lg flex items-center justify-center mr-3"
+                    class="w-8 h-8 bg-(--btn-regular-bg) rounded-lg flex items-center justify-center mr-3"
                 >
                     <Icon
                         name="material-symbols:help-outline"
-                        class="text-[var(--btn-content)] text-xl"
+                        class="text-(--btn-content) text-xl"
                     />
                 </div>
                 {i18n(I18nKey.atomWhatIsAtom)}

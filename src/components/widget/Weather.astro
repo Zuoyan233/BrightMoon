@@ -79,7 +79,7 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 	<div class="flex justify-between items-center mb-2 mt-4">
 		<div
 			class="font-bold transition text-lg text-90 relative ml-4 flex items-center
-					before:w-1 before:h-4 before:rounded-lg before:bg-[var(--primary)]
+					before:w-1 before:h-4 before:rounded-lg before:bg-(--primary)
 					before:absolute before:left-[-16px] before:top-[5.5px]"
 		>
 			<span class="ignore" data-weather-title>
@@ -94,7 +94,7 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 			<input
 				id="weather-search-input"
 				type="text"
-				class="flex-1 px-2 py-1.5 text-sm rounded-lg bg-[var(--card-bg)] border border-[var(--line-divider)] text-75 placeholder-60 focus:outline-none focus:border-[var(--primary)] transition-colors mr-1"
+				class="flex-1 px-2 py-1.5 text-sm rounded-lg bg-(--card-bg) border border-(--line-divider) text-75 placeholder-60 focus:outline-none focus:border-(--primary) transition-colors mr-1"
 				placeholder=""
 			/>
 			<button
@@ -146,7 +146,7 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 			class="flex flex-col items-center justify-center py-6"
 			style="display:none"
 		>
-			<div class="w-12 h-12 mb-3 rounded-xl flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--primary)]">
+			<div class="w-12 h-12 mb-3 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--primary)">
 				<Icon
 					name="material-symbols:cloud-off-outline"
 					class="text-3xl"
@@ -157,7 +157,7 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 			</span>
 			<button
 				id="weather-retry-btn"
-				class="px-4 py-1.5 text-base rounded-lg bg-[var(--primary)] text-white hover:opacity-80 transition-opacity"
+				class="px-4 py-1.5 text-base rounded-lg bg-(--primary) text-white hover:opacity-80 transition-opacity"
 			>
 				<span class="ignore" data-weather-retry-text>
 					{i18n(I18nKey.weatherRetry)}
@@ -171,7 +171,7 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 			class="flex flex-col items-center justify-center py-6"
 			style="display:none"
 		>
-			<div class="w-12 h-12 mb-3 rounded-xl flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--primary)]">
+			<div class="w-12 h-12 mb-3 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--primary)">
 				<Icon name="material-symbols:error-outline" class="text-3xl" />
 			</div>
 			<span
@@ -188,7 +188,7 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 			class="flex flex-col items-center justify-center py-6"
 			style="display:none"
 		>
-			<div class="w-12 h-12 mb-3 rounded-xl flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--primary)]">
+			<div class="w-12 h-12 mb-3 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--primary)">
 				<Icon
 					name="material-symbols:location-off-outline"
 					class="text-3xl"
@@ -243,7 +243,7 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 			class="flex flex-col items-center justify-center py-6"
 			style="display:none"
 		>
-			<div class="w-12 h-12 mb-3 rounded-xl flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--primary)]">
+			<div class="w-12 h-12 mb-3 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--primary)">
 				<Icon
 					name="material-symbols:edit-location-alt-outline"
 					class="text-3xl"
@@ -257,7 +257,7 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 			</span>
 			<button
 				id="weather-default-location-confirm"
-				class="px-4 py-1.5 rounded-lg text-sm font-medium bg-[var(--primary)] text-white hover:opacity-80 transition-opacity"
+				class="px-4 py-1.5 rounded-lg text-sm font-medium bg-(--primary) text-white hover:opacity-80 transition-opacity"
 			>
 				{i18n(I18nKey.weatherDefaultLocationConfirm)}
 			</button>
@@ -270,7 +270,7 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 				id="weather-location"
 				class="flex items-center gap-1 mb-3 px-1"
 			>
-				<div class="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] shrink-0 mr-1">
+				<div class="w-7 h-7 rounded-lg flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) shrink-0 mr-1">
 					<Icon
 						name="material-symbols:location-on-outline"
 						class="text-base"
@@ -304,7 +304,7 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 			<div class="flex items-center justify-center gap-3 mb-4 px-1">
 				<span
 					id="weather-current-icon"
-					class="text-5xl text-[var(--primary)] shrink-0 flex items-center justify-center"
+					class="text-5xl text-(--primary) shrink-0 flex items-center justify-center"
 					role="img"
 					aria-label=""
 				></span>
@@ -328,14 +328,14 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 
 			<!-- 天气详情 -->
 			<div class="grid grid-cols-2 gap-2 mb-4 px-1">
-				<div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[var(--btn-regular-bg)]">
+				<div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-(--btn-regular-bg)">
 					<Icon
 						name="material-symbols:humidity-percentage-outline"
-						class="text-[var(--btn-content)] text-xl shrink-0"
+						class="text-(--btn-content) text-xl shrink-0"
 					/>
 					<div class="min-w-0">
 						<div
-							class="text-sm text-[var(--btn-content)] ignore"
+							class="text-sm text-(--btn-content) ignore"
 							data-weather-detail-humidity
 						>
 							{i18n(I18nKey.weatherHumidity)}
@@ -346,14 +346,14 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 						></span>
 					</div>
 				</div>
-				<div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[var(--btn-regular-bg)]">
+				<div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-(--btn-regular-bg)">
 					<Icon
 						name="material-symbols:air"
-						class="text-[var(--btn-content)] text-xl shrink-0"
+						class="text-(--btn-content) text-xl shrink-0"
 					/>
 					<div class="min-w-0">
 						<div
-							class="text-sm text-[var(--btn-content)] ignore"
+							class="text-sm text-(--btn-content) ignore"
 							data-weather-detail-wind
 						>
 							{i18n(I18nKey.weatherWind)}
@@ -364,14 +364,14 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 						></span>
 					</div>
 				</div>
-				<div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[var(--btn-regular-bg)]">
+				<div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-(--btn-regular-bg)">
 					<Icon
 						name="material-symbols:thermometer"
-						class="text-[var(--btn-content)] text-xl shrink-0"
+						class="text-(--btn-content) text-xl shrink-0"
 					/>
 					<div class="min-w-0">
 						<div
-							class="text-sm text-[var(--btn-content)] ignore"
+							class="text-sm text-(--btn-content) ignore"
 							data-weather-detail-feelslike
 						>
 							{i18n(I18nKey.weatherFeelsLike)}
@@ -382,14 +382,14 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 						></span>
 					</div>
 				</div>
-				<div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[var(--btn-regular-bg)]">
+				<div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-(--btn-regular-bg)">
 					<Icon
 						name="material-symbols:wb-sunny-outline"
-						class="text-[var(--btn-content)] text-xl shrink-0"
+						class="text-(--btn-content) text-xl shrink-0"
 					/>
 					<div class="min-w-0">
 						<div
-							class="text-sm text-[var(--btn-content)] ignore"
+							class="text-sm text-(--btn-content) ignore"
 							data-weather-detail-uv
 						>
 							{i18n(I18nKey.weatherUV)}
@@ -404,7 +404,7 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 
 			<!-- 7天预报 -->
 			<div class="flex items-center gap-1 mb-2 px-1">
-				<div class="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] shrink-0 mr-1">
+				<div class="w-7 h-7 rounded-lg flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) shrink-0 mr-1">
 					<Icon
 						name="material-symbols:calendar-month-outline"
 						class="text-base"
@@ -807,11 +807,11 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 				);
 
 				forecastHtml +=
-					'<div class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-[var(--btn-plain-bg-hover)] transition-colors">' +
+					'<div class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-(--btn-plain-bg-hover) transition-colors">' +
 					'<span class="text-sm text-90 w-8 shrink-0 mr-6 ignore">' +
 					dayLabel +
 					"</span>" +
-					'<div class="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] shrink-0">' +
+					'<div class="w-7 h-7 rounded-lg flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) shrink-0">' +
 					'<iconify-icon icon="material-symbols:' +
 					forecastIconName +
 					'" width="16" height="16"></iconify-icon>' +

@@ -1,50 +1,1018 @@
 /* 主样式 */
 
 /* 导入动画样式 */
-@import "./transition.css";
-@import "./animation-enhancements.css";
+@import "./transition.css" layer(base);
+@import "./animation-enhancements.css" layer(base);
 /* 导入渐变按钮样式 */
-@import "./gradient-buttons.css";
+@import "./gradient-buttons.css" layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss" source('../');
 
-/* 确保平滑滚动 */
-html {
-	scroll-behavior: smooth;
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@custom-variant hover (&:hover);
+
+/* 恢复 v3 行为：v4 preflight 把 button/[role="button"] 的默认光标改为 default，
+   导致按钮悬停不再显示手型指针，此处还原 v3 preflight 的 cursor: pointer */
+@layer base {
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
+	}
 }
 
-/* 页面顶部渐变高光效果 */
-.top-gradient-highlight {
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-	height: 180px;
-	background: linear-gradient(
-		to bottom,
-		rgba(255, 255, 255, 0.5) 0%,
-		rgba(255, 255, 255, 0.3) 30%,
-		rgba(255, 255, 255, 0.15) 60%,
-		rgba(255, 255, 255, 0.05) 80%,
-		transparent 100%
-	);
-	pointer-events: none;
-	z-index: 20;
-	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+@theme {
+	--font-sans:
+		Roboto, sans-serif, ui-sans-serif, system-ui, sans-serif,
+		"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+	--breakpoint-md: 744px;
+	--breakpoint-lg: 1280px;
 }
 
-/* 暗色主题下的渐变高光效果 */
-:root.dark .top-gradient-highlight {
-	background: linear-gradient(
-		to bottom,
-		rgba(0, 0, 0, 0.5) 0%,
-		rgba(0, 0, 0, 0.3) 30%,
-		rgba(0, 0, 0, 0.15) 60%,
-		rgba(0, 0, 0, 0.05) 80%,
-		transparent 100%
-	);
+@utility transition {
+	/* 定义淡出动画 - 使用更平滑的缓动函数 */
+
+	/* 定义淡入动画 - 从下层淡入 */
+
+	/* 确保边框和分隔线元素在主题切换时有更明确的过渡时长 */
+	transition-property:
+		color, background-color, border-color, text-decoration-color, fill, stroke;
+	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	transition-duration: 0.15s;
+}
+
+@utility float-panel {
+	@apply top-21 rounded-(--radius-large) overflow-hidden bg-(--float-panel-bg) transition-colors duration-150 shadow-xl dark:shadow-none;
+
+	.is-theme-transitioning & {
+		transition: none;
+		backdrop-filter: none;
+	}
+	/* 禁用复杂选择器元素的过渡 - 仅在非 View Transitions 模式下 */
+	.is-theme-transitioning:not(.use-view-transition) & {
+		transition: none;
+		animation: none;
+	}
+
+	.is-theme-transitioning:not(.use-view-transition) & * {
+		transition: none;
+		animation: none;
+	}
+
+	.is-theme-transitioning:not(.use-view-transition) & {
+		contain: layout style paint;
+	}
+
+	.wallpaper-transparent & {
+		@apply bg-(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+}
+
+@utility btn-card {
+	@apply transition-colors duration-150 flex items-center justify-center bg-(--card-bg) hover:bg-(--btn-card-bg-hover) active:bg-(--btn-card-bg-active);
+	&.disabled {
+		@apply pointer-events-none text-black/10 dark:text-white/10;
+	}
+
+	.wallpaper-transparent & {
+		@apply bg-(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+}
+
+@utility disabled {
+	&.btn-card {
+		@apply pointer-events-none text-black/10 dark:text-white/10;
+	}
+}
+
+@utility dropdown-content {
+	@apply bg-(--float-panel-bg) rounded-(--radius-large) shadow-xl dark:shadow-none border border-black/5 dark:border-white/10 py-2 min-w-48;
+	/* 导航栏相关浮动面板的过渡禁用 */
+	.is-theme-transitioning & {
+		transition: none;
+		backdrop-filter: none;
+	}
+
+	.is-theme-transitioning:not(.use-view-transition) & {
+		transition: none;
+		animation: none;
+	}
+
+	.is-theme-transitioning:not(.use-view-transition) & * {
+		transition: none;
+		animation: none;
+	}
+}
+
+@utility wallpaper-transparent {
+	& #navbar > div {
+		@apply bg-(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	.is-theme-transitioning:not(.use-view-transition) & body #navbar > div {
+		transition: none;
+		backdrop-filter: none;
+	}
+
+	.is-theme-transitioning:not(.use-view-transition)
+		&
+		body
+		#navbar[data-transparent-mode]
+		> div {
+		transition: none;
+		backdrop-filter: none;
+	}
+
+	.is-theme-transitioning:not(.use-view-transition)
+		&
+		body
+		#navbar[data-transparent-mode].scrolled
+		> div {
+		transition: none;
+		backdrop-filter: none;
+	}
+
+	/* 全屏壁纸模式下的半透明效果 */
+	& .card-base {
+		background: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	& body .card-base {
+		background: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	/* 确保嵌套的卡片元素在全屏壁纸模式下也应用半透明效果 */
+	& .card-base .card-base {
+		background: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+	& body .card-base .card-base {
+		background: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	& .float-panel {
+		@apply bg-(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	& .btn-card {
+		@apply bg-(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	& ~ * .music-player .mini-player {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	& ~ * .music-player .expanded-player {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	& ~ * .music-player .playlist-panel {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	& body .music-player .mini-player {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	& body .music-player .expanded-player {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	& body .music-player .playlist-panel {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+}
+
+@utility is-theme-transitioning {
+	/* 主题过渡保护类 - 仅在非 View Transitions 模式下使用 */
+	/* 当使用 View Transitions API 时，浏览器会自动处理过渡，不需要禁用 transition */
+	&:not(.use-view-transition) * {
+		transition: none;
+		animation: none;
+	}
+	&:not(.use-view-transition) *::before {
+		transition: none;
+		animation: none;
+	}
+	&:not(.use-view-transition) *::after {
+		transition: none;
+		animation: none;
+	}
+
+	/* 在主题切换时禁用代码块的复杂效果以提升性能 */
+	/* 使用 View Transitions 时也需要禁用代码块动画，因为它们太多了 */
+	& .expressive-code {
+		transition: none;
+		animation: none;
+		will-change: auto;
+	}
+	& .expressive-code * {
+		transition: none;
+		animation: none;
+		will-change: auto;
+	}
+
+	/* 主题切换时临时隐藏代码块以提升性能 */
+	/* 这个行为可以通过配置文件中的 expressiveCodeConfig.hideDuringThemeTransition 控制 */
+	& .expressive-code {
+		content-visibility: hidden;
+		/* 避免闪烁 */
+		opacity: 0.99;
+	}
+
+	/* 当禁用隐藏代码块功能时（通过JavaScript动态控制） */
+	& .expressive-code:not(.hide-during-transition) {
+		/* 保持代码块可见，但禁用过渡效果 */
+		content-visibility: visible;
+		opacity: 1;
+	}
+	/* 导航栏相关浮动面板的过渡禁用 */
+	& .dropdown-content {
+		transition: none;
+		backdrop-filter: none;
+	}
+	& .float-panel {
+		transition: none;
+		backdrop-filter: none;
+	}
+	& #display-setting {
+		transition: none;
+		backdrop-filter: none;
+	}
+	& #nav-menu-panel {
+		transition: none;
+		backdrop-filter: none;
+	}
+	& #music-player-panel {
+		transition: none;
+		backdrop-filter: none;
+	}
+	& #translate-panel {
+		transition: none;
+		backdrop-filter: none;
+	}
+	& #search-panel {
+		transition: none;
+		backdrop-filter: none;
+	}
+	& #theme-panel {
+		transition: none;
+		backdrop-filter: none;
+	}
+	/* 禁用复杂选择器元素的过渡 - 仅在非 View Transitions 模式下 */
+	&:not(.use-view-transition) .float-panel {
+		transition: none;
+		animation: none;
+	}
+	&:not(.use-view-transition) .float-panel * {
+		transition: none;
+		animation: none;
+	}
+	&:not(.use-view-transition) .music-player {
+		transition: none;
+		animation: none;
+	}
+	&:not(.use-view-transition) .music-player * {
+		transition: none;
+		animation: none;
+	}
+	&:not(.use-view-transition) .widget {
+		transition: none;
+		animation: none;
+	}
+	&:not(.use-view-transition) .widget * {
+		transition: none;
+		animation: none;
+	}
+	&:not(.use-view-transition) .dropdown-content {
+		transition: none;
+		animation: none;
+	}
+	&:not(.use-view-transition) .dropdown-content * {
+		transition: none;
+		animation: none;
+	}
+
+	/* 强制使用 contain 隔离渲染上下文 - 仅在非 View Transitions 模式下 */
+	&:not(.use-view-transition) .post-card {
+		contain: layout style paint;
+	}
+	&:not(.use-view-transition) .widget {
+		contain: layout style paint;
+	}
+	&:not(.use-view-transition) .float-panel {
+		contain: layout style paint;
+	}
+
+	/* 波浪效果精确同步处理 - 仅在非 View Transitions 模式下 */
+	&:not(.use-view-transition) svg use {
+		/* 禁用过渡但保持动画 */
+		transition: none;
+		/* 强制立即继承页面背景色 */
+		fill: currentColor;
+	}
+
+	/* 导航栏主题切换保护 - 仅在非 View Transitions 模式下禁用过渡 */
+	&:not(.use-view-transition) #navbar > div {
+		transition: none;
+		backdrop-filter: none;
+	}
+	&:not(.use-view-transition) #navbar[data-transparent-mode] > div {
+		transition: none;
+		backdrop-filter: none;
+	}
+	&:not(.use-view-transition) #navbar[data-transparent-mode].scrolled > div {
+		transition: none;
+		backdrop-filter: none;
+	}
+	&:not(.use-view-transition) body.wallpaper-transparent #navbar > div {
+		transition: none;
+		backdrop-filter: none;
+	}
+	&:not(.use-view-transition)
+		body.wallpaper-transparent
+		#navbar[data-transparent-mode]
+		> div {
+		transition: none;
+		backdrop-filter: none;
+	}
+	&:not(.use-view-transition)
+		body.wallpaper-transparent
+		#navbar[data-transparent-mode].scrolled
+		> div {
+		transition: none;
+		backdrop-filter: none;
+	}
+	&:not(.use-view-transition) #banner-wrapper ~ * #navbar > div {
+		transition: none;
+		backdrop-filter: none;
+	}
+	&:not(.use-view-transition)
+		#banner-wrapper
+		~ *
+		#navbar[data-transparent-mode]
+		> div {
+		transition: none;
+		backdrop-filter: none;
+	}
+	&:not(.use-view-transition) body:has(#banner-wrapper) #navbar > div {
+		transition: none;
+		backdrop-filter: none;
+	}
+	&:not(.use-view-transition)
+		body:has(#banner-wrapper)
+		#navbar[data-transparent-mode]
+		> div {
+		transition: none;
+		backdrop-filter: none;
+	}
+
+	/* 波浪容器的颜色传递 */
+	& #header-waves {
+		/* 设置当前颜色为页面背景色，供SVG继承 */
+		color: var(--page-bg);
+		/* 确保与页面在同一合成层 */
+		isolation: isolate;
+		/* 优化渲染性能 */
+		contain: layout style paint;
+		/* GPU层合成 */
+		transform: translateZ(0);
+		/* 确保没有背景色 */
+		background: transparent;
+	}
+
+	& #header-waves use {
+		/* 保持动画连续性 */
+		will-change: transform;
+		/* GPU优化 */
+		transform: translateZ(0);
+	}
+
+	/* 主题切换时禁用按钮背景色过渡，确保立即更新 */
+	& .expand-animation::before {
+		transition:
+			transform 75ms ease-out,
+			scale 75ms ease-out;
+	}
+	& .btn-plain {
+		transition: color 75ms ease-out;
+	}
+}
+
+@utility expressive-code {
+	/* 在主题切换时禁用代码块的复杂效果以提升性能 */
+	/* 使用 View Transitions 时也需要禁用代码块动画，因为它们太多了 */
+	.is-theme-transitioning & {
+		transition: none;
+		animation: none;
+		will-change: auto;
+	}
+
+	.is-theme-transitioning & * {
+		transition: none;
+		animation: none;
+		will-change: auto;
+	}
+
+	/* 主题切换时临时隐藏代码块以提升性能 */
+	/* 这个行为可以通过配置文件中的 expressiveCodeConfig.hideDuringThemeTransition 控制 */
+	.is-theme-transitioning & {
+		content-visibility: hidden;
+		/* 避免闪烁 */
+		opacity: 0.99;
+	}
+
+	/* 当禁用隐藏代码块功能时（通过JavaScript动态控制） */
+	.is-theme-transitioning &:not(.hide-during-transition) {
+		/* 保持代码块可见，但禁用过渡效果 */
+		content-visibility: visible;
+		opacity: 1;
+	}
+}
+
+@utility music-player {
+	.is-theme-transitioning:not(.use-view-transition) & {
+		transition: none;
+		animation: none;
+	}
+
+	.is-theme-transitioning:not(.use-view-transition) & * {
+		transition: none;
+		animation: none;
+	}
+
+	.wallpaper-transparent ~ * & .mini-player {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	.wallpaper-transparent ~ * & .expanded-player {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	.wallpaper-transparent ~ * & .playlist-panel {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	body.wallpaper-transparent & .mini-player {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	body.wallpaper-transparent & .expanded-player {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	body.wallpaper-transparent & .playlist-panel {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+}
+
+@utility widget {
+	.is-theme-transitioning:not(.use-view-transition) & {
+		transition: none;
+		animation: none;
+	}
+
+	.is-theme-transitioning:not(.use-view-transition) & * {
+		transition: none;
+		animation: none;
+	}
+
+	.is-theme-transitioning:not(.use-view-transition) & {
+		contain: layout style paint;
+	}
+}
+
+@utility post-card {
+	/* 强制使用 contain 隔离渲染上下文 - 仅在非 View Transitions 模式下 */
+	.is-theme-transitioning:not(.use-view-transition) & {
+		contain: layout style paint;
+	}
+}
+
+@utility scrolled {
+	.is-theme-transitioning:not(.use-view-transition)
+		&#navbar[data-transparent-mode]
+		> div {
+		transition: none;
+		backdrop-filter: none;
+	}
+
+	.is-theme-transitioning:not(.use-view-transition)
+		body.wallpaper-transparent
+		&#navbar[data-transparent-mode]
+		> div {
+		transition: none;
+		backdrop-filter: none;
+	}
+}
+
+@utility card-base {
+	/* 卡片基础样式 */
+	@apply rounded-(--radius-large) overflow-hidden bg-(--card-bg) transition-colors duration-150;
+	contain: layout style;
+
+	/* 全屏壁纸模式下的半透明效果 */
+	.wallpaper-transparent & {
+		background: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	body.wallpaper-transparent & {
+		background: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	/* 确保嵌套的卡片元素在全屏壁纸模式下也应用半透明效果 */
+	.wallpaper-transparent & & {
+		background: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	body.wallpaper-transparent & & {
+		background: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	/* 音乐播放器卡片样式 */
+	#music-player-panel & {
+		background: transparent !important;
+		border-radius: 0 !important;
+		box-shadow: none !important;
+		backdrop-filter: none !important;
+	}
+}
+
+@utility card-base-transparent {
+	/* 卡片半透明样式 */
+	@apply rounded-(--radius-large) overflow-hidden bg-(--card-bg-transparent) transition-colors duration-150;
+	backdrop-filter: blur(var(--card-backdrop-blur));
+}
+
+@utility mini-player {
+	.wallpaper-transparent ~ * .music-player & {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	body.wallpaper-transparent .music-player & {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+}
+
+@utility expanded-player {
+	.wallpaper-transparent ~ * .music-player & {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	body.wallpaper-transparent .music-player & {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+}
+
+@utility playlist-panel {
+	.wallpaper-transparent ~ * .music-player & {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+
+	body.wallpaper-transparent .music-player & {
+		background-color: var(--card-bg-transparent);
+		backdrop-filter: blur(var(--card-backdrop-blur));
+	}
+}
+
+@utility card-shadow {
+	filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.005));
+}
+
+@utility expand-animation {
+	@apply relative before:ease-out before:duration-75 before:transition-all active:bg-none hover:before:bg-(--btn-plain-bg-hover) active:before:bg-(--btn-plain-bg-active) z-0 before:absolute before:rounded-[inherit] before:inset-0 before:scale-[0.85] hover:before:scale-100 before:-z-10;
+
+	/* 主题切换时禁用按钮背景色过渡，确保立即更新 */
+	.is-theme-transitioning &::before {
+		transition:
+			transform 75ms ease-out,
+			scale 75ms ease-out;
+	}
+}
+
+@utility link {
+	@apply transition-colors duration-150 rounded-lg p-1 -m-1 expand-animation;
+}
+
+@utility link-lg {
+	@apply transition-colors duration-150 rounded-lg p-1.5 -m-1.5 expand-animation;
+}
+
+@utility float-panel-closed {
+	@apply -translate-y-1 opacity-0 pointer-events-none;
+}
+
+@utility search-panel {
+	/* 搜索面板卡片样式 */
+	& mark {
+		@apply bg-transparent text-(--primary);
+	}
+}
+
+@utility btn-plain {
+	/* 搜索面板按钮样式 */
+	@apply transition-colors duration-150 relative flex items-center justify-center bg-none text-black/75 hover:text-(--primary) dark:text-white/75 dark:hover:text-(--primary);
+	&:not(.scale-animation) {
+		@apply hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active);
+	}
+	&.scale-animation {
+		@apply expand-animation;
+	}
+	.is-theme-transitioning & {
+		transition: color 75ms ease-out;
+	}
+}
+
+@utility btn-regular {
+	@apply transition-colors duration-150 flex items-center justify-center bg-(--btn-regular-bg) hover:bg-(--btn-regular-bg-hover) active:bg-(--btn-regular-bg-active) text-(--btn-content) dark:text-white/75;
+}
+
+@utility link-underline {
+	@apply transition-colors duration-150 underline decoration-2 decoration-dashed decoration-(--link-underline) hover:decoration-(--link-hover) active:decoration-(--link-active) underline-offset-4;
+}
+
+@utility hide-scrollbar {
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+@utility text-90 {
+	/* 文字颜色 */
+	@apply text-black/90 dark:text-white/90;
+}
+
+@utility text-75 {
+	@apply text-black/75 dark:text-white/75;
+}
+
+@utility text-60 {
+	@apply text-black/60 dark:text-white/60;
+}
+
+@utility text-40 {
+	@apply text-black/40 dark:text-white/40;
+}
+
+@utility text-25 {
+	@apply text-black/25 dark:text-white/25;
+}
+
+@utility text-5 {
+	@apply text-black/5 dark:text-white/5;
+}
+
+@utility floating-toc-item {
+	/* 悬浮TOC样式 */
+	@apply flex items-center gap-2 py-2 px-2 rounded-lg text-sm leading-relaxed;
+	@apply transition-all duration-150;
+	text-decoration: none;
+
+	/* 悬浮 TOC hover 背景主题色 */
+	&:hover {
+		@apply bg-(--toc-btn-hover);
+	}
+
+	/* 悬浮 TOC 激活项背景主题色 */
+	&.active {
+		@apply bg-(--toc-btn-active) font-medium;
+	}
+
+	/* 悬浮 TOC 标题 */
+	&[data-level="0"] {
+		@apply font-bold;
+	}
+
+	/* 悬浮 TOC hover 文字主题色 */
+	&:hover .floating-toc-text {
+		@apply text-(--primary);
+	}
+	&:hover .floating-toc-badge {
+		@apply text-(--primary);
+	}
+
+	/* 悬浮 TOC 激活项文字主题色 */
+	&.active .floating-toc-text {
+		@apply text-(--toc-item-active)!;
+	}
+	&.active .floating-toc-badge {
+		@apply text-(--toc-item-active)!;
+	}
+
+	/* 悬浮 TOC hover dot 主题色 */
+	&:hover .floating-toc-dot {
+		@apply bg-(--primary);
+	}
+	&:hover .floating-toc-dot-small {
+		@apply bg-(--primary);
+	}
+
+	/* 悬浮 TOC 激活项 dot 主题色 */
+	&.active .floating-toc-dot {
+		@apply bg-(--toc-item-active);
+	}
+	&.active .floating-toc-dot-small {
+		@apply bg-(--toc-item-active);
+	}
+}
+
+@utility floating-toc-badge {
+	/* 悬浮 TOC 徽章 */
+	@apply inline-flex items-center justify-center shrink-0;
+	@apply min-w-5 h-5 px-1 rounded-lg;
+	@apply bg-(--toc-badge-bg) text-(--btn-content);
+	@apply text-xs font-bold;
+
+	.floating-toc-item:hover & {
+		@apply text-(--primary);
+	}
+
+	.floating-toc-item.active & {
+		@apply text-(--toc-item-active)!;
+	}
+}
+
+@utility floating-toc-dot {
+	/* 悬浮 TOC 点 */
+	@apply inline-block shrink-0 ml-1.5;
+	@apply w-2 h-2 rounded-xs bg-(--toc-badge-bg);
+
+	/* 悬浮 TOC hover dot 主题色 */
+	.floating-toc-item:hover & {
+		@apply bg-(--primary);
+	}
+
+	/* 悬浮 TOC 激活项 dot 主题色 */
+	.floating-toc-item.active & {
+		@apply bg-(--toc-item-active);
+	}
+}
+
+@utility floating-toc-dot-small {
+	/* 悬浮 TOC 小点 */
+	@apply inline-block shrink-0 ml-1.5;
+	@apply w-1.5 h-1.5 rounded-xs;
+	@apply bg-black/10 dark:bg-white/15;
+
+	.floating-toc-item:hover & {
+		@apply bg-(--primary);
+	}
+
+	.floating-toc-item.active & {
+		@apply bg-(--toc-item-active);
+	}
+}
+
+@utility floating-toc-text {
+	/* 悬浮 TOC 文字 */
+	@apply overflow-hidden text-ellipsis whitespace-nowrap flex-1 min-w-0;
+
+	/* 悬浮 TOC hover 文字主题色 */
+	.floating-toc-item:hover & {
+		@apply text-(--primary);
+	}
+
+	/* 悬浮 TOC 激活项文字主题色 */
+	.floating-toc-item.active & {
+		@apply text-(--toc-item-active)!;
+	}
+}
+
+/* 侧边栏 TOC 激活项主题色：迁移工具曾误改为 @utility visible（劫持内置 visibility 工具类且 &a 选择器错误），还原为普通规则 */
+#toc a.visible div:last-child {
+	@apply text-(--toc-item-active)!;
+}
+
+/* 侧边栏 TOC 激活项 dot 主题色 */
+#toc a.visible div:first-child div {
+	@apply bg-(--toc-item-active)!;
+}
+
+@utility dropdown-container {
+	/* 下拉菜单样式 */
+	@apply relative;
+
+	/* 下拉菜单 hover 背景主题色 */
+	&:hover .dropdown-menu {
+		@apply opacity-100 visible pointer-events-auto translate-y-0;
+	}
+	&:focus-within .dropdown-menu {
+		@apply opacity-100 visible pointer-events-auto translate-y-0;
+	}
+
+	/* 下拉菜单 hover 箭头旋转 */
+	&:hover .dropdown-arrow {
+		@apply rotate-180;
+	}
+	&:focus-within .dropdown-arrow {
+		@apply rotate-180;
+	}
+
+	/* 响应式隐藏 */
+	@media (max-width: 744px) {
+		@apply hidden;
+	}
+
+	/* 无障碍支持 */
+	&:focus-within .dropdown-menu {
+		@apply opacity-100 visible pointer-events-auto translate-y-0;
+	}
+}
+
+@utility dropdown-menu {
+	/* 下拉菜单样式 */
+	@apply absolute top-full left-0 pt-2 opacity-0 invisible pointer-events-none transition-all duration-300 ease-out transform translate-y-[-8px] z-50;
+
+	/* 下拉菜单 hover 背景主题色 */
+	.dropdown-container:hover & {
+		@apply opacity-100 visible pointer-events-auto translate-y-0;
+	}
+
+	.dropdown-container:focus-within & {
+		@apply opacity-100 visible pointer-events-auto translate-y-0;
+	}
+
+	/* 响应式隐藏 */
+
+	/* 无障碍支持 */
+	.dropdown-container:focus-within & {
+		@apply opacity-100 visible pointer-events-auto translate-y-0;
+	}
+}
+
+@utility dropdown-arrow {
+	/* 下拉菜单 hover 箭头旋转 */
+	.dropdown-container:hover & {
+		@apply rotate-180;
+	}
+
+	.dropdown-container:focus-within & {
+		@apply rotate-180;
+	}
+}
+
+@utility dropdown-item {
+	/* 下拉菜单 hover 文字主题色 */
+	@apply flex items-center justify-between px-4 py-2.5 text-black/75 dark:text-white/75 hover:text-(--primary) hover:bg-(--btn-plain-bg-hover) transition-colors duration-150 font-medium;
+
+	/* 下拉菜单 hover 文字主题色 */
+	&:first-child {
+		@apply rounded-t-[calc(var(--radius-large)-0.5rem)];
+	}
+
+	/* 下拉菜单 hover 文字主题色 */
+	&:last-child {
+		@apply rounded-b-[calc(var(--radius-large)-0.5rem)];
+	}
+
+	&:focus {
+		@apply outline-hidden;
+	}
+}
+
+@utility mobile-submenu {
+	/* 移动端菜单样式 */
+	@apply max-h-0 overflow-hidden transition-all duration-300 ease-in-out;
+
+	/* 移动端菜单 hover 背景主题色 */
+	.mobile-dropdown[data-expanded="true"] & {
+		@apply max-h-96;
+	}
+}
+
+@utility mobile-dropdown {
+	/* 移动端菜单 hover 背景主题色 */
+	&[data-expanded="true"] .mobile-submenu {
+		@apply max-h-96;
+	}
+
+	/* 移动端菜单 hover 箭头旋转 */
+	&[data-expanded="true"] .mobile-dropdown-arrow {
+		@apply rotate-180;
+	}
+
+	& button:focus {
+		@apply outline-hidden;
+	}
+}
+
+@utility mobile-dropdown-arrow {
+	/* 移动端菜单 hover 箭头旋转 */
+	.mobile-dropdown[data-expanded="true"] & {
+		@apply rotate-180;
+	}
+}
+
+@utility meta-icon {
+	@apply w-8 h-8 transition-colors duration-150 rounded-lg flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) mr-2;
+}
+
+@utility with-divider {
+	@apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-(--meta-divider) before:text-sm before:font-medium first-of-type:before:hidden before:transition-colors before:duration-150;
+}
+
+@utility btn-regular-dark {
+	@apply flex items-center justify-center bg-[oklch(0.45_0.01_var(--hue))] hover:bg-[oklch(0.50_0.01_var(--hue))] active:bg-[oklch(0.55_0.01_var(--hue))] dark:bg-[oklch(0.30_0.02_var(--hue))] dark:hover:bg-[oklch(0.35_0.03_var(--hue))] dark:active:bg-[oklch(0.40_0.03_var(--hue))];
+	&.success {
+		@apply bg-[oklch(0.75_0.14_var(--hue))] dark:bg-[oklch(0.75_0.14_var(--hue))];
+	}
+}
+
+@utility success {
+	&.btn-regular-dark {
+		@apply bg-[oklch(0.75_0.14_var(--hue))] dark:bg-[oklch(0.75_0.14_var(--hue))];
+	}
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+	*,
+	::after,
+	::before,
+	::backdrop,
+	::file-selector-button {
+		border-color: var(--color-gray-200, currentcolor);
+	}
+}
+
+@layer utilities {
+	/* 确保平滑滚动 */
+	html {
+		scroll-behavior: smooth;
+	}
+
+	/* 页面顶部渐变高光效果 */
+	.top-gradient-highlight {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 180px;
+		background: linear-gradient(
+			to bottom,
+			rgba(255, 255, 255, 0.5) 0%,
+			rgba(255, 255, 255, 0.3) 30%,
+			rgba(255, 255, 255, 0.15) 60%,
+			rgba(255, 255, 255, 0.05) 80%,
+			transparent 100%
+		);
+		pointer-events: none;
+		z-index: 20;
+		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+	/* 暗色主题下的渐变高光效果 */
+	:root.dark .top-gradient-highlight {
+		background: linear-gradient(
+			to bottom,
+			rgba(0, 0, 0, 0.5) 0%,
+			rgba(0, 0, 0, 0.3) 30%,
+			rgba(0, 0, 0, 0.15) 60%,
+			rgba(0, 0, 0, 0.05) 80%,
+			transparent 100%
+		);
+	}
 }
 
 @layer components {
@@ -77,8 +1045,6 @@ html {
 		/* 确保新视图在上层 */
 		z-index: 1;
 	}
-
-	/* 定义淡出动画 - 使用更平滑的缓动函数 */
 	@keyframes theme-fade-out {
 		0% {
 			opacity: 1;
@@ -87,8 +1053,6 @@ html {
 			opacity: 0;
 		}
 	}
-
-	/* 定义淡入动画 - 从下层淡入 */
 	@keyframes theme-fade-in {
 		0% {
 			opacity: 0;
@@ -96,218 +1060,6 @@ html {
 		100% {
 			opacity: 1;
 		}
-	}
-
-	/* 确保边框和分隔线元素在主题切换时有更明确的过渡时长 */
-	.transition,
-	[class*="border"],
-	[class*="transition"] {
-		transition-property:
-			color, background-color, border-color, text-decoration-color, fill, stroke;
-		transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-		transition-duration: 0.15s;
-	}
-
-	.float-panel {
-		@apply top-[5.25rem] rounded-[var(--radius-large)] overflow-hidden bg-[var(--float-panel-bg)] transition-colors duration-150 shadow-xl dark:shadow-none;
-	}
-	.btn-card {
-		@apply transition-colors duration-150 flex items-center justify-center bg-[var(--card-bg)] hover:bg-[var(--btn-card-bg-hover)] active:bg-[var(--btn-card-bg-active)];
-	}
-	.btn-card.disabled {
-		@apply pointer-events-none text-black/10 dark:text-white/10;
-	}
-	.dropdown-content {
-		@apply bg-[var(--float-panel-bg)] rounded-[var(--radius-large)] shadow-xl dark:shadow-none border border-black/5 dark:border-white/10 py-2 min-w-[12rem];
-	}
-	.wallpaper-transparent #navbar > div {
-		@apply bg-[var(--card-bg-transparent)];
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	/* 主题过渡保护类 - 仅在非 View Transitions 模式下使用 */
-	/* 当使用 View Transitions API 时，浏览器会自动处理过渡，不需要禁用 transition */
-	.is-theme-transitioning:not(.use-view-transition) *,
-	.is-theme-transitioning:not(.use-view-transition) *::before,
-	.is-theme-transitioning:not(.use-view-transition) *::after {
-		transition: none;
-		animation: none;
-	}
-
-	/* 在主题切换时禁用代码块的复杂效果以提升性能 */
-	/* 使用 View Transitions 时也需要禁用代码块动画，因为它们太多了 */
-	.is-theme-transitioning .expressive-code,
-	.is-theme-transitioning .expressive-code * {
-		transition: none;
-		animation: none;
-		will-change: auto;
-	}
-
-	/* 主题切换时临时隐藏代码块以提升性能 */
-	/* 这个行为可以通过配置文件中的 expressiveCodeConfig.hideDuringThemeTransition 控制 */
-	.is-theme-transitioning .expressive-code {
-		content-visibility: hidden;
-		/* 避免闪烁 */
-		opacity: 0.99;
-	}
-
-	/* 当禁用隐藏代码块功能时（通过JavaScript动态控制） */
-	.is-theme-transitioning .expressive-code:not(.hide-during-transition) {
-		/* 保持代码块可见，但禁用过渡效果 */
-		content-visibility: visible;
-		opacity: 1;
-	}
-	/* 导航栏相关浮动面板的过渡禁用 */
-	.is-theme-transitioning .dropdown-content,
-	.is-theme-transitioning .float-panel,
-	.is-theme-transitioning #display-setting,
-	.is-theme-transitioning #nav-menu-panel,
-	.is-theme-transitioning #music-player-panel,
-	.is-theme-transitioning #translate-panel,
-	.is-theme-transitioning #search-panel,
-	.is-theme-transitioning #theme-panel {
-		transition: none;
-		backdrop-filter: none;
-	}
-	/* 禁用复杂选择器元素的过渡 - 仅在非 View Transitions 模式下 */
-	.is-theme-transitioning:not(.use-view-transition) .float-panel,
-	.is-theme-transitioning:not(.use-view-transition) .float-panel *,
-	.is-theme-transitioning:not(.use-view-transition) .music-player,
-	.is-theme-transitioning:not(.use-view-transition) .music-player *,
-	.is-theme-transitioning:not(.use-view-transition) .widget,
-	.is-theme-transitioning:not(.use-view-transition) .widget *,
-	.is-theme-transitioning:not(.use-view-transition) .dropdown-content,
-	.is-theme-transitioning:not(.use-view-transition) .dropdown-content * {
-		transition: none;
-		animation: none;
-	}
-
-	/* 强制使用 contain 隔离渲染上下文 - 仅在非 View Transitions 模式下 */
-	.is-theme-transitioning:not(.use-view-transition) .post-card,
-	.is-theme-transitioning:not(.use-view-transition) .widget,
-	.is-theme-transitioning:not(.use-view-transition) .float-panel {
-		contain: layout style paint;
-	}
-
-	/* 波浪效果精确同步处理 - 仅在非 View Transitions 模式下 */
-	.is-theme-transitioning:not(.use-view-transition) svg use {
-		/* 禁用过渡但保持动画 */
-		transition: none;
-		/* 强制立即继承页面背景色 */
-		fill: currentColor;
-	}
-
-	/* 导航栏主题切换保护 - 仅在非 View Transitions 模式下禁用过渡 */
-	.is-theme-transitioning:not(.use-view-transition) #navbar > div,
-	.is-theme-transitioning:not(.use-view-transition)
-		#navbar[data-transparent-mode]
-		> div,
-	.is-theme-transitioning:not(.use-view-transition)
-		#navbar[data-transparent-mode].scrolled
-		> div,
-	.is-theme-transitioning:not(.use-view-transition)
-		body.wallpaper-transparent
-		#navbar
-		> div,
-	.is-theme-transitioning:not(.use-view-transition)
-		body.wallpaper-transparent
-		#navbar[data-transparent-mode]
-		> div,
-	.is-theme-transitioning:not(.use-view-transition)
-		body.wallpaper-transparent
-		#navbar[data-transparent-mode].scrolled
-		> div,
-	.is-theme-transitioning:not(.use-view-transition)
-		#banner-wrapper
-		~ *
-		#navbar
-		> div,
-	.is-theme-transitioning:not(.use-view-transition)
-		#banner-wrapper
-		~ *
-		#navbar[data-transparent-mode]
-		> div,
-	.is-theme-transitioning:not(.use-view-transition)
-		body:has(#banner-wrapper)
-		#navbar
-		> div,
-	.is-theme-transitioning:not(.use-view-transition)
-		body:has(#banner-wrapper)
-		#navbar[data-transparent-mode]
-		> div {
-		transition: none;
-		backdrop-filter: none;
-	}
-
-	/* 波浪容器的颜色传递 */
-	.is-theme-transitioning #header-waves {
-		/* 设置当前颜色为页面背景色，供SVG继承 */
-		color: var(--page-bg);
-		/* 确保与页面在同一合成层 */
-		isolation: isolate;
-		/* 优化渲染性能 */
-		contain: layout style paint;
-		/* GPU层合成 */
-		transform: translateZ(0);
-		/* 确保没有背景色 */
-		background: transparent;
-	}
-
-	.is-theme-transitioning #header-waves use {
-		/* 保持动画连续性 */
-		will-change: transform;
-		/* GPU优化 */
-		transform: translateZ(0);
-	}
-
-	/* 卡片基础样式 */
-	.card-base {
-		@apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] transition-colors duration-150;
-		contain: layout style;
-	}
-
-	/* 卡片半透明样式 */
-	.card-base-transparent {
-		@apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg-transparent)] transition-colors duration-150;
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	/* 全屏壁纸模式下的半透明效果 */
-	.wallpaper-transparent .card-base {
-		background: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	body.wallpaper-transparent .card-base {
-		background: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	/* 确保嵌套的卡片元素在全屏壁纸模式下也应用半透明效果 */
-	.wallpaper-transparent .card-base .card-base,
-	body.wallpaper-transparent .card-base .card-base {
-		background: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	.wallpaper-transparent .float-panel {
-		@apply bg-[var(--card-bg-transparent)];
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	.wallpaper-transparent .btn-card {
-		@apply bg-[var(--card-bg-transparent)];
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	.wallpaper-transparent ~ * .music-player .mini-player,
-	.wallpaper-transparent ~ * .music-player .expanded-player,
-	.wallpaper-transparent ~ * .music-player .playlist-panel,
-	body.wallpaper-transparent .music-player .mini-player,
-	body.wallpaper-transparent .music-player .expanded-player,
-	body.wallpaper-transparent .music-player .playlist-panel {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
 	}
 	h1,
 	h2,
@@ -330,265 +1082,15 @@ html {
 	strong {
 		@apply transition-colors duration-150;
 	}
-	.card-shadow {
-		@apply drop-shadow-[0_2px_4px_rgba(0,0,0,0.005)];
-	}
-	.expand-animation {
-		@apply relative before:ease-out before:duration-75 before:transition-all active:bg-none hover:before:bg-[var(--btn-plain-bg-hover)] active:before:bg-[var(--btn-plain-bg-active)] z-0 before:absolute before:rounded-[inherit] before:inset-0 before:scale-[0.85] hover:before:scale-100 before:-z-10;
-	}
-	.link {
-		@apply transition-colors duration-150 rounded-lg p-1 -m-1 expand-animation;
-	}
-	.link-lg {
-		@apply transition-colors duration-150 rounded-lg p-1.5 -m-1.5 expand-animation;
-	}
-	.float-panel-closed {
-		@apply -translate-y-1 opacity-0 pointer-events-none;
-	}
-
-	/* 音乐播放器卡片样式 */
-	#music-player-panel .card-base {
-		background: transparent !important;
-		border-radius: 0 !important;
-		box-shadow: none !important;
-		backdrop-filter: none !important;
-	}
-
-	/* 搜索面板卡片样式 */
-	.search-panel mark {
-		@apply bg-transparent text-[var(--primary)];
-	}
-
-	/* 搜索面板按钮样式 */
-	.btn-plain {
-		@apply transition-colors duration-150 relative flex items-center justify-center bg-none text-black/75 hover:text-[var(--primary)] dark:text-white/75 dark:hover:text-[var(--primary)];
-		&:not(.scale-animation) {
-			@apply hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)];
-		}
-		&.scale-animation {
-			@apply expand-animation;
-		}
-	}
-
-	/* 主题切换时禁用按钮背景色过渡，确保立即更新 */
-	.is-theme-transitioning .expand-animation::before {
-		transition: transform 75ms ease-out;
-	}
-	.is-theme-transitioning .btn-plain {
-		transition: color 75ms ease-out;
-	}
-	.btn-regular {
-		@apply transition-colors duration-150 flex items-center justify-center bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] active:bg-[var(--btn-regular-bg-active)] text-[var(--btn-content)] dark:text-white/75;
-	}
-
-	.link-underline {
-		@apply transition-colors duration-150 underline decoration-2 decoration-dashed decoration-[var(--link-underline)] hover:decoration-[var(--link-hover)] active:decoration-[var(--link-active)] underline-offset-[0.25rem];
-	}
-
-	.hide-scrollbar {
-		scrollbar-width: none;
-		-ms-overflow-style: none;
-	}
-	.hide-scrollbar::-webkit-scrollbar {
-		display: none;
-	}
-
-	/* 文字颜色 */
-	.text-90 {
-		@apply text-black/90 dark:text-white/90;
-	}
-	.text-75 {
-		@apply text-black/75 dark:text-white/75;
-	}
-	.text-60 {
-		@apply text-black/60 dark:text-white/60;
-	}
-	.text-40 {
-		@apply text-black/40 dark:text-white/40;
-	}
-	.text-25 {
-		@apply text-black/25 dark:text-white/25;
-	}
-	.text-5 {
-		@apply text-black/5 dark:text-white/5;
-	}
-
-	/* 悬浮TOC样式 */
-	.floating-toc-item {
-		@apply flex items-center gap-2 py-2 px-2 rounded-lg text-sm leading-relaxed;
-		@apply transition-all duration-150;
-		text-decoration: none;
-	}
-
-	/* 悬浮 TOC hover 背景主题色 */
-	.floating-toc-item:hover {
-		@apply bg-[var(--toc-btn-hover)];
-	}
-
-	/* 悬浮 TOC 激活项背景主题色 */
-	.floating-toc-item.active {
-		@apply bg-[var(--toc-btn-active)] font-medium;
-	}
-
-	/* 悬浮 TOC 标题 */
-	.floating-toc-item[data-level="0"] {
-		@apply font-bold;
-	}
-
-	/* 悬浮 TOC 徽章 */
-	.floating-toc-badge {
-		@apply inline-flex items-center justify-center shrink-0;
-		@apply min-w-5 h-5 px-1 rounded-lg;
-		@apply bg-[var(--toc-badge-bg)] text-[var(--btn-content)];
-		@apply text-xs font-bold;
-	}
-
-	/* 悬浮 TOC 点 */
-	.floating-toc-dot {
-		@apply inline-block shrink-0 ml-1.5;
-		@apply w-2 h-2 rounded-sm bg-[var(--toc-badge-bg)];
-	}
-
-	/* 悬浮 TOC 小点 */
-	.floating-toc-dot-small {
-		@apply inline-block shrink-0 ml-1.5;
-		@apply w-1.5 h-1.5 rounded-sm;
-		@apply bg-black/10 dark:bg-white/15;
-	}
-
-	/* 悬浮 TOC 文字 */
-	.floating-toc-text {
-		@apply overflow-hidden text-ellipsis whitespace-nowrap flex-1 min-w-0;
-	}
-
-	/* 悬浮 TOC hover 文字主题色 */
-	.floating-toc-item:hover .floating-toc-text,
-	.floating-toc-item:hover .floating-toc-badge {
-		@apply text-[var(--primary)];
-	}
-
-	/* 悬浮 TOC 激活项文字主题色 */
-	.floating-toc-item.active .floating-toc-text,
-	.floating-toc-item.active .floating-toc-badge {
-		@apply text-[var(--toc-item-active)] !important;
-	}
-
-	/* 悬浮 TOC hover dot 主题色 */
-	.floating-toc-item:hover .floating-toc-dot,
-	.floating-toc-item:hover .floating-toc-dot-small {
-		@apply bg-[var(--primary)];
-	}
-
-	/* 悬浮 TOC 激活项 dot 主题色 */
-	.floating-toc-item.active .floating-toc-dot,
-	.floating-toc-item.active .floating-toc-dot-small {
-		@apply bg-[var(--toc-item-active)];
-	}
-
-	/* 侧边栏 TOC 激活项文字主题色 */
-	#toc a.visible div:last-child {
-		@apply text-[var(--toc-item-active)] !important;
-	}
-
-	/* 侧边栏 TOC 激活项 dot 主题色 */
-	#toc a.visible div:first-child div {
-		@apply bg-[var(--toc-item-active)] !important;
-	}
 
 	/* 侧边栏 TOC hover 文字主题色 */
 	#toc a:hover div:last-child {
-		@apply text-[var(--primary)];
+		@apply text-(--primary);
 	}
 
 	/* 侧边栏 TOC hover dot 主题色 */
 	#toc a:hover div:first-child div {
-		@apply bg-[var(--primary)];
-	}
-
-	/* 下拉菜单样式 */
-	.dropdown-container {
-		@apply relative;
-	}
-
-	/* 下拉菜单样式 */
-	.dropdown-menu {
-		@apply absolute top-full left-0 pt-2 opacity-0 invisible pointer-events-none transition-all duration-300 ease-out transform translate-y-[-8px] z-50;
-	}
-
-	/* 下拉菜单 hover 背景主题色 */
-	.dropdown-container:hover .dropdown-menu,
-	.dropdown-container:focus-within .dropdown-menu {
-		@apply opacity-100 visible pointer-events-auto translate-y-0;
-	}
-
-	/* 下拉菜单 hover 箭头旋转 */
-	.dropdown-container:hover .dropdown-arrow,
-	.dropdown-container:focus-within .dropdown-arrow {
-		@apply rotate-180;
-	}
-
-	/* 下拉菜单 hover 文字主题色 */
-	.dropdown-item {
-		@apply flex items-center justify-between px-4 py-2.5 text-black/75 dark:text-white/75 hover:text-[var(--primary)] hover:bg-[var(--btn-plain-bg-hover)] transition-colors duration-150 font-medium;
-	}
-
-	/* 下拉菜单 hover 文字主题色 */
-	.dropdown-item:first-child {
-		@apply rounded-t-[calc(var(--radius-large)-0.5rem)];
-	}
-
-	/* 下拉菜单 hover 文字主题色 */
-	.dropdown-item:last-child {
-		@apply rounded-b-[calc(var(--radius-large)-0.5rem)];
-	}
-
-	/* 移动端菜单样式 */
-	.mobile-submenu {
-		@apply max-h-0 overflow-hidden transition-all duration-300 ease-in-out;
-	}
-
-	/* 移动端菜单 hover 背景主题色 */
-	.mobile-dropdown[data-expanded="true"] .mobile-submenu {
-		@apply max-h-96;
-	}
-
-	/* 移动端菜单 hover 箭头旋转 */
-	.mobile-dropdown[data-expanded="true"] .mobile-dropdown-arrow {
-		@apply rotate-180;
-	}
-
-	/* 响应式隐藏 */
-	@media (max-width: 744px) {
-		.dropdown-container {
-			@apply hidden;
-		}
-	}
-
-	/* 无障碍支持 */
-	.dropdown-container:focus-within .dropdown-menu {
-		@apply opacity-100 visible pointer-events-auto translate-y-0;
-	}
-
-	.dropdown-item:focus {
-		@apply outline-none;
-	}
-
-	.mobile-dropdown button:focus {
-		@apply outline-none;
-	}
-
-	.meta-icon {
-		@apply w-8 h-8 transition-colors duration-150 rounded-lg flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] mr-2;
-	}
-	.with-divider {
-		@apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-[var(--meta-divider)] before:text-sm before:font-medium before:first-of-type:hidden before:transition-colors before:duration-150;
-	}
-
-	.btn-regular-dark {
-		@apply flex items-center justify-center bg-[oklch(0.45_0.01_var(--hue))] hover:bg-[oklch(0.50_0.01_var(--hue))] active:bg-[oklch(0.55_0.01_var(--hue))] dark:bg-[oklch(0.30_0.02_var(--hue))] dark:hover:bg-[oklch(0.35_0.03_var(--hue))] dark:active:bg-[oklch(0.40_0.03_var(--hue))];
-	}
-	.btn-regular-dark.success {
-		@apply bg-[oklch(0.75_0.14_var(--hue))] dark:bg-[oklch(0.75_0.14_var(--hue))];
+		@apply bg-(--primary);
 	}
 }
 

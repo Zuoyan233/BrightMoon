@@ -1,4 +1,5 @@
 /* 滚动条样式 */
+@reference "./main.css";
 
 /* 滚动条基础样式 */
 .scrollbar-base.os-scrollbar {

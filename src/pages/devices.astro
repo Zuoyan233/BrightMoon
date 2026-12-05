@@ -21,13 +21,13 @@ const brands = Object.keys(devices);
   <script>
     import("../scripts/right-sidebar-layout.js");
   </script>
-  <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
+  <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
     <div class="card-base z-10 px-9 py-6 relative w-full">
       <!-- 页面标题 -->
       <div class="flex flex-col items-start justify-center mb-8">
         <h1
           class="text-4xl font-bold text-90 mb-2 relative
-                  before:w-1 before:h-8 before:rounded-lg before:bg-[var(--primary)]
+                  before:w-1 before:h-8 before:rounded-lg before:bg-(--primary)
                   before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-4"
         >
           {i18n(I18nKey.devices)}
@@ -58,13 +58,17 @@ const brands = Object.keys(devices);
             href={device.link}
             target="_blank"
             rel="noopener noreferrer"
-            class="device-card group relative overflow-hidden rounded-xl border border-[var(--line-divider)] bg-[var(--card-bg)] transition-all duration-300 hover:border-[var(--primary)]/50 hover:shadow-lg dark:hover:shadow-white/30 hover:scale-[1.01] hover:-translate-y-0.5 flex flex-col sm:flex-row cursor-pointer"
+            class="device-card group relative overflow-hidden rounded-xl border border-(--line-divider) bg-(--card-bg) transition-all duration-300 hover:shadow-lg dark:hover:shadow-white/30 hover:scale-[1.01] hover:-translate-y-0.5 flex flex-col sm:flex-row cursor-pointer"
             style={`animation-delay: ${index * 100}ms`}
           >
+            <!-- 悬停装饰效果：主题色渐变染色 -->
+            <div
+              class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+            ></div>
             <!-- 设备图片区域 -->
-            <div class="relative sm:w-56 sm:min-w-56 sm:flex-shrink-0 p-4 sm:p-6 sm:pb-6 pb-0">
-              <div class="flex justify-center items-center h-48 sm:h-full bg-gradient-to-br from-[var(--card-bg)] to-[var(--btn-regular-bg)] rounded-lg overflow-hidden relative">
-                <div class="absolute inset-0 bg-[var(--primary)]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div class="relative sm:w-56 sm:min-w-56 sm:shrink-0 p-4 sm:p-6 sm:pb-6 pb-0">
+              <div class="flex justify-center items-center h-48 sm:h-full bg-linear-to-br from-(--card-bg) to-(--btn-regular-bg) rounded-lg overflow-hidden relative">
+                <div class="absolute inset-0 bg-(--primary)/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <img
                   src={device.image}
                   alt={device.name}
@@ -76,10 +80,10 @@ const brands = Object.keys(devices);
             <!-- 设备信息区域 -->
             <div class="p-4 sm:p-6 sm:pl-2 pt-4 relative z-10 flex flex-col justify-center flex-1 min-w-0">
               <div class="flex items-start justify-between mb-3">
-                <h2 class="ignore text-lg font-bold text-90 group-hover:text-[var(--primary)] transition-colors duration-300">
+                <h2 class="ignore text-lg font-bold text-90 group-hover:text-(--primary) transition-colors duration-300">
                   {device.name}
                 </h2>
-                <div class="p-1.5 rounded-full bg-[var(--primary)]/10 text-[var(--primary)] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div class="p-1.5 rounded-full bg-(--primary)/10 text-(--primary) opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   <Icon name="material-symbols:open-in-new" class="text-lg" />
                 </div>
               </div>
@@ -102,13 +106,13 @@ const brands = Object.keys(devices);
               </div>
 
               <!-- 查看详情按钮 -->
-              <div class="flex items-center justify-between pt-3 border-t border-[var(--line-divider)] border-dashed transition-all duration-300">
-                <span class="text-sm font-medium text-[var(--primary)]">
+              <div class="flex items-center justify-between pt-3 border-t border-(--line-divider) border-dashed transition-all duration-300">
+                <span class="text-sm font-medium text-(--primary)">
                   {i18n(I18nKey.devicesViewDetails)}
                 </span>
                 <Icon
                   name="material-symbols:arrow-forward-rounded"
-                  class="text-lg text-[var(--primary)]"
+                  class="text-lg text-(--primary)"
                 />
               </div>
             </div>
@@ -121,12 +125,12 @@ const brands = Object.keys(devices);
   <!-- 分页控件 -->
   <div
     id="pagination-container"
-    class="mt-4 flex flex-row gap-3 justify-center flex-shrink-0"
+    class="mt-4 flex flex-row gap-3 justify-center shrink-0"
   >
     <button
       id="prev-btn"
       aria-label="Previous Page"
-      class="btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11 disabled opacity-50 cursor-not-allowed"
+      class="btn-card overflow-hidden rounded-lg text-(--primary) w-11 h-11 disabled opacity-50 cursor-not-allowed"
       disabled
     >
       <Icon
@@ -136,12 +140,12 @@ const brands = Object.keys(devices);
     </button>
     <div
       id="page-numbers"
-      class="bg-[var(--card-bg)] flex flex-row rounded-lg items-center text-75 font-bold"
+      class="bg-(--card-bg) flex flex-row rounded-lg items-center text-75 font-bold"
     ></div>
     <button
       id="next-btn"
       aria-label="Next Page"
-      class="btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11 disabled opacity-50 cursor-not-allowed"
+      class="btn-card overflow-hidden rounded-lg text-(--primary) w-11 h-11 disabled opacity-50 cursor-not-allowed"
       disabled
     >
       <Icon
@@ -202,13 +206,17 @@ const brands = Object.keys(devices);
           href="${device.link}"
           target="_blank"
           rel="noopener noreferrer"
-          class="device-card group relative overflow-hidden rounded-xl border border-[var(--line-divider)] bg-[var(--card-bg)] transition-all duration-300 hover:border-[var(--primary)]/50 hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-white/5 hover:scale-[1.01] hover:-translate-y-0.5 flex flex-col sm:flex-row cursor-pointer"
+          class="device-card group relative overflow-hidden rounded-xl border border-(--line-divider) bg-(--card-bg) transition-all duration-300 hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-white/5 hover:scale-[1.01] hover:-translate-y-0.5 flex flex-col sm:flex-row cursor-pointer"
           style="animation-delay: ${index * 100}ms; animation: fadeInUp 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards; opacity: 0;"
         >
+          <!-- 悬停装饰效果：主题色渐变染色 -->
+          <div
+            class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+          ></div>
           <!-- 设备图片区域 -->
-          <div class="relative sm:w-56 sm:min-w-56 sm:flex-shrink-0 p-4 sm:p-6 sm:pb-6 pb-0">
-            <div class="flex justify-center items-center h-48 sm:h-full bg-gradient-to-br from-[var(--card-bg)] to-[var(--btn-regular-bg)] rounded-lg overflow-hidden relative">
-              <div class="absolute inset-0 bg-[var(--primary)]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          <div class="relative sm:w-56 sm:min-w-56 sm:shrink-0 p-4 sm:p-6 sm:pb-6 pb-0">
+            <div class="flex justify-center items-center h-48 sm:h-full bg-linear-to-br from-(--card-bg) to-(--btn-regular-bg) rounded-lg overflow-hidden relative">
+              <div class="absolute inset-0 bg-(--primary)/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               <img
                 src="${device.image}"
                 alt="${device.name}"
@@ -220,10 +228,10 @@ const brands = Object.keys(devices);
           <!-- 设备信息区域 -->
           <div class="p-4 sm:p-6 sm:pl-2 pt-4 relative z-10 flex flex-col justify-center flex-1 min-w-0">
             <div class="flex items-start justify-between mb-3">
-              <h2 class="ignore text-lg font-bold text-90 group-hover:text-[var(--primary)] transition-colors duration-300">
+              <h2 class="ignore text-lg font-bold text-90 group-hover:text-(--primary) transition-colors duration-300">
                 ${device.name}
               </h2>
-              <div class="p-1.5 rounded-full bg-[var(--primary)]/10 text-[var(--primary)] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <div class="p-1.5 rounded-full bg-(--primary)/10 text-(--primary) opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
@@ -245,9 +253,9 @@ const brands = Object.keys(devices);
             </div>
 
             <!-- 查看详情按钮 -->
-            <div class="flex items-center justify-between pt-3 border-t border-[var(--line-divider)] border-dashed transition-all duration-300">
-              <span class="text-sm font-medium text-[var(--primary)]">${viewDetailsText}</span>
-              <svg class="w-5 h-5 text-[var(--primary)]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div class="flex items-center justify-between pt-3 border-t border-(--line-divider) border-dashed transition-all duration-300">
+              <span class="text-sm font-medium text-(--primary)">${viewDetailsText}</span>
+              <svg class="w-5 h-5 text-(--primary)" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
             </div>
@@ -333,7 +341,7 @@ const brands = Object.keys(devices);
             return `<svg class="mx-1 w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>`;
           }
           if (p === page) {
-            return `<div class="h-11 w-11 rounded-lg bg-[var(--primary)] flex items-center justify-center font-bold text-white/90 dark:text-black/90">${p}</div>`;
+            return `<div class="h-11 w-11 rounded-lg bg-(--primary) flex items-center justify-center font-bold text-white/90 dark:text-black/90">${p}</div>`;
           }
           return `<button data-page="${p}" class="page-num-btn btn-card w-11 h-11 rounded-lg overflow-hidden active:scale-[0.85]">${p}</button>`;
         })

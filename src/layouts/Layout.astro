@@ -188,10 +188,11 @@ if (siteConfig.font?.fontFamily) {
 }
 ---
 
-<!-- 页面布局 --><!doctype html>
+<!-- 页面布局 -->
+<!doctype html>
 <html
 	lang={siteLang}
-	class="bg-[var(--page-bg)] text-[14px] md:text-[16px]"
+	class="bg-(--page-bg) text-[14px] md:text-[16px]"
 	data-config-hue={configHue}
 	data-page-scaling={JSON.stringify(siteConfig.pageScaling || {})}
 	data-main-grid-config={JSON.stringify({
@@ -217,36 +218,25 @@ if (siteConfig.font?.fontFamily) {
 
 		<!-- 动态字体引入：生产构建使用分包 CSS，dev 使用单 @font-face -->
 		<Fragment set:html={fontFaceStyle} />
-		{
-			chunkCssUrl && (
-				<link rel="stylesheet" href={chunkCssUrl} />
-			)
-		}
+		{chunkCssUrl && <link rel="stylesheet" href={chunkCssUrl} />}
 
 		<!-- 字体预加载：提前发起请求，避免 FOIT 和 LCP 延迟 -->
-		{
-			fontFileUrl && (
-				<link
-					rel="preload"
-					href={fontFileUrl}
-					as="font"
-					type={fontMime}
-					crossorigin="anonymous"
-				/>
-			)
-		}
+		{fontFileUrl && (
+			<link
+				rel="preload"
+				href={fontFileUrl}
+				as="font"
+				type={fontMime}
+				crossorigin="anonymous"
+			/>
+		)}
 
 		<!-- 页面标题 -->
 		<title>{pageTitle}</title>
 		<meta name="description" content={description || pageTitle} />
-		{
-			siteConfig.keywords && siteConfig.keywords.length > 0 && (
-				<meta
-					name="keywords"
-					content={siteConfig.keywords.join(", ")}
-				/>
-			)
-		}
+		{siteConfig.keywords && siteConfig.keywords.length > 0 && (
+			<meta name="keywords" content={siteConfig.keywords.join(", ")} />
+		)}
 
 		<!-- 页面作者 -->
 		<meta name="author" content={profileConfig.name} />
@@ -255,36 +245,29 @@ if (siteConfig.font?.fontFamily) {
 		<meta property="og:title" content={pageTitle} />
 		<meta property="og:description" content={description || pageTitle} />
 		{ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
-		{
-			setOGTypeArticle ? (
-				<meta property="og:type" content="article" />
-			) : (
-				<meta property="og:type" content="website" />
-			)
-		}
+		{setOGTypeArticle ? (
+			<meta property="og:type" content="article" />
+		) : (
+			<meta property="og:type" content="website" />
+		)}
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta property="twitter:url" content={Astro.url} />
 		<meta name="twitter:title" content={pageTitle} />
 		<meta name="twitter:description" content={description || pageTitle} />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		{
-			favicons.map((favicon) => (
-				<link
-					rel="icon"
-					href={
-						favicon.src.startsWith("/")
-							? url(favicon.src)
-							: favicon.src
-					}
-					sizes={favicon.sizes}
-					media={
-						favicon.theme &&
-						`(prefers-color-scheme: ${favicon.theme})`
-					}
-				/>
-			))
-		}
+		{favicons.map((favicon) => (
+			<link
+				rel="icon"
+				href={
+					favicon.src.startsWith("/") ? url(favicon.src) : favicon.src
+				}
+				sizes={favicon.sizes}
+				media={
+					favicon.theme && `(prefers-color-scheme: ${favicon.theme})`
+				}
+			/>
+		))}
 
 		<!-- 页面主题初始化脚本 - 用于在页面渲染前设置主题 -->
 		<script is:inline set:html={themeInitRaw} />
@@ -299,11 +282,9 @@ if (siteConfig.font?.fontFamily) {
 		<slot name="head" />
 
 		<!-- Pio 看板娘样式 - 仅在启用时加载 -->
-		{
-			pioConfig.enable && (
-				<link rel="stylesheet" href="/pio/static/pio.css" />
-			)
-		}
+		{pioConfig.enable && (
+			<link rel="stylesheet" href="/pio/static/pio.css" />
+		)}
 
 		<!-- 第三方分析脚本 -->
 		<AnalyticsScripts
@@ -318,49 +299,51 @@ if (siteConfig.font?.fontFamily) {
 		/>
 
 		<!-- Ads 脚本 -->
-		{
-			adsEnabled && (
-				<script
-					is:inline
-					define:vars={{
-						googleAdsenseId: adsConfig.googleAdsenseId,
-					}}
-				>
-					(function () {
-						function loadAds() {
-							var script = document.createElement("script");
-							script.async = true;
-							script.src =
-								"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
-								googleAdsenseId;
-							script.crossOrigin = "anonymous";
-							document.head.appendChild(script);
-						}
+		{adsEnabled && <script
+			is:inline
+			define:vars={{
+				googleAdsenseId: adsConfig.googleAdsenseId,
+			}}
+		>
+			(function () {
+				function loadAds() {
+					var script = document.createElement("script");
+					script.async = true;
+					script.src =
+						"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
+						googleAdsenseId;
+					script.crossOrigin = "anonymous";
+					document.head.appendChild(script);
+				}
 
-						function tryLoad() {
-							var consent = window.__siteNoticeConsent;
-							if (consent === "accepted") {
-								loadAds();
-								return true;
-							}
-							return false;
-						}
+				function tryLoad() {
+					var consent = window.__siteNoticeConsent;
+					if (consent === "accepted") {
+						loadAds();
+						return true;
+					}
+					return false;
+				}
 
-						// 如果已经同意（包括隐私协议关闭时自动同意），立即加载
-						if (tryLoad()) return;
+				// 如果已经同意（包括隐私协议关闭时自动同意），立即加载
+				if (tryLoad()) return;
 
-						// 监听同意事件
-						function onConsentChange(e) {
-							if (e.detail === "accepted") {
-								loadAds();
-							}
-							window.removeEventListener("siteNoticeConsentChange", onConsentChange);
-						}
-						window.addEventListener("siteNoticeConsentChange", onConsentChange);
-					})();
-				</script>
-			)
-		}
+				// 监听同意事件
+				function onConsentChange(e) {
+					if (e.detail === "accepted") {
+						loadAds();
+					}
+					window.removeEventListener(
+						"siteNoticeConsentChange",
+						onConsentChange,
+					);
+				}
+				window.addEventListener(
+					"siteNoticeConsentChange",
+					onConsentChange,
+				);
+			})();
+		</script>}
 	</head>
 	<body
 		class="min-h-screen"
@@ -380,15 +363,13 @@ if (siteConfig.font?.fontFamily) {
 		style={bodyFontFamily ? `font-family: ${bodyFontFamily};` : ""}
 	>
 		<!-- 顶部加载条 -->
-		{
-			siteConfig.progressBar?.enable !== false &&
-				siteConfig.progressBar?.fadeDuration != null && (
-					<ProgressBar
-						fadeDuration={siteConfig.progressBar.fadeDuration}
-						client:idle
-					/>
-				)
-		}
+		{siteConfig.progressBar?.enable !== false &&
+			siteConfig.progressBar?.fadeDuration != null && (
+				<ProgressBar
+					fadeDuration={siteConfig.progressBar.fadeDuration}
+					client:idle
+				/>
+			)}
 
 		<!-- 页面顶部渐变高光效果 - 只在full和semifull模式下显示 -->
 		{shouldShowTopHighlight && <div class="top-gradient-highlight" />}
@@ -400,11 +381,9 @@ if (siteConfig.font?.fontFamily) {
 		{pioConfig.enable && <Pio client:idle />}
 
 		<!-- 外部链接确认组件 -->
-		{
-			externalLinkConfirmConfig.enable && (
-				<ExternalLinkConfirm {...externalLinkConfirmConfig} />
-			)
-		}
+		{externalLinkConfirmConfig.enable && (
+			<ExternalLinkConfirm {...externalLinkConfirmConfig} />
+		)}
 
 		<!-- Cookie 隐私提示栏 -->
 		<CookieConsent enable={siteConfig.cookieConsent?.enable ?? true} />
@@ -423,35 +402,39 @@ if (siteConfig.font?.fontFamily) {
 		"banner-height-fullscreen": `${BANNER_HEIGHT_FULLSCREEN}vh`,
 	}}
 >
-	@tailwind components;
-	@layer components {
-		.enable-banner[data-is-home="true"] #banner-wrapper {
-			@apply h-[var(--banner-height-home)] translate-y-[var(--banner-height-extend)];
+	@reference "../styles/main.css";
+	.enable-banner[data-is-home="true"] #banner-wrapper {
+			height: var(--banner-height-home);
+			transform: translateY(var(--banner-height-extend));
 		}
 		.enable-banner #banner-wrapper {
-			@apply h-[var(--banner-height-home)];
+			height: var(--banner-height-home);
 		}
 		/* 全屏横幅模式：banner 占满整个视口 */
 		.enable-banner.fullscreen-banner[data-is-home="true"] #banner-wrapper,
 		.enable-banner.fullscreen-banner #banner-wrapper {
-			@apply h-[var(--banner-height-fullscreen)] translate-y-0;
+			height: var(--banner-height-fullscreen);
+			transform: translateY(0);
 		}
 		.enable-banner[data-is-home="true"] #banner {
-			@apply h-[var(--banner-height-home)] translate-y-0;
+			height: var(--banner-height-home);
+			transform: translateY(0);
 		}
 		.enable-banner #banner {
-			@apply h-[var(--banner-height-home)] translate-y-[var(--bannerOffset)];
+			height: var(--banner-height-home);
+			transform: translateY(var(--bannerOffset));
 		}
 		.enable-banner.fullscreen-banner[data-is-home="true"] #banner,
 		.enable-banner.fullscreen-banner #banner {
-			@apply h-[var(--banner-height-fullscreen)] translate-y-0;
+			height: var(--banner-height-fullscreen);
+			transform: translateY(0);
 		}
 		.enable-banner[data-is-home="true"] #main-grid {
-			@apply translate-y-[var(--banner-height-extend)];
+			transform: translateY(var(--banner-height-extend));
 		}
 		/* 全屏横幅模式下主网格不需要额外下移 */
 		.enable-banner.fullscreen-banner[data-is-home="true"] #main-grid {
-			@apply translate-y-0;
+			transform: translateY(0);
 		}
 		/* 壁纸模式切换过渡：banner 高度/位移、内层 banner、sticky 侧边栏统一 700ms，与主内容 top / main-grid 位移保持同步 */
 		.enable-banner #banner-wrapper,
@@ -463,13 +446,13 @@ if (siteConfig.font?.fontFamily) {
 			transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 		}
 		.enable-banner #top-row {
-			@apply h-[calc(var(--banner-height-home)_-_4.5rem)] transition-all duration-300;
+			@apply h-[calc(var(--banner-height-home)-4.5rem)] transition-all duration-300;
 		}
 		.enable-banner[data-is-home="true"] #sidebar-sticky {
-			@apply top-[calc(1rem_-_var(--banner-height-extend))];
+			top: calc(1rem - var(--banner-height-extend));
 		}
 		.enable-banner[data-is-home="true"] #right-sidebar-sticky {
-			@apply top-[calc(1rem_-_var(--banner-height-extend))];
+			top: calc(1rem - var(--banner-height-extend));
 		}
 		/* 全屏横幅模式下侧边栏 sticky 位置恢复为 1rem */
 		.enable-banner.fullscreen-banner[data-is-home="true"] #sidebar-sticky,
@@ -530,7 +513,7 @@ if (siteConfig.font?.fontFamily) {
 				opacity: 0.1;
 			}
 		}
-	}
+
 </style>
 
 <script>

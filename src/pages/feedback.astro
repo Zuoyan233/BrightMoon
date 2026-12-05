@@ -42,13 +42,13 @@ if (commentConfig?.enable && commentConfig?.twikoo) {
     import("../scripts/right-sidebar-layout.js");
   </script>
 
-  <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
+  <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
     <div class="card-base z-10 px-9 py-6 relative w-full">
       <!-- 页面标题 -->
       <div class="flex flex-col items-start justify-center mb-8">
         <h1
           class="text-4xl font-bold text-90 mb-2 relative
-                  before:w-1 before:h-8 before:rounded-lg before:bg-[var(--primary)]
+                  before:w-1 before:h-8 before:rounded-lg before:bg-(--primary)
                   before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-4"
         >
           {title}
@@ -64,13 +64,13 @@ if (commentConfig?.enable && commentConfig?.twikoo) {
 
   <br />
 
-  <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
+  <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
     <div class="card-base z-10 px-9 py-6 relative w-full">
       <!-- 页面标题 -->
       <div class="flex flex-col items-start justify-center mb-8">
         <h1
           class="text-3xl font-bold text-90 mb-2 relative
-                  before:w-1 before:h-8 before:rounded-lg before:bg-[var(--primary)]
+                  before:w-1 before:h-8 before:rounded-lg before:bg-(--primary)
                   before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-4"
         >
           {i18n(I18nKey.contactMe)}
@@ -83,10 +83,10 @@ if (commentConfig?.enable && commentConfig?.twikoo) {
         <div class="py-2">
           <div class="flex flex-row items-center justify-between gap-3">
             <div class="flex items-center min-w-0">
-              <div class="w-12 h-12 bg-[var(--btn-regular-bg)] rounded-xl flex items-center justify-center mr-4 shrink-0">
+              <div class="w-12 h-12 bg-(--btn-regular-bg) rounded-xl flex items-center justify-center mr-4 shrink-0">
                 <Icon
                   name="material-symbols:mail-outline"
-                  class="text-[var(--btn-content)] text-2xl"
+                  class="text-(--btn-content) text-2xl"
                 />
               </div>
               <div class="min-w-0">
@@ -110,10 +110,10 @@ if (commentConfig?.enable && commentConfig?.twikoo) {
         <div class="py-2">
           <div class="flex flex-row items-center justify-between gap-3">
             <div class="flex items-center min-w-0">
-              <div class="w-12 h-12 bg-[var(--btn-regular-bg)] rounded-xl flex items-center justify-center mr-4 shrink-0">
+              <div class="w-12 h-12 bg-(--btn-regular-bg) rounded-xl flex items-center justify-center mr-4 shrink-0">
                 <Icon
                   name="material-symbols:group-add-outline"
-                  class="text-[var(--btn-content)] text-2xl"
+                  class="text-(--btn-content) text-2xl"
                 />
               </div>
               <div class="min-w-0">
@@ -178,7 +178,7 @@ if (commentConfig?.enable && commentConfig?.twikoo) {
       id="twikoo-not-configured"
       class="hidden flex-col items-center justify-center py-12 text-center"
     >
-      <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] mb-4">
+      <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) mb-4">
         <Icon
           name="material-symbols:chat-bubble-off-outline"
           class="text-4xl"
@@ -193,7 +193,7 @@ if (commentConfig?.enable && commentConfig?.twikoo) {
       id="twikoo-privacy-rejected"
       class="hidden flex-col items-center justify-center py-12 text-center"
     >
-      <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] mb-4">
+      <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) mb-4">
         <Icon name="material-symbols:block-outline" class="text-4xl" />
       </div>
       <p class="text-lg font-bold text-90">
@@ -260,13 +260,13 @@ if (commentConfig?.enable && commentConfig?.twikoo) {
   <!-- 邮箱地址对话框 -->
   <dialog
     id="email-dialog"
-    class="dialog fixed inset-0 m-auto rounded-[var(--radius-large)] bg-[var(--float-panel-bg)] p-0 w-[90%] max-w-[480px] shadow-lg overflow-hidden transition-all duration-250 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 scale-95 translate-y-2.5 dialog-show:opacity-100 dialog-show:scale-100 dialog-show:translate-y-0"
+    class="dialog fixed inset-0 m-auto rounded-(--radius-large) bg-(--float-panel-bg) p-0 w-[90%] max-w-[480px] shadow-lg overflow-hidden transition-all duration-250 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 scale-95 translate-y-2.5 dialog-show:opacity-100 dialog-show:scale-100 dialog-show:translate-y-0"
   >
     <div class="relative z-10 p-8 pb-7 flex flex-col gap-5">
       <!-- 标题 -->
-      <div class="flex items-center justify-center gap-2.5 text-[var(--primary)]">
+      <div class="flex items-center justify-center gap-2.5 text-(--primary)">
         <Icon name="material-symbols:mail-outline" class="text-3xl" />
-        <h3 class="m-0 text-xl font-bold text-[var(--btn-plain)]">
+        <h3 class="m-0 text-xl font-bold text-(--btn-plain)">
           {i18n(I18nKey.viewEmail)}
         </h3>
       </div>
@@ -275,16 +275,16 @@ if (commentConfig?.enable && commentConfig?.twikoo) {
       <div class="flex flex-col gap-3">
         {contactEmailConfig.emails.map((emailItem, index) => (
           <div class="flex flex-col gap-1.5">
-            <h4 class="m-0 text-sm font-bold text-[var(--content-meta)]">
+            <h4 class="m-0 text-sm font-bold text-(--content-meta)">
               {i18n(I18nKey.emailIndex).replace("{n}", String(index + 1))}
             </h4>
-            <div class="ignore flex items-center justify-between gap-3 bg-[var(--codeblock-bg)] rounded-xl py-3 px-4">
-              <p class="text-[var(--inline-code-color)] break-all m-0 font-mono text-sm leading-[1.4] line-clamp-2">
+            <div class="ignore flex items-center justify-between gap-3 bg-(--codeblock-bg) rounded-xl py-3 px-4">
+              <p class="text-(--inline-code-color) break-all m-0 font-mono text-sm leading-[1.4] line-clamp-2">
                 {emailItem.email}
               </p>
               <button
                 type="button"
-                class="copy-and-go-btn flex-shrink-0 bg-transparent border-none text-[var(--primary)] cursor-pointer p-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--btn-plain-bg-hover)] transition-colors duration-300"
+                class="copy-and-go-btn shrink-0 bg-transparent border-none text-(--primary) cursor-pointer p-1.5 rounded-lg flex items-center justify-center hover:bg-(--btn-plain-bg-hover) transition-colors duration-300"
                 data-email={emailItem.email}
                 data-link={emailItem.link}
                 title={i18n(I18nKey.openEmailLink)}
@@ -296,10 +296,10 @@ if (commentConfig?.enable && commentConfig?.twikoo) {
         ))}
       </div>
 
-      <p class="m-0 flex items-center justify-center gap-1.5 text-sm text-[var(--content-meta)]">
+      <p class="m-0 flex items-center justify-center gap-1.5 text-sm text-(--content-meta)">
         <Icon
           name="material-symbols:info-outline"
-          class="text-xl text-[var(--primary)]"
+          class="text-xl text-(--primary)"
         />
         {i18n(I18nKey.openEmailLink)}
       </p>
@@ -308,7 +308,7 @@ if (commentConfig?.enable && commentConfig?.twikoo) {
       <div class="flex justify-center items-center gap-3 mt-2">
         <button
           id="email-dialog-close-btn"
-          class="border-none rounded-[8px] py-2.5 px-7 text-base font-bold cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] active:scale-95 bg-transparent border-2 border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--btn-plain-bg-hover)]"
+          class="border-none rounded-[8px] py-2.5 px-7 text-base font-bold cursor-pointer transition-all duration-300 ease-in-out active:scale-95 bg-transparent border-2 border-(--primary) text-(--primary) hover:bg-(--btn-plain-bg-hover)"
         >
           {i18n(I18nKey.cancelText)}
         </button>
@@ -425,6 +425,7 @@ if (commentConfig?.enable && commentConfig?.twikoo) {
 </MainGridLayout>
 
 <style>
+  @reference "../styles/main.css";
   .dialog.dialog-show {
     @apply opacity-100 scale-100 translate-y-0;
   }

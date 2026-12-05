@@ -75,15 +75,15 @@ const skillsByCategory = categories.reduce(
 const getLevelColor = (level: string) => {
 	switch (level) {
 		case "expert":
-			return "bg-red-600/20 text-red-700 dark:bg-red-900/30 dark:text-red-400";
+			return "bg-red-600/20 text-red-800 dark:bg-red-900/30 dark:text-red-400";
 		case "advanced":
-			return "bg-orange-600/20 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400";
+			return "bg-orange-600/20 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400";
 		case "intermediate":
-			return "bg-yellow-600/20 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400";
+			return "bg-yellow-600/20 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
 		case "beginner":
-			return "bg-green-600/20 text-green-700 dark:bg-green-900/30 dark:text-green-400";
+			return "bg-green-600/20 text-green-800 dark:bg-green-900/30 dark:text-green-400";
 		default:
-			return "bg-gray-600/20 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400";
+			return "bg-gray-600/20 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400";
 	}
 };
 
@@ -188,13 +188,13 @@ const allIcons = skillsDataConfig.items
   </script>
   <!-- 图标加载器，预加载所有技能图标 -->
   <IconifyLoader preloadIcons={allIcons} />
-  <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
+  <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
     <div class="card-base z-10 px-9 py-6 relative w-full">
       <!-- 页面标题 -->
       <div class="flex flex-col items-start justify-center mb-8">
         <h1
           class="text-4xl font-bold text-90 mb-2 relative
-                  before:w-1 before:h-8 before:rounded-lg before:bg-[var(--primary)]
+                  before:w-1 before:h-8 before:rounded-lg before:bg-(--primary)
                   before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-4"
         >
           {i18n(I18nKey.skills)}
@@ -233,7 +233,7 @@ const allIcons = skillsDataConfig.items
         <div class="skill-category" data-category="advanced">
           <h2
             class="text-2xl font-bold text-90 mb-4 relative
-                    before:w-1 before:h-6 before:rounded-lg before:bg-[var(--primary)]
+                    before:w-1 before:h-6 before:rounded-lg before:bg-(--primary)
                     before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-4"
           >
             {i18n(I18nKey.skillsAdvancedTitle)}
@@ -244,6 +244,10 @@ const allIcons = skillsDataConfig.items
                 class="skill-item group relative bg-transparent rounded-lg border border-black/10 dark:border-white/10 p-6 overflow-hidden transition-all duration-300 hover:shadow-lg dark:hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1"
                 data-category="advanced"
               >
+                <!-- 悬停装饰效果：主题色渐变染色 -->
+                <div
+                  class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                ></div>
                 <div class="flex items-start gap-4">
                   {skill.icon && (
                     <div
@@ -265,7 +269,7 @@ const allIcons = skillsDataConfig.items
                   )}
                   <div class="flex-1">
                     <div class="flex items-center justify-between mb-2">
-                      <h2 class="ignore text-xl font-bold text-90 group-hover:text-[var(--primary)] transition-colors duration-300">
+                      <h2 class="ignore text-xl font-bold text-90 group-hover:text-(--primary) transition-colors duration-300">
                         {skill.name}
                       </h2>
                       <span
@@ -306,7 +310,7 @@ const allIcons = skillsDataConfig.items
                       skill.certifications.length > 0 && (
                         <div class="flex flex-wrap gap-1">
                           {skill.certifications.map((cert) => (
-                            <span class="px-2 py-1 text-xs bg-green-600/20 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded">
+                            <span class="px-2 py-1 text-xs bg-green-600/20 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded">
                               {cert}
                             </span>
                           ))}
@@ -331,7 +335,7 @@ const allIcons = skillsDataConfig.items
               <div class="skill-category" data-category={category}>
                 <h2
                   class="text-2xl font-bold text-90 mb-4 relative
-                          before:w-1 before:h-6 before:rounded-lg before:bg-[var(--primary)]
+                          before:w-1 before:h-6 before:rounded-lg before:bg-(--primary)
                           before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-4"
                 >
                   {getCategoryText(category)}
@@ -342,6 +346,10 @@ const allIcons = skillsDataConfig.items
                       class="skill-item group relative bg-transparent rounded-lg border border-black/10 dark:border-white/10 p-4 overflow-hidden transition-all duration-300 hover:shadow-lg dark:hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1"
                       data-category={category}
                     >
+                      <!-- 悬停装饰效果：主题色渐变染色 -->
+                      <div
+                        class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                      ></div>
                       <div class="flex items-start gap-3">
                         {skill.icon && (
                           <div
@@ -363,7 +371,7 @@ const allIcons = skillsDataConfig.items
                         )}
                         <div class="flex-1 min-w-0">
                           <div class="flex items-center justify-between mb-1">
-                            <h3 class="ignore text-lg font-bold text-90 truncate group-hover:text-[var(--primary)] transition-colors duration-300">
+                            <h3 class="ignore text-lg font-bold text-90 truncate group-hover:text-(--primary) transition-colors duration-300">
                               {skill.name}
                             </h3>
                             <span
@@ -412,7 +420,7 @@ const allIcons = skillsDataConfig.items
 
       <!-- 空状态提示 -->
       <div id="skills-empty" class="hidden text-center py-12">
-        <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] mb-4 mx-auto">
+        <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) mb-4 mx-auto">
           <InlineIcon
             name="material-symbols:search-off-outline"
             class="text-4xl"

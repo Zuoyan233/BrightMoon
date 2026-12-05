@@ -247,13 +247,13 @@ function getStatusInfo(status: string) {
 		title={i18n(I18nKey.anime)}
 		description={i18n(I18nKey.animeSubtitle)}
 	>
-		<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
+		<div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
 			<div class="card-base anime-card-base z-10 px-9 py-6 relative w-full">
 				<div class="relative w-full mb-8">
 					<div class="mb-6">
 						<h1
 							class="text-4xl font-bold text-90 mb-2 relative
-                    before:w-1 before:h-8 before:rounded-lg before:bg-[var(--primary)]
+                    before:w-1 before:h-8 before:rounded-lg before:bg-(--primary)
                     before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-4"
 						>
 							{i18n(I18nKey.anime)}
@@ -396,7 +396,7 @@ function getStatusInfo(status: string) {
 						<div class="text-center py-12">
 							<Icon
 								name="material-symbols:sentiment-sad-outline"
-								class="w-12 h-12 mb-4 mx-auto block text-[var(--primary)]"
+								class="w-12 h-12 mb-4 mx-auto block text-(--primary)"
 							/>
 							<h3 class="text-xl font-bold text-90 mb-2">
 								{i18n(I18nKey.animeEmpty)}
@@ -411,7 +411,7 @@ function getStatusInfo(status: string) {
 						<div class="text-center py-12">
 							<Icon
 								name="material-symbols:sentiment-sad-outline"
-								class="w-12 h-12 mb-4 mx-auto block text-[var(--primary)]"
+								class="w-12 h-12 mb-4 mx-auto block text-(--primary)"
 							/>
 							<h3 class="text-xl font-bold text-90 mb-2">
 								{i18n(I18nKey.animeEmpty)}
@@ -437,12 +437,16 @@ function getStatusInfo(status: string) {
 								return (
 									<div
 										class:list={[
-											"group relative bg-[var(--card-bg)] border border-[var(--line-divider)] rounded-[var(--radius-large)] overflow-hidden hover:shadow-lg dark:hover:shadow-white/30 transition-shadow duration-300",
+											"group relative bg-(--card-bg) border border-(--line-divider) rounded-(--radius-large) overflow-hidden hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1 transition-all duration-300",
 											i >= PAGE_SIZE && "anime-hidden",
 										]}
 										data-anime-status={anime.status}
 									>
-										<div class="relative anime-cover-container aspect-[2/3] overflow-hidden">
+										<!-- 悬停装饰效果：主题色渐变染色 -->
+										<div
+											class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+										></div>
+										<div class="relative anime-cover-container aspect-2/3 overflow-hidden">
 											<a
 												href={anime.link}
 												target="_blank"
@@ -454,7 +458,7 @@ function getStatusInfo(status: string) {
 													alt={anime.title}
 													class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
 												/>
-												<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+												<div class="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
 													<div class="absolute inset-0 flex items-center justify-center">
 														<div class="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center">
 															<svg
@@ -490,10 +494,10 @@ function getStatusInfo(status: string) {
 											</div>
 
 											{anime.status === "watching" && (
-												<div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-2">
+												<div class="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/80 to-transparent p-2">
 													<div class="w-full bg-white/20 rounded-full h-1.5 mb-1">
 														<div
-															class="bg-gradient-to-r from-emerald-400 to-teal-400 h-1.5 rounded-full transition-all duration-300"
+															class="bg-linear-to-r from-emerald-400 to-teal-400 h-1.5 rounded-full transition-all duration-300"
 															style={`width: ${progressPercent}%`}
 														/>
 													</div>
@@ -510,7 +514,7 @@ function getStatusInfo(status: string) {
 										</div>
 
 										<div class="p-3">
-											<h2 class="ignore text-sm font-bold text-90 mb-1 leading-tight group-hover:text-[var(--primary)] transition-colors duration-300">
+											<h2 class="ignore text-sm font-bold text-90 mb-1 leading-tight group-hover:text-(--primary) transition-colors duration-300">
 												{anime.title}
 											</h2>
 											<p
@@ -538,7 +542,7 @@ function getStatusInfo(status: string) {
 														)}
 													</span>
 													<span
-														class="text-75 text-right ml-2 line-clamp-2 break-words"
+														class="text-75 text-right ml-2 line-clamp-2 wrap-break-word"
 														title={anime.studio}
 													>
 														{anime.studio}
@@ -561,7 +565,7 @@ function getStatusInfo(status: string) {
 						<div class="text-center py-12">
 							<Icon
 								name="material-symbols:sentiment-sad-outline"
-								class="w-12 h-12 mb-4 mx-auto block text-[var(--primary)]"
+								class="w-12 h-12 mb-4 mx-auto block text-(--primary)"
 							/>
 							<h3 class="text-xl font-bold text-90 mb-2">
 								{i18n(I18nKey.animeEmpty)}
@@ -582,7 +586,7 @@ function getStatusInfo(status: string) {
 							class="text-center py-12"
 							style="display: none"
 						>
-							<div class="w-16 h-16 rounded-xl flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] mb-4 mx-auto">
+							<div class="w-16 h-16 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) mb-4 mx-auto">
 								<Icon
 									name="material-symbols:search-off-outline"
 									class="text-4xl"
@@ -601,13 +605,13 @@ function getStatusInfo(status: string) {
 		{len > 0 && (
 			<div
 				id="anime-pagination"
-				class="mt-4 mx-auto flex flex-row gap-3 justify-center flex-shrink-0 onload-animation"
+				class="mt-4 mx-auto flex flex-row gap-3 justify-center shrink-0 onload-animation"
 				style={`animation-delay: calc(var(--content-delay) + ${Math.min(len, 10) * 50}ms)`}
 			>
 				<button
 					id="anime-prev-btn"
 					aria-label="Previous Page"
-					class="btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11 disabled opacity-50 cursor-not-allowed"
+					class="btn-card overflow-hidden rounded-lg text-(--primary) w-11 h-11 disabled opacity-50 cursor-not-allowed"
 					disabled
 				>
 					<Icon
@@ -617,12 +621,12 @@ function getStatusInfo(status: string) {
 				</button>
 				<div
 					id="anime-page-numbers"
-					class="bg-[var(--card-bg)] flex flex-row rounded-lg items-center text-75 font-bold"
+					class="bg-(--card-bg) flex flex-row rounded-lg items-center text-75 font-bold"
 				></div>
 				<button
 					id="anime-next-btn"
 					aria-label="Next Page"
-					class="btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11 disabled opacity-50 cursor-not-allowed"
+					class="btn-card overflow-hidden rounded-lg text-(--primary) w-11 h-11 disabled opacity-50 cursor-not-allowed"
 					disabled
 				>
 					<Icon
@@ -1039,7 +1043,7 @@ function getStatusInfo(status: string) {
 								return `<svg class="mx-1 w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>`;
 							}
 							if (p === currentPage) {
-								return `<div class="h-11 w-11 rounded-lg bg-[var(--primary)] flex items-center justify-center font-bold text-white/90 dark:text-black/90">${p}</div>`;
+								return `<div class="h-11 w-11 rounded-lg bg-(--primary) flex items-center justify-center font-bold text-white/90 dark:text-black/90">${p}</div>`;
 							}
 							return `<button data-page="${p}" class="anime-page-num-btn btn-card w-11 h-11 rounded-lg overflow-hidden active:scale-[0.85]">${p}</button>`;
 						})

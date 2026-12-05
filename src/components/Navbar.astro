@@ -33,17 +33,17 @@ let links: NavBarLink[] = navBarConfig.links.map(
 );
 ---
 <div id="navbar" class="z-50 onload-animation" data-transparent-mode={navbarTransparentMode} data-is-home={isHomePage}>
-    <div class="absolute h-8 left-0 right-0 -top-8 bg-[var(--card-bg)] transition"></div> <!-- used for onload animation -->
-    <div class:list={[className, "!overflow-visible max-w-[var(--page-width)] h-[4.5rem] mx-auto flex items-center justify-between px-4"]}>
-        <a href={url('/')} id="navbar-logo" class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95">
+    <div class="absolute h-8 left-0 right-0 -top-8 bg-(--card-bg) transition"></div> <!-- used for onload animation -->
+    <div class:list={[className, "overflow-visible! max-w-(--page-width) h-18 mx-auto flex items-center justify-between px-4"]}>
+        <a href={url('/')} id="navbar-logo" class="btn-plain scale-animation rounded-lg h-13 px-5 font-bold active:scale-95">
             <div class="flex flex-row items-center text-md">
 				{/* 使用navbarTitle配置或默认配置 */}
                 {siteConfig.navbarTitle ? (
                     siteConfig.navbarTitle.mode === "logo" ? (
-                        <img src={url(siteConfig.navbarTitle.logo || "/assets/home/default-logo.png")} alt={siteConfig.navbarTitle.text} class="h-[2.5rem] max-w-full object-contain" loading="lazy" />
+                        <img src={url(siteConfig.navbarTitle.logo || "/assets/home/default-logo.png")} alt={siteConfig.navbarTitle.text} class="h-10 max-w-full object-contain" loading="lazy" />
                     ) : (
                         <>
-                            <img src={url(siteConfig.navbarTitle.icon || "/assets/home/home.png")} alt={siteConfig.navbarTitle.text} class="h-[1.75rem] w-[1.75rem] mb-1 mr-2 object-contain" loading="lazy" />
+                            <img src={url(siteConfig.navbarTitle.icon || "/assets/home/home.png")} alt={siteConfig.navbarTitle.text} class="h-7 w-7 mb-1 mr-2 object-contain" loading="lazy" />
                             <span class="ignore dark:text-white text-90">{siteConfig.navbarTitle.text}</span>
                         </>
                     )
@@ -76,7 +76,7 @@ let links: NavBarLink[] = navBarConfig.links.map(
             )}
             <TranslateButton client:only="svelte" title={i18n(I18nKey.translateHeader)}></TranslateButton>
             <LightDarkSwitch client:only="svelte" title={i18n(I18nKey.themeSwitch)}></LightDarkSwitch>
-            <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
+            <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:hidden!" id="nav-menu-switch">
                 <Icon name="material-symbols:menu" class="text-[1.25rem]"></Icon>
             </button>
         </div>
@@ -220,8 +220,8 @@ function ensureNavbarMoreButton() {
 			"btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90";
 		// 折叠时显示左箭头，展开时显示右箭头
 		moreBtn.innerHTML =
-			'<svg class="navbar-more-icon navbar-more-icon-collapsed w-[1.25rem] h-[1.25rem] shrink-0 text-[1.25rem] leading-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>' +
-			'<svg class="navbar-more-icon navbar-more-icon-expanded w-[1.25rem] h-[1.25rem] shrink-0 text-[1.25rem] leading-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
+			'<svg class="navbar-more-icon navbar-more-icon-collapsed w-5 h-5 shrink-0 text-[1.25rem] leading-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>' +
+			'<svg class="navbar-more-icon navbar-more-icon-expanded w-5 h-5 shrink-0 text-[1.25rem] leading-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
 		moreBtn.addEventListener("click", () => {
 			navActionsExpanded = !navActionsExpanded;
 			applyNavbarMoreState();

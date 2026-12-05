@@ -102,19 +102,19 @@ onDestroy(() => {
         id="translate-switch"
         onclick={togglePanel}
     >
-        <Icon icon="material-symbols:translate" class="text-[1.25rem] transition-all duration-250 ease-in-out text-75 group-hover:text-[var(--primary)]"/>
+        <Icon icon="material-symbols:translate" class="text-[1.25rem] transition-all duration-250 ease-in-out text-75 group-hover:text-(--primary)"/>
     </button>
 
     <!-- 翻译面板 -->
     <div
         bind:this={translatePanel}
         id="translate-panel"
-        class="float-panel-closed absolute top-[4.38rem] right-0 z-50 w-64 rounded-[var(--radius-large)] shadow-lg p-4"
+        class="float-panel-closed absolute top-[4.38rem] right-0 z-50 w-64 rounded-(--radius-large) shadow-lg p-4"
     >
     <!-- 标题 -->
 	<div class="flex flex-row gap-2 mb-3 items-center justify-between">
 		<div class="flex gap-2 font-bold text-lg text-90 transition relative ml-3
-			before:w-1 before:h-4 before:rounded-lg before:bg-[var(--primary)]
+			before:w-1 before:h-4 before:rounded-lg before:bg-(--primary)
 			before:absolute before:-left-3 before:top-[0.33rem]"
 		>
 			{i18n(I18nKey.translateHeader)}
@@ -123,13 +123,13 @@ onDestroy(() => {
         <div class="ignore grid grid-cols-1 gap-2 max-h-64 overflow-y-auto scrollbar-hide">
             {#each languages as lang}
                 <button
-                    class="group flex items-center gap-3 p-2 rounded-lg hover:bg-[var(--btn-plain-bg-hover)] transition-colors text-left w-full {currentLanguage === lang.code ? 'bg-[var(--btn-plain-bg-hover)] border-1 border-[var(--primary)]' : ''}"
+                    class="group flex items-center gap-3 p-2 rounded-lg transition-colors text-left w-full {currentLanguage === lang.code ? 'bg-(--btn-plain-bg-hover)' : 'hover:bg-(--btn-plain-bg-hover)'}"
                     onclick={() => changeLanguage(lang.code)}
                 >
-                    <span class="text-lg transition text-75 group-hover:text-[var(--primary)]" style={currentLanguage === lang.code ? 'color: var(--primary)' : ''}>{lang.icon}</span>
-                    <span class="text-sm font-bold transition text-75 group-hover:text-[var(--primary)] {currentLanguage === lang.code ? 'font-bold' : ''}" style={currentLanguage === lang.code ? 'color: var(--primary)' : ''}>{lang.name}</span>
+                    <span class="text-lg transition text-75 group-hover:text-(--primary)" style={currentLanguage === lang.code ? 'color: var(--primary)' : ''}>{lang.icon}</span>
+                    <span class="text-sm font-bold transition text-75 group-hover:text-(--primary) {currentLanguage === lang.code ? 'font-bold' : ''}" style={currentLanguage === lang.code ? 'color: var(--primary)' : ''}>{lang.name}</span>
                     {#if currentLanguage === lang.code}
-                        <span class="ml-auto text-[var(--primary)]">✓</span>
+                        <span class="ml-auto text-(--primary)">✓</span>
                     {/if}
                 </button>
             {/each}

@@ -103,14 +103,14 @@ onMount(async () => {
 <div class="card-base px-8 py-6">
     {#each groups as group}
         <div>
-            <div class="flex flex-row w-full items-center h-[3.75rem]">
+            <div class="flex flex-row w-full items-center h-15">
                 <div class="w-[15%] md:w-[10%] transition text-2xl font-bold text-right text-75">
                     {group.year}
                 </div>
                 <div class="w-[15%] md:w-[10%]">
                     <div
-                            class="h-3 w-3 bg-none rounded-full outline outline-[var(--primary)] mx-auto
-                  -outline-offset-[2px] z-50 outline-3"
+                            class="h-3 w-3 bg-none rounded-full outline-3 outline-(--primary) mx-auto
+                  -outline-offset-2 z-50"
                     ></div>
                 </div>
                 <div class="w-[70%] md:w-[80%] transition text-left text-60">
@@ -122,7 +122,7 @@ onMount(async () => {
                 <a
                         href={post.url || `/posts/${post.id}/`}
                         aria-label={post.data.title}
-                        class="group btn-plain !block py-2 w-full rounded-lg hover:text-[initial]"
+                        class="group btn-plain block! py-2 w-full rounded-lg hover:text-[initial]"
                 >
                     <div class="flex flex-row justify-start items-start">
                         <!-- date -->
@@ -131,14 +131,14 @@ onMount(async () => {
                         </div>
 
                         <!-- dot and line -->
-                        <div class="w-[15%] md:w-[10%] relative dash-line flex items-center min-h-[1.5rem]">
+                        <div class="w-[15%] md:w-[10%] relative dash-line flex items-center min-h-6">
                             <div
                                     class="transition-all mx-auto w-1 h-1 rounded group-hover:h-5
-                       bg-[oklch(0.5_0.05_var(--hue))] group-hover:bg-[var(--primary)]
-                       outline outline-4 z-50
-                       outline-[var(--card-bg)]
-                       group-hover:outline-[var(--btn-plain-bg-hover)]
-                       group-active:outline-[var(--btn-plain-bg-active)]"
+                       bg-[oklch(0.5_0.05_var(--hue))] group-hover:bg-(--primary)
+                       outline-4 z-50
+                       outline-(--card-bg)
+                       group-hover:outline-(--btn-plain-bg-hover)
+                       group-active:outline-(--btn-plain-bg-active)"
                             ></div>
                         </div>
 
@@ -147,12 +147,12 @@ onMount(async () => {
                             <!-- 文章标题 -->
                             <div
                                     class="font-bold group-hover:translate-x-1 transition-all
-                         group-hover:text-[var(--primary)] text-90
-                         whitespace-nowrap overflow-ellipsis overflow-hidden"
+                         group-hover:text-(--primary) text-90
+                         whitespace-nowrap text-ellipsis overflow-hidden"
                                     title={post.data.title}
                             >
                                 {#if post.data.encrypted && post.data.password}
-                                    <svg class="inline-block w-4 h-4 align-middle text-[var(--primary)] -mt-1" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <svg class="inline-block w-4 h-4 align-middle text-(--primary) -mt-1" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z" fill="currentColor"/>
                                     </svg>
                                 {/if}
@@ -162,7 +162,7 @@ onMount(async () => {
                             <!-- 标签列表 -->
                             <div
                                     class="text-xs transition text-60 group-hover:translate-x-1
-                         whitespace-nowrap overflow-ellipsis overflow-hidden"
+                         whitespace-nowrap text-ellipsis overflow-hidden"
                             >
                                 {formatTag(post.data.tags)}
                             </div>
