@@ -607,9 +607,6 @@ function portal(node: HTMLElement) {
   
   .modal-show > div {
     opacity: 1 !important;
-    /* v4 起 scale-95/translate-y-2.5 使用独立 scale/translate 属性而非 transform，
-       需同时覆盖这三者才能维持原有的缩放+上滑展开动画 */
-    transform: scale(1) translateY(0) !important;
     scale: 1 1 !important;
     translate: 0 0 !important;
   }
