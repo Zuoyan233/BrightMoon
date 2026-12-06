@@ -6,6 +6,7 @@
  */
 
 export { userAddpaymentConfig } from "./addpayment";
+export { userAlbumsDataConfig } from "./albums-data";
 export { userAnimeDataConfig } from "./anime-data";
 export { userAnnouncementConfig } from "./announcement";
 export { userCommentConfig } from "./comment";

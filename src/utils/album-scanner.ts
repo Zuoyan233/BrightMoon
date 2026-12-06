@@ -4,28 +4,43 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { albumsDataConfig } from "../config";
 import type { AlbumGroup, Photo } from "../types/album";
+import type { AlbumMetaConfig } from "../types/config";
 
 export async function scanAlbums(): Promise<AlbumGroup[]> {
 	const albumsDir = path.join(process.cwd(), "public/images/albums");
 	const albums: AlbumGroup[] = [];
 
-	// 检查目录是否存在
-	if (!fs.existsSync(albumsDir)) {
+	// 配置中的相册元数据（相册 ID -> 配置）
+	const metaMap = new Map<string, AlbumMetaConfig>(
+		Object.entries(albumsDataConfig.albums),
+	);
+
+	// 扫描本地相册文件夹
+	if (fs.existsSync(albumsDir)) {
+		const albumFolders = fs
+			.readdirSync(albumsDir, { withFileTypes: true })
+			.filter((dirent) => dirent.isDirectory())
+			.map((dirent) => dirent.name);
+
+		for (const folder of albumFolders) {
+			const albumPath = path.join(albumsDir, folder);
+			const album = processAlbumFolder(albumPath, folder, metaMap.get(folder));
+			if (album) {
+				albums.push(album);
+			}
+		}
+	} else {
 		console.warn("Album directory does not exist:", albumsDir);
-		return [];
 	}
 
-	// 获取所有子文件夹
-	const albumFolders = fs
-		.readdirSync(albumsDir, { withFileTypes: true })
-		.filter((dirent) => dirent.isDirectory())
-		.map((dirent) => dirent.name);
-
-	// 处理每个相册文件夹
-	for (const folder of albumFolders) {
-		const albumPath = path.join(albumsDir, folder);
-		const album = await processAlbumFolder(albumPath, folder);
+	// 处理仅存在于配置中的相册（外链模式）
+	for (const [id, meta] of metaMap.entries()) {
+		if (albums.some((album) => album.id === id)) {
+			continue;
+		}
+		const album = buildExternalAlbum(id, meta);
 		if (album) {
 			albums.push(album);
 		}
@@ -40,80 +55,68 @@ export async function scanVisibleAlbums(): Promise<AlbumGroup[]> {
 	return allAlbums.filter((album) => !album.hidden);
 }
 
-async function processAlbumFolder(
+function processAlbumFolder(
 	folderPath: string,
 	folderName: string,
-): Promise<AlbumGroup | null> {
-	// 检查必要文件
-	const infoPath = path.join(folderPath, "info.json");
-
-	if (!fs.existsSync(infoPath)) {
-		console.warn(`Album ${folderName} is missing info.json file`);
+	meta: AlbumMetaConfig | undefined,
+): AlbumGroup | null {
+	// 外链模式的相册无需本地文件夹，交给 buildExternalAlbum 处理
+	if (meta?.mode === "external") {
 		return null;
 	}
 
-	// 读取相册信息
-	const infoContent = fs.readFileSync(infoPath, "utf-8");
-	let info: {
-		cover?: string;
-		title?: string;
-		description?: string;
-		date?: string;
-		location?: string;
-		tags?: string[];
-		layout?: "grid" | "masonry";
-		columns?: number;
-		hidden?: boolean;
-		mode?: string;
-		photos?: ExternalPhoto[];
-	};
-	try {
-		info = JSON.parse(infoContent);
-	} catch (e) {
-		console.error(`Album ${folderName} info.json format error:`, e);
+	// 本地模式：检查本地文件
+	const coverPath = path.join(folderPath, "cover.jpg");
+	if (!fs.existsSync(coverPath)) {
+		console.warn(`Album ${folderName} is missing cover.jpg file.\n`);
 		return null;
 	}
 
-	// 检查是否为外链模式
-	const isExternalMode = info.mode === "external";
-	let photos: Photo[] = [];
-	let cover: string;
+	const cover = meta?.cover || `/images/albums/${folderName}/cover.jpg`;
 
-	if (isExternalMode) {
-		// 外链模式：从 info.json 中获取封面和照片
-		if (!info.cover) {
-			console.warn(`Album ${folderName} external mode is missing cover field`);
-			return null;
-		}
-
-		cover = info.cover;
-		photos = processExternalPhotos(info.photos || [], folderName);
-	} else {
-		// 本地模式：检查本地文件
-		const coverPath = path.join(folderPath, "cover.jpg");
-		if (!fs.existsSync(coverPath)) {
-			console.warn(`Album ${folderName} is missing cover.jpg file.\n`);
-			return null;
-		}
-
-		cover = `/images/albums/${folderName}/cover.jpg`;
-		photos = scanPhotos(folderPath, folderName);
-	}
-
-	// 构建相册对象
 	return {
 		id: folderName,
-		title: info.title || folderName,
-		description: info.description || "",
+		title: meta?.title || folderName,
+		description: meta?.description || "",
 		cover,
-		date: info.date || new Date().toISOString().split("T")[0],
-		location: info.location || "",
-		tags: info.tags || [],
-		layout: info.layout || "grid",
-		columns: info.columns || 3,
-		photos,
-		// 添加 hidden 字段，默认为 false
-		hidden: info.hidden ?? false,
+		date: meta?.date || new Date().toISOString().split("T")[0],
+		location: meta?.location || "",
+		tags: meta?.tags || [],
+		layout: meta?.layout || "grid",
+		columns: meta?.columns || 3,
+		photos: scanPhotos(folderPath, folderName),
+		hidden: meta?.hidden ?? false,
+	};
+}
+
+function buildExternalAlbum(
+	id: string,
+	meta: AlbumMetaConfig,
+): AlbumGroup | null {
+	if (meta.mode !== "external") {
+		console.warn(
+			`Album ${id} is configured but has no matching folder in public/images/albums/`,
+		);
+		return null;
+	}
+
+	if (!meta.cover) {
+		console.warn(`Album ${id} external mode is missing cover field`);
+		return null;
+	}
+
+	return {
+		id,
+		title: meta.title || id,
+		description: meta.description || "",
+		cover: meta.cover,
+		date: meta.date || new Date().toISOString().split("T")[0],
+		location: meta.location || "",
+		tags: meta.tags || [],
+		layout: meta.layout || "grid",
+		columns: meta.columns || 3,
+		photos: processExternalPhotos(meta.photos || [], id),
+		hidden: meta.hidden ?? false,
 	};
 }
 
@@ -161,22 +164,8 @@ function scanPhotos(folderPath: string, albumId: string): Photo[] {
 	return photos;
 }
 
-interface ExternalPhoto {
-	src?: string;
-	id?: string;
-	thumbnail?: string;
-	alt?: string;
-	title?: string;
-	description?: string;
-	tags?: string[];
-	date?: string;
-	location?: string;
-	width?: number;
-	height?: number;
-}
-
 function processExternalPhotos(
-	externalPhotos: ExternalPhoto[],
+	externalPhotos: NonNullable<AlbumMetaConfig["photos"]>,
 	albumId: string,
 ): Photo[] {
 	const photos: Photo[] = [];
@@ -199,9 +188,6 @@ function processExternalPhotos(
 			location: photo.location,
 			width: photo.width,
 			height: photo.height,
-			// camera: photo.camera,
-			// lens: photo.lens,
-			// settings: photo.settings,
 		});
 	});
 

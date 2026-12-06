@@ -183,12 +183,12 @@ As Mizuki has ceased maintenance, BrightMoon now continues to be maintained as a
 
   # Quick Start
 
-  BrightMoon album feature adopts an **auto-scan mechanism**. Simply create folders, place images and configuration files - no manual coding required (external link albums require manually defining each image's `src` and other information).
+  BrightMoon album feature adopts an **auto-scan mechanism**. Simply create folders, place images, and add album metadata to the config file - no manual coding required (external link albums require manually defining each image's `src` and other information).
 
   Creating an album requires only 3 steps:
   1. Create a folder under `public/images/albums/` (this README's location) (folder name = album ID)
   2. Place `cover.jpg` (cover image) and other photos in the folder
-  3. Create an `info.json` configuration file
+  3. Add the album metadata to `src/config/user/albums-data.ts`
 
   Done! The album will automatically appear on the album list page.
 
@@ -196,77 +196,86 @@ As Mizuki has ceased maintenance, BrightMoon now continues to be maintained as a
 
   ```
   public/images/albums/
-  ├── my-travel-2024/              # Album folder (folder name = album ID)
-  │   ├── info.json                # Album config file (required)
+  ├── my-travel-2024/              # Album folder (folder name = album ID, images only)
   │   ├── cover.jpg                # Cover image (required)
   │   ├── photo1.jpg               # Album photos
   │   ├── photo2.jpg
   │   └── photo3.jpg
-  ├── daily-life/                  # Another album
-  │   ├── info.json
-  │   ├── cover.jpg
-  │   └── ...
+  └── daily-life/                  # Another album
+      ├── cover.jpg
+      └── ...
   ```
 
-  ## Configuration File Guide
+  Album metadata lives in `src/config/user/albums-data.ts` (protected during upgrades):
+
+  ## Configuration Guide
 
   **Local Image Mode**
 
-  Create `info.json` in the album folder:
+  Add metadata in `src/config/user/albums-data.ts` — each key is the album folder name:
 
-  ```json
+  ```ts
   {
-    "title": "My Travel Album",
-    "description": "Beautiful memories from summer 2024",
-    "date": "2024-08-01",
-    "location": "Tokyo, Japan",
-    "tags": ["travel", "scenery", "summer"],
-    "layout": "masonry",
-    "columns": 3,
-    "hidden": false
+    albums: {
+      "my-travel-2024": {
+        title: "My Travel Album",
+        description: "Beautiful memories from summer 2024",
+        date: "2024-08-01",
+        location: "Tokyo, Japan",
+        tags: ["travel", "scenery", "summer"],
+        layout: "masonry",
+        columns: 3,
+        hidden: false,
+      },
+    },
   }
   ```
 
   **Configuration fields:**
 
-  | Field         | Required | Description                     | Default         |
-  | ------------- | -------- | ------------------------------- | --------------- |
-  | `title`       | Yes      | Album title                     | Use folder name |
-  | `description` | No       | Album description               | Empty           |
-  | `date`        | No       | Album date (format: YYYY-MM-DD) | Current date    |
-  | `location`    | No       | Shooting location               | Empty           |
-  | `tags`        | No       | Tag array                       | `[]`            |
-  | `layout`      | No       | Layout: `grid` or `masonry`     | `grid`          |
-  | `columns`     | No       | Number of columns (2-4)         | `3`             |
-  | `hidden`      | No       | Hide album                      | `false`         |
+  | Field         | Required | Description                            | Default         |
+  | ------------- | -------- | -------------------------------------- | --------------- |
+  | (key)         | Yes      | Album ID (must match the folder name)  | -               |
+  | `title`       | No       | Album title                            | Use folder name |
+  | `description` | No       | Album description                      | Empty           |
+  | `date`        | No       | Album date (format: YYYY-MM-DD)        | Current date    |
+  | `location`    | No       | Shooting location                      | Empty           |
+  | `tags`        | No       | Tag array                              | `[]`            |
+  | `layout`      | No       | Layout: `grid` or `masonry`            | `grid`          |
+  | `columns`     | No       | Number of columns (2-4)                | `3`             |
+  | `hidden`      | No       | Hide album                             | `false`         |
 
   **External Link Image Mode**
 
-  To use external image links (e.g., image hosting), set `mode: "external"`:
+  To use external image links (e.g., image hosting), set `mode: "external"` in `src/config/user/albums-data.ts` (no local folder required, the key can be any name):
 
-  ```json
+  ```ts
   {
-    "mode": "external",
-    "title": "External Link Album Example",
-    "description": "Album using external image links",
-    "date": "2024-08-28",
-    "location": "Internet",
-    "tags": ["external", "example"],
-    "layout": "masonry",
-    "columns": 3,
-    "cover": "https://example.com/cover.jpg",
-    "photos": [
-      {
-        "id": "photo-1",
-        "src": "https://example.com/photo1.jpg",
-        "alt": "Image description",
-        "title": "Image title",
-        "description": "Detailed description",
-        "tags": ["tag1"],
-        "width": 1920,
-        "height": 1280
-      }
-    ]
+    albums: {
+      "external-example": {
+        mode: "external",
+        title: "External Link Album Example",
+        description: "Album using external image links",
+        date: "2024-08-28",
+        location: "Internet",
+        tags: ["external", "example"],
+        layout: "masonry",
+        columns: 3,
+        cover: "https://example.com/cover.jpg",
+        photos: [
+          {
+            id: "photo-1",
+            src: "https://example.com/photo1.jpg",
+            alt: "Image description",
+            title: "Image title",
+            description: "Detailed description",
+            tags: ["tag1"],
+            width: 1920,
+            height: 1280,
+          },
+        ],
+      },
+    },
   }
   ```
 
@@ -353,7 +362,7 @@ As Mizuki has ceased maintenance, BrightMoon now continues to be maintained as a
   # FAQ
 
   **Q: Why isn't my album showing?**  
-  A: Check if `info.json` and `cover.jpg` exist, and if `hidden` is set to `true`.
+  A: Check if the album metadata exists in `src/config/user/albums-data.ts` (with `id` matching the folder name) and `cover.jpg` exists, and if `hidden` is set to `true`.
 
   **Q: Can I use other image formats?**  
   A: Yes, JPG, PNG, WebP, GIF, SVG, AVIF formats are supported.

@@ -6,6 +6,7 @@
  */
 
 export { defaultAddpaymentConfig } from "./addpayment";
+export { defaultAlbumsDataConfig } from "./albums-data";
 export { defaultAnimeDataConfig } from "./anime-data";
 export { defaultAnnouncementConfig } from "./announcement";
 export { defaultCommentConfig } from "./comment";

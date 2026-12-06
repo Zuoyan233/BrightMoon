@@ -178,8 +178,8 @@ export const fr: Translation = {
 	[Key.albumsEmptyDesc]:
 		"Aucun album n'a encore été créé. Allez ajouter de beaux souvenirs !",
 	[Key.albumsBackToList]: "Retour aux albums",
-	[Key.albumsPhotoCount]: "photo",
-	[Key.albumsPhotosCount]: "photos",
+	[Key.albumsPhotoCount]: "Photo",
+	[Key.albumsPhotosCount]: "Photos",
 	[Key.hiddenAlbum]: "Album caché",
 	[Key.hideAlbumTip]:
 		"Cet album est réglé sur masqué et n'apparaîtra pas dans la liste des albums, mais il reste accessible via un lien direct",

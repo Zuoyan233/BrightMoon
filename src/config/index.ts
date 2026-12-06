@@ -8,6 +8,7 @@
 
 import type {
 	AddpaymentConfig,
+	AlbumsDataConfig,
 	AnimeDataConfig,
 	AnnouncementConfig,
 	CommentConfig,
@@ -41,6 +42,7 @@ import type {
 } from "../types/config";
 import {
 	defaultAddpaymentConfig,
+	defaultAlbumsDataConfig,
 	defaultAnimeDataConfig,
 	defaultAnnouncementConfig,
 	defaultCommentConfig,
@@ -74,6 +76,7 @@ import {
 } from "./defaults";
 import {
 	userAddpaymentConfig,
+	userAlbumsDataConfig,
 	userAnimeDataConfig,
 	userAnnouncementConfig,
 	userCommentConfig,
@@ -132,6 +135,7 @@ interface UserConfig {
 	imageOptimizeConfig?: Partial<ImageOptimizeConfig>;
 	distCompressConfig?: Partial<DistCompressConfig>;
 	animeDataConfig?: Partial<AnimeDataConfig>;
+	albumsDataConfig?: Partial<AlbumsDataConfig>;
 	devicesDataConfig?: Partial<DevicesDataConfig>;
 	diaryDataConfig?: Partial<DiaryDataConfig>;
 	friendsDataConfig?: Partial<FriendsDataConfig>;
@@ -166,6 +170,7 @@ const userConfig: UserConfig = {
 	sakuraConfig: userSakuraConfig,
 	pioConfig: userPioConfig,
 	animeDataConfig: userAnimeDataConfig,
+	albumsDataConfig: userAlbumsDataConfig,
 	devicesDataConfig: userDevicesDataConfig,
 	diaryDataConfig: userDiaryDataConfig,
 	friendsDataConfig: userFriendsDataConfig,
@@ -340,6 +345,11 @@ export const pioConfig: PioConfig = deepMerge(
 export const animeDataConfig: AnimeDataConfig = deepMerge(
 	defaultAnimeDataConfig,
 	userConfig.animeDataConfig,
+);
+
+export const albumsDataConfig: AlbumsDataConfig = deepMerge(
+	defaultAlbumsDataConfig,
+	userConfig.albumsDataConfig,
 );
 
 export const devicesDataConfig: DevicesDataConfig = deepMerge(

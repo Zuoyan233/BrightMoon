@@ -183,12 +183,12 @@ BrightMoon 是一款兼具现代简约与优雅气质的独特二次元美学静
 
   # 快速开始
 
-  BrightMoon 相册功能采用**自动扫描**机制，只需创建文件夹、放置图片和配置文件即可，无需手动编写代码（外链相册则需要手动定义每张图片的 `src` 等信息）。
+  BrightMoon 相册功能采用**自动扫描**机制，只需创建文件夹、放置图片，并在配置文件中添加相册元数据即可，无需手动编写代码（外链相册则需要手动定义每张图片的 `src` 等信息）。
 
   创建一个相册只需 3 步：
   1. 在 `public/images/albums/`（本说明文件所在目录）下创建一个文件夹（文件夹名即为相册 ID）
   2. 在文件夹中放置 `cover.jpg`（封面图）和其他照片
-  3. 创建 `info.json` 配置文件
+  3. 在 `src/config/user/albums-data.ts` 中添加相册元数据
 
   完成！相册会自动出现在相册列表页面。
 
@@ -196,34 +196,38 @@ BrightMoon 是一款兼具现代简约与优雅气质的独特二次元美学静
 
   ```
   public/images/albums/
-  ├── my-travel-2024/              # 相册文件夹（文件夹名 = 相册ID）
-  │   ├── info.json                # 相册配置文件（必需）
+  ├── my-travel-2024/              # 相册文件夹（文件夹名 = 相册ID，仅放图片）
   │   ├── cover.jpg                # 封面图（必需）
   │   ├── photo1.jpg               # 相册照片
   │   ├── photo2.jpg
   │   └── photo3.jpg
-  ├── daily-life/                  # 另一个相册
-  │   ├── info.json
-  │   ├── cover.jpg
-  │   └── ...
+  └── daily-life/                  # 另一个相册
+      ├── cover.jpg
+      └── ...
   ```
 
-  ## 配置文件说明
+  相册元数据统一放在 `src/config/user/albums-data.ts`（升级时受保护）。
+
+  ## 配置说明
 
   **本地图片模式**
 
-  在相册文件夹中创建 `info.json`：
+  在 `src/config/user/albums-data.ts` 中添加元数据——每个键对应相册文件夹名：
 
-  ```json
+  ```ts
   {
-    "title": "我的旅行相册",
-    "description": "2024年夏天的美好回忆",
-    "date": "2024-08-01",
-    "location": "日本东京",
-    "tags": ["旅行", "风景", "夏天"],
-    "layout": "masonry",
-    "columns": 3,
-    "hidden": false
+    albums: {
+      "my-travel-2024": {
+        title: "我的旅行相册",
+        description: "2024年夏天的美好回忆",
+        date: "2024-08-01",
+        location: "日本东京",
+        tags: ["旅行", "风景", "夏天"],
+        layout: "masonry",
+        columns: 3,
+        hidden: false,
+      },
+    },
   }
   ```
 
@@ -231,7 +235,8 @@ BrightMoon 是一款兼具现代简约与优雅气质的独特二次元美学静
 
   | 字段          | 必需 | 说明                                           | 默认值       |
   | ------------- | ---- | ---------------------------------------------- | ------------ |
-  | `title`       | 是   | 相册标题                                       | 使用文件夹名 |
+  | (键)          | 是   | 相册 ID（必须与文件夹名一致）                  | -            |
+  | `title`       | 否   | 相册标题                                       | 使用文件夹名 |
   | `description` | 否   | 相册描述                                       | 空           |
   | `date`        | 否   | 相册日期（格式：YYYY-MM-DD）                   | 当前日期     |
   | `location`    | 否   | 拍摄地点                                       | 空           |
@@ -242,31 +247,35 @@ BrightMoon 是一款兼具现代简约与优雅气质的独特二次元美学静
 
   **外链图片模式**
 
-  如果想使用外部图片链接（例如使用图床），设置 `mode: "external"`：
+  如果想使用外部图片链接（例如使用图床），在 `src/config/user/albums-data.ts` 中设置 `mode: "external"`（无需本地文件夹，键可任意命名）：
 
-  ```json
+  ```ts
   {
-    "mode": "external",
-    "title": "外链相册示例",
-    "description": "使用外部图片链接的相册",
-    "date": "2024-08-28",
-    "location": "网络",
-    "tags": ["外链", "示例"],
-    "layout": "masonry",
-    "columns": 3,
-    "cover": "https://example.com/cover.jpg",
-    "photos": [
-      {
-        "id": "photo-1",
-        "src": "https://example.com/photo1.jpg",
-        "alt": "图片描述",
-        "title": "图片标题",
-        "description": "详细描述",
-        "tags": ["标签1"],
-        "width": 1920,
-        "height": 1280
-      }
-    ]
+    albums: {
+      "external-example": {
+        mode: "external",
+        title: "外链相册示例",
+        description: "使用外部图片链接的相册",
+        date: "2024-08-28",
+        location: "网络",
+        tags: ["外链", "示例"],
+        layout: "masonry",
+        columns: 3,
+        cover: "https://example.com/cover.jpg",
+        photos: [
+          {
+            id: "photo-1",
+            src: "https://example.com/photo1.jpg",
+            alt: "图片描述",
+            title: "图片标题",
+            description: "详细描述",
+            tags: ["标签1"],
+            width: 1920,
+            height: 1280,
+          },
+        ],
+      },
+    },
   }
   ```
 
@@ -344,7 +353,7 @@ BrightMoon 是一款兼具现代简约与优雅气质的独特二次元美学静
 
   **隐藏相册**
 
-  设置 `"hidden": true` 可以隐藏相册，但仍可通过 URL 直接访问：
+  设置 `hidden: true` 可以隐藏相册，但仍可通过 URL 直接访问：
 
   ```
   访问：/albums/your-album-id/
@@ -353,7 +362,7 @@ BrightMoon 是一款兼具现代简约与优雅气质的独特二次元美学静
   # 常见问题
 
   **Q: 为什么我的相册没有显示？**  
-  A: 检查是否存在 `info.json` 和 `cover.jpg`，以及 `hidden` 是否设置为 `true`。
+  A: 检查 `src/config/user/albums-data.ts` 中是否存在相册元数据（`id` 与文件夹名一致）和文件夹中的 `cover.jpg`，以及 `hidden` 是否设置为 `true`。
 
   **Q: 可以使用其他图片格式吗？**  
   A: 可以，支持 JPG、PNG、WebP、GIF、SVG、AVIF 等格式。

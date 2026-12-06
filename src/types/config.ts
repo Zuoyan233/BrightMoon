@@ -7,6 +7,7 @@ import type {
 	WALLPAPER_FULLSCREEN_BANNER,
 	WALLPAPER_NONE,
 } from "../constants/constants";
+import type { Photo } from "./album";
 
 export type SiteConfig = {
 	title: string; // 站点标题
@@ -788,4 +789,24 @@ export type TimelineItem = {
 
 export type TimelineDataConfig = {
 	items: TimelineItem[]; // 时间线项目列表
+};
+
+export type AlbumMetaConfig = {
+	title?: string; // 相册标题，默认使用文件夹名
+	description?: string; // 相册描述
+	cover?: string; // 封面图路径，本地模式默认为文件夹内 cover.jpg
+	date?: string; // 相册日期，默认为构建日期
+	location?: string; // 拍摄地点
+	tags?: string[]; // 相册标签
+	layout?: "grid" | "masonry"; // 照片布局方式
+	columns?: number; // 网格布局列数
+	hidden?: boolean; // 是否隐藏相册（不出现在列表与 sitemap 中）
+	mode?: "local" | "external"; // 相册模式：local=本地文件夹图片，external=外链图片
+	photos?: Photo[]; // 外链模式的照片列表
+};
+
+export type AlbumsDataConfig = {
+	// 相册元数据映射：键为 public/images/albums/ 下的文件夹名（即相册 ID），
+	// 外链模式相册无需本地文件夹，键可任意命名
+	albums: Record<string, AlbumMetaConfig>;
 };

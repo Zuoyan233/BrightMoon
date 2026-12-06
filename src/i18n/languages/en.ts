@@ -175,8 +175,8 @@ export const en: Translation = {
 	[Key.albumsEmptyDesc]:
 		"No albums have been created yet. Go add some beautiful memories!",
 	[Key.albumsBackToList]: "Back to Albums",
-	[Key.albumsPhotoCount]: "photos",
-	[Key.albumsPhotosCount]: "photos",
+	[Key.albumsPhotoCount]: "Photos",
+	[Key.albumsPhotosCount]: "Photos",
 	[Key.hiddenAlbum]: "Hidden Album",
 	[Key.hideAlbumTip]:
 		"This album is set to hidden and will not appear in the album list, but can still be accessed via a direct link",

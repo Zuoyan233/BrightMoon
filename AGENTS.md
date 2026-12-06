@@ -1,5 +1,7 @@
 # AGENTS.md — BrightMoon Project Guide
 
+> **Note**: All updates to this file must be written in English.
+
 ## Project Overview
 
 BrightMoon is a feature-rich static blog site built on Astro + Svelte + Tailwind CSS (versions from package.json → dependencies: astro, svelte, tailwindcss), derived from the Fuwari template with deep customization. Project version is defined in package.json → version field. Licensed under Apache 2.0.
@@ -104,6 +106,10 @@ public/               # Static assets (assets/, favicon/, images/, js/, pio/ Liv
 
 ## Code Style
 
+### Comments
+
+- **Comments**: Keep comments short and easy to understand
+
 ### Formatting & Lint (Biome)
 
 - **Indentation**: Tabs (not spaces)
@@ -202,7 +208,7 @@ Set `encrypted: true` and `password: "your-password"` in frontmatter. Content is
 
 ### Albums
 
-Albums are **directory-scanned**, not content collections: `src/utils/album-scanner.ts` reads `public/images/albums/<album-name>/` folders at build time. Folder names with a configurable prefix are treated as hidden and excluded from pages and the sitemap (filter in `astro.config.mjs` → sitemap integration).
+Albums are **directory-scanned**, not content collections: `src/utils/album-scanner.ts` reads `public/images/albums/<album-name>/` folders at build time and merges metadata from `src/config/user/albums-data.ts` (a `Record<albumId, AlbumMetaConfig>` map, protected during upgrade). Folder name = album ID; metadata is optional (title defaults to folder name). A hidden album is set via `hidden: true` in its metadata (no longer via folder-name prefix) and is excluded from pages and the sitemap (filter in `astro.config.mjs` → sitemap integration). External-link albums (`mode: "external"`) need no local folder — the key can be any name, with a `photos` array defining each image. Album list pagination is fixed at 12 per page (`paginate` in `src/pages/albums/[...page].astro`).
 
 ## Client-side i18n & Translation
 
@@ -293,7 +299,7 @@ PR Checklist:
 8. **Swup and anchor navigation** — Swup is configured with `smoothScrolling: false` and `skipPopStateHandling` to skip anchor links. When modifying Swup config, be careful not to break anchor jump behavior.
 9. **Image format** — The project heavily uses WebP and AVIF; `optimize-images.js` auto-converts.
 10. **Live2D models** — `public/pio/` contains Live2D model data (moc/mtn/textures) which is large. Be mindful of build output size when modifying.
-11. **Albums are filesystem-driven** — Adding/removing albums means adding/removing folders under `public/images/albums/`; hidden album names must follow the configured prefix convention or they will appear publicly and in the sitemap.
+11. **Albums are filesystem-driven (local mode)** — Adding/removing local albums means adding/removing folders under `public/images/albums/`; metadata (including `hidden: true` to hide an album) lives in `src/config/user/albums-data.ts`, and hidden albums are excluded from pages and the sitemap.
 12. **`trailingSlash: "always"`** — All routes end with `/`; pagination pages (`/2/`, `/3/`) are homepage variants and must be handled by path helpers (e.g. `isHomeOrPaginatedHome()`), not exact `/` checks.
 13. **Tailwind v4 migration pitfalls (official `@tailwindcss/upgrade` tool mis-edits)** — After any future run of the migration tool, check and fix:
     - `public/assets/js/highlight.min.js` gets CSS keywords (`flex-grow`/`flex-shrink`) wrongly renamed to `grow`/`shrink` — restore the file

@@ -183,13 +183,13 @@ Mizuki のメンテナンスが停止されたため、BrightMoon は現在独�
 
   # クイックスタート
 
-  BrightMoon のフォトアルバム機能は**自動スキャン機構**を採用しています。フォルダを作成して画像と設定ファイルを配置するだけで、手動でコードを書く必要はありません（外部リンクアルバムの場合は各画像の `src` などの情報を手動で定義する必要があります）。
+  BrightMoon のフォトアルバム機能は**自動スキャン機構**を採用しています。フォルダを作成して画像を配置し、設定ファイルにアルバムのメタデータを追加するだけで、手動でコードを書く必要はありません（外部リンクアルバムの場合は各画像の `src` などの情報を手動で定義する必要があります）。
 
   アルバムを作成するには以下の3ステップだけです：
 
   1. `public/images/albums/`（この説明ファイルのあるディレクトリ）の下にフォルダを作成します（フォルダ名＝アルバムID）
   2. フォルダに `cover.jpg`（カバー画像）とその他の写真を配置します
-  3. `info.json` 設定ファイルを作成します
+  3. `src/config/user/albums-data.ts` にアルバムのメタデータを追加します
 
   完了！アルバムは自動的にアルバム一覧ページに表示されます。
 
@@ -197,34 +197,38 @@ Mizuki のメンテナンスが停止されたため、BrightMoon は現在独�
 
   ```
   public/images/albums/
-  ├── my-travel-2024/              # アルバムフォルダ（フォルダ名 = アルバムID）
-  │   ├── info.json                # アルバム設定ファイル（必須）
+  ├── my-travel-2024/              # アルバムフォルダ（フォルダ名 = アルバムID、画像のみ配置）
   │   ├── cover.jpg                # カバー画像（必須）
   │   ├── photo1.jpg               # アルバム写真
   │   ├── photo2.jpg
   │   └── photo3.jpg
-  ├── daily-life/                  # 別のアルバム
-  │   ├── info.json
-  │   ├── cover.jpg
-  │   └── ...
+  └── daily-life/                  # 別のアルバム
+      ├── cover.jpg
+      └── ...
   ```
 
-  ## 設定ファイルガイド
+  アルバムのメタデータは `src/config/user/albums-data.ts`（アップグレード時に保護されます）に統一して配置します。
+
+  ## 設定ガイド
 
   **ローカル画像モード**
 
-  アルバムフォルダに `info.json` を作成します：
+  `src/config/user/albums-data.ts` にメタデータを追加します——各キーはアルバムフォルダ名に対応します：
 
-  ```json
+  ```ts
   {
-    "title": "私の旅行アルバム",
-    "description": "2024年の夏の美しい思い出",
-    "date": "2024-08-01",
-    "location": "日本 東京",
-    "tags": ["旅行", "風景", "夏"],
-    "layout": "masonry",
-    "columns": 3,
-    "hidden": false
+    albums: {
+      "my-travel-2024": {
+        title: "私の旅行アルバム",
+        description: "2024年の夏の美しい思い出",
+        date: "2024-08-01",
+        location: "日本 東京",
+        tags: ["旅行", "風景", "夏"],
+        layout: "masonry",
+        columns: 3,
+        hidden: false,
+      },
+    },
   }
   ```
 
@@ -232,7 +236,8 @@ Mizuki のメンテナンスが停止されたため、BrightMoon は現在独�
 
   | 項目 | 必須 | 説明 | デフォルト値 |
   |------|------|------|-------------|
-  | `title` | はい | アルバムタイトル | フォルダ名を使用 |
+  | (キー) | はい | アルバムID（フォルダ名と一致させる必要があります） | - |
+  | `title` | いいえ | アルバムタイトル | フォルダ名を使用 |
   | `description` | いいえ | アルバム説明 | 空 |
   | `date` | いいえ | アルバム日付（形式：YYYY-MM-DD） | 現在の日付 |
   | `location` | いいえ | 撮影場所 | 空 |
@@ -243,31 +248,35 @@ Mizuki のメンテナンスが停止されたため、BrightMoon は現在独�
 
   **外部リンク画像モード**
 
-  外部画像リンクを使用したい場合（例：画像ホスティングサービス）、`mode: "external"` を設定します：
+  外部画像リンクを使用したい場合（例：画像ホスティングサービス）、`src/config/user/albums-data.ts` で `mode: "external"` を設定します（ローカルフォルダは不要、キーは任意の名前でOK）：
 
-  ```json
+  ```ts
   {
-    "mode": "external",
-    "title": "外部リンクアルバム例",
-    "description": "外部画像リンクを使用したアルバム",
-    "date": "2024-08-28",
-    "location": "インターネット",
-    "tags": ["外部リンク", "例"],
-    "layout": "masonry",
-    "columns": 3,
-    "cover": "https://example.com/cover.jpg",
-    "photos": [
-      {
-        "id": "photo-1",
-        "src": "https://example.com/photo1.jpg",
-        "alt": "画像説明",
-        "title": "画像タイトル",
-        "description": "詳細説明",
-        "tags": ["タグ1"],
-        "width": 1920,
-        "height": 1280
-      }
-    ]
+    albums: {
+      "external-example": {
+        mode: "external",
+        title: "外部リンクアルバム例",
+        description: "外部画像リンクを使用したアルバム",
+        date: "2024-08-28",
+        location: "インターネット",
+        tags: ["外部リンク", "例"],
+        layout: "masonry",
+        columns: 3,
+        cover: "https://example.com/cover.jpg",
+        photos: [
+          {
+            id: "photo-1",
+            src: "https://example.com/photo1.jpg",
+            alt: "画像説明",
+            title: "画像タイトル",
+            description: "詳細説明",
+            tags: ["タグ1"],
+            width: 1920,
+            height: 1280,
+          },
+        ],
+      },
+    },
   }
   ```
 
@@ -340,7 +349,7 @@ Mizuki のメンテナンスが停止されたため、BrightMoon は現在独�
 
   **非表示アルバム**
 
-  `"hidden": true` を設定するとアルバムを非表示にできますが、直接URLからアクセス可能です：
+  `hidden: true` を設定するとアルバムを非表示にできますが、直接URLからアクセス可能です：
   ```
   アクセス：/albums/your-album-id/
   ```
@@ -348,7 +357,7 @@ Mizuki のメンテナンスが停止されたため、BrightMoon は現在独�
   # よくある質問
 
   **Q: 私のアルバムが表示されないのはなぜですか？**  
-  A: `info.json` と `cover.jpg` が存在するか、および `hidden` が `true` に設定されていないか確認してください。
+  A: `src/config/user/albums-data.ts` にアルバムのメタデータが存在するか（`id` がフォルダ名と一致）、フォルダ内に `cover.jpg` が存在するか、および `hidden` が `true` に設定されていないか確認してください。
 
   **Q: 他の画像フォーマットは使用できますか？**  
   A: はい、JPG、PNG、WebP、GIF、SVG、AVIF などのフォーマットをサポートしています。
