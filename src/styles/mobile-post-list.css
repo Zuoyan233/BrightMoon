@@ -1,5 +1,5 @@
 /**
- * 移动端文章列表初始化优化
+ * 移动端文章列表样式
  */
 
 /*
@@ -76,7 +76,7 @@ body.wallpaper-transparent #post-list-container > * .card-base {
 
 	/* 文章列表卡片间距 */
 	#post-list-container {
-		margin-bottom: 2rem;
+		margin-bottom: 1rem;
 	}
 
 	/* 移动端文章列表容器透明 */
