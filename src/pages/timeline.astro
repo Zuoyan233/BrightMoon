@@ -1,7 +1,5 @@
 ---
-import { Icon as InlineIcon } from "astro-icon/components";
-import Icon from "../components/misc/Icon.astro";
-import IconifyLoader from "../components/misc/IconifyLoader.astro";
+import { Icon } from "astro-icon/components";
 import { siteConfig, timelineDataConfig } from "../config";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
@@ -46,11 +44,6 @@ const getTimelineByType = (type?: string) => {
 		);
 };
 
-// 收集所有时间线图标用于预加载
-const allIcons = timelineDataConfig.items
-	.map((item) => item.icon || getTypeIcon(item.type))
-	.filter(Boolean);
-
 // 获取时间线统计信息
 const stats = getTimelineStats();
 
@@ -61,15 +54,15 @@ const allTimelineItems = getTimelineByType();
 const getTypeIcon = (type: string) => {
 	switch (type) {
 		case "education":
-			return "material-symbols:school";
+			return "material-symbols:school-outline";
 		case "work":
-			return "material-symbols:work";
+			return "material-symbols:work-outline";
 		case "project":
-			return "material-symbols:code";
+			return "material-symbols:code-outline";
 		case "achievement":
-			return "material-symbols:emoji-events";
+			return "material-symbols:trophy-outline";
 		default:
-			return "material-symbols:event";
+			return "material-symbols:event-outline";
 	}
 };
 
@@ -146,38 +139,36 @@ const filterTabs = [
 		type: "all",
 		label: i18n(I18nKey.timelineTotal),
 		count: stats.total,
-		icon: "material-symbols:apps",
+		icon: "material-symbols:apps-outline",
 	},
 	{
 		type: "education",
 		label: i18n(I18nKey.timelineEducation),
 		count: stats.byType.education,
-		icon: "material-symbols:school",
+		icon: "material-symbols:school-outline",
 	},
 	{
 		type: "work",
 		label: i18n(I18nKey.timelineWork),
 		count: stats.byType.work,
-		icon: "material-symbols:work",
+		icon: "material-symbols:work-outline",
 	},
 	{
 		type: "project",
 		label: i18n(I18nKey.timelineProject),
 		count: stats.byType.project,
-		icon: "material-symbols:code",
+		icon: "material-symbols:code-outline",
 	},
 	{
 		type: "achievement",
 		label: i18n(I18nKey.timelineAchievement),
 		count: stats.byType.achievement,
-		icon: "material-symbols:emoji-events",
+		icon: "material-symbols:trophy-outline",
 	},
 ];
 ---
 
 <MainGridLayout title={title} description={subtitle}>
-  <IconifyLoader preloadIcons={allIcons} />
-
   <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
     <div class="card-base z-10 px-9 py-6 relative w-full">
       <!-- 页面标题 -->
@@ -205,10 +196,8 @@ const filterTabs = [
             {tab.icon && (
               <span class="inline-flex items-center justify-center">
                 <Icon
-                  icon={tab.icon}
+                  name={tab.icon}
                   class="w-4 h-4"
-                  size="sm"
-                  loading="eager"
                 />
               </span>
             )}
@@ -237,11 +226,8 @@ const filterTabs = [
                   style={`background-color: ${item.color || getTypeColor(item.type)}; --icon-color: ${item.color || getTypeColor(item.type)}80;`}
                 >
                   <Icon
-                    icon={item.icon || getTypeIcon(item.type)}
+                    name={item.icon || getTypeIcon(item.type)}
                     class="text-white text-sm md:text-base"
-                    color="white"
-                    fallback={item.title.charAt(0)}
-                    loading="eager"
                   />
                 </div>
               </div>
@@ -349,7 +335,7 @@ const filterTabs = [
                   <div class="flex flex-wrap items-center gap-3 text-xs text-60 pt-2 border-t border-black/5 dark:border-white/5">
                     <div class="flex items-center gap-1">
                       <Icon
-                        icon="material-symbols:calendar-month"
+                        name="material-symbols:calendar-month-outline"
                         class="text-sm"
                         style={`color: ${item.color || getTypeColor(item.type)}`}
                       />
@@ -357,7 +343,7 @@ const filterTabs = [
                     </div>
                     <div class="flex items-center gap-1">
                       <Icon
-                        icon="material-symbols:schedule"
+                        name="material-symbols:schedule-outline"
                         class="text-sm"
                         style={`color: ${item.color || getTypeColor(item.type)}`}
                       />
@@ -366,7 +352,7 @@ const filterTabs = [
                     {item.location && (
                       <div class="flex items-center gap-1">
                         <Icon
-                          icon="material-symbols:location-on"
+                          name="material-symbols:location-on-outline"
                           class="text-sm"
                           style={`color: ${item.color || getTypeColor(item.type)}`}
                         />
@@ -384,7 +370,7 @@ const filterTabs = [
       <!-- 空状态提示 -->
       <div id="timeline-empty" class="hidden text-center py-12">
         <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) mb-4 mx-auto">
-          <InlineIcon
+          <Icon
             name="material-symbols:search-off-outline"
             class="text-4xl"
           />

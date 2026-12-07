@@ -127,17 +127,17 @@ const getCategoryText = (category: string) => {
 const getCategoryIcon = (category: string) => {
 	switch (category) {
 		case "frontend":
-			return "material-symbols:computer";
+			return "material-symbols:computer-outline";
 		case "backend":
-			return "material-symbols:dns";
+			return "material-symbols:dns-outline";
 		case "database":
-			return "material-symbols:database";
+			return "material-symbols:database-outline";
 		case "tools":
-			return "material-symbols:construction";
+			return "material-symbols:construction-outline";
 		case "other":
-			return "material-symbols:more-horiz";
+			return "material-symbols:more-horiz-outline";
 		default:
-			return "material-symbols:category";
+			return "material-symbols:category-outline";
 	}
 };
 
@@ -150,7 +150,7 @@ const filterTabs = [
 		type: "all",
 		label: i18n(I18nKey.skillsTotal),
 		count: stats.total,
-		icon: "material-symbols:apps",
+		icon: "material-symbols:apps-outline",
 	},
 	...(advancedSkills.length > 0
 		? [
@@ -158,7 +158,7 @@ const filterTabs = [
 					type: "advanced",
 					label: i18n(I18nKey.skillsAdvancedTitle),
 					count: advancedSkills.length,
-					icon: "material-symbols:stars",
+					icon: "material-symbols:stars-outline",
 				},
 			]
 		: []),
@@ -214,12 +214,7 @@ const allIcons = skillsDataConfig.items
           >
             {tab.icon && (
               <span class="inline-flex items-center justify-center">
-                <Icon
-                  icon={tab.icon}
-                  class="w-4 h-4"
-                  size="sm"
-                  loading="eager"
-                />
+                <InlineIcon name={tab.icon} class="w-4 h-4" />
               </span>
             )}
             <span>{tab.label}</span>

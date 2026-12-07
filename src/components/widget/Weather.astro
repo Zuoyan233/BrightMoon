@@ -72,6 +72,22 @@ for (const [lang, tr] of Object.entries(allTranslations)) {
 
 const weatherTranslationsJSON = JSON.stringify(weatherTranslations);
 const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
+
+// 天气图标名全集
+const weatherIconNames = [
+	"wb-sunny-outline",
+	"nightlight-outline",
+	"partly-cloudy-day-outline",
+	"partly-cloudy-night-outline",
+	"cloud-outline",
+	"rainy-outline",
+	"snowing",
+	"rainy-snow",
+	"rainy-heavy",
+	"snowing-heavy",
+	"cloudy-snowing-outline",
+	"thunderstorm-outline",
+];
 ---
 
 <WidgetLayout id="weather-widget" class={`${className}`} style={style}>
@@ -420,6 +436,20 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 			<div id="weather-forecast" class="flex flex-col gap-1.5 pr-1"></div>
 		</div>
 	</div>
+
+	<!-- 天气图标仓库 -->
+	<div id="weather-icon-store" class="hidden" aria-hidden="true">
+		{weatherIconNames.map((name) => (
+			<span id={`weather-icon-${name}-lg`}>
+				<Icon name={`material-symbols:${name}`} width={48} height={48} />
+			</span>
+		))}
+		{weatherIconNames.map((name) => (
+			<span id={`weather-icon-${name}-sm`}>
+				<Icon name={`material-symbols:${name}`} width={16} height={16} />
+			</span>
+		))}
+	</div>
 </WidgetLayout>
 
 <script
@@ -691,13 +721,9 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 	function renderWeatherIcon(element, code, isDay, size) {
 		var iconName = getWeatherIcon(code, isDay);
 		element.innerHTML =
-			'<iconify-icon icon="material-symbols:' +
-			iconName +
-			'" width="' +
-			(size || 48) +
-			'" height="' +
-			(size || 48) +
-			'"></iconify-icon>';
+			document.getElementById(
+				"weather-icon-" + iconName + "-" + (size && size <= 16 ? "sm" : "lg"),
+			)?.innerHTML ?? "";
 	}
 
 	// 获取星期几名称
@@ -812,9 +838,9 @@ const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
 					dayLabel +
 					"</span>" +
 					'<div class="w-7 h-7 rounded-lg flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) shrink-0">' +
-					'<iconify-icon icon="material-symbols:' +
-					forecastIconName +
-					'" width="16" height="16"></iconify-icon>' +
+					(document.getElementById(
+						"weather-icon-" + forecastIconName + "-sm",
+					)?.innerHTML ?? "") +
 					"</div>" +
 					'<span class="text-sm text-75 truncate ignore">' +
 					condText +

@@ -23,7 +23,7 @@ export const userAlbumsDataConfig: Partial<AlbumsDataConfig> = {
 			date: "2025-08-28",
 			location: "网络",
 			tags: ["外链", "示例", "测试", "隐藏"],
-			layout: "masonry", 
+			layout: "masonry",
 			columns: 3,
 			cover: "https://picsum.photos/800/600?random=1", // 封面图片 URL（外链模式必需）
 			photos: [

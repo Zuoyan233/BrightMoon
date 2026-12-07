@@ -295,15 +295,12 @@ function injectHomepageSuggestion(dataEl) {
 	suggestionLink.className =
 		"group flex items-center gap-1 rounded-lg transition-all duration-300 ease-out whitespace-nowrap shrink-0 px-2 py-2 cursor-pointer border-none bg-transparent text-sm text-75 no-underline hover:bg-(--btn-plain-bg-hover) hover:text-(--primary) dark:hover:text-(--primary)";
 
-	// 使用候选数据中指定的图标（如果有）
-	if (randomCandidate.icon) {
+	// 使用候选数据中的图标：构建期预渲染的静态 SVG
+	if (randomCandidate.iconSvg) {
 		const iconSpan = document.createElement("span");
 		iconSpan.className =
 			"flex items-center justify-center w-8 h-8 mr-2 rounded-lg bg-(--btn-plain-bg-hover) group-hover:bg-(--primary) transition-colors duration-300";
-		iconSpan.innerHTML =
-			'<iconify-icon icon="' +
-			randomCandidate.icon +
-			'" class="text-xl leading-none shrink-0 text-(--btn-content) transition-colors duration-300 group-hover:text-white" style="width:1.25rem;height:1.25rem"></iconify-icon>';
+		iconSpan.innerHTML = randomCandidate.iconSvg;
 		suggestionLink.appendChild(iconSpan);
 	}
 
@@ -325,7 +322,7 @@ function injectHomepageSuggestion(dataEl) {
 	separator.className =
 		"flex items-center text-(--primary) opacity-50 shrink-0";
 	separator.innerHTML =
-		'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" class="text-xl leading-none"><path fill="currentColor" d="M9.4 18L8 16.6l4.6-4.6L8 7.4L9.4 6l6 6z"/></svg>';
+		document.getElementById("js-icon-chevron-breadcrumb")?.innerHTML ?? "";
 
 	// 获取面包屑容器并追加推荐项
 	const breadcrumbContainer = container.querySelector(".breadcrumb-container");

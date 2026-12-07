@@ -3,19 +3,14 @@
 /* 导入动画样式 */
 @import "./transition.css" layer(base);
 @import "./animation-enhancements.css" layer(base);
+
 /* 导入渐变按钮样式 */
 @import "./gradient-buttons.css" layer(base);
-
 @import "tailwindcss" source('../');
-
 @plugin "@tailwindcss/typography";
-
 @custom-variant dark (&:where(.dark, .dark *));
-
 @custom-variant hover (&:hover);
 
-/* 恢复 v3 行为：v4 preflight 把 button/[role="button"] 的默认光标改为 default，
-   导致按钮悬停不再显示手型指针，此处还原 v3 preflight 的 cursor: pointer */
 @layer base {
 	button:not(:disabled),
 	[role="button"]:not(:disabled) {
@@ -33,14 +28,12 @@
 }
 
 @utility transition {
-	/* 定义淡出动画 - 使用更平滑的缓动函数 */
-
-	/* 定义淡入动画 - 从下层淡入 */
-
 	/* 确保边框和分隔线元素在主题切换时有更明确的过渡时长 */
 	transition-property:
 		color, background-color, border-color, text-decoration-color, fill, stroke;
+	/* 定义淡出动画 - 使用更平滑的缓动函数 */
 	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	/* 定义淡入动画 - 从下层淡入 */
 	transition-duration: 0.15s;
 }
 

@@ -16,7 +16,7 @@ export const defaultTimelineDataConfig: TimelineDataConfig = {
 			organization: "Guangzhou City Construction College", // 组织/公司/学校名称
 			skills: ["JavaScript", "HTML", "CSS", "UI", "Node.JS", "MySQL"], // 相关技能
 			achievements: [], // 成就列表
-			icon: "material-symbols:school", // Iconify 图标名称
+			icon: "material-symbols:school-outline", // Iconify 图标名称
 			color: "#059669", // 卡片主题色，格式为 #RRGGBB
 			featured: true, // 是否为精选项目
 		},
@@ -32,7 +32,7 @@ export const defaultTimelineDataConfig: TimelineDataConfig = {
 			organization: "China Post",
 			skills: ["Mail sorting", "Damage Verification", "After-sales Work"],
 			achievements: [],
-			icon: "material-symbols:work",
+			icon: "material-symbols:work-outline",
 			color: "#DC2626",
 			featured: true,
 		},
@@ -47,7 +47,7 @@ export const defaultTimelineDataConfig: TimelineDataConfig = {
 			organization: "Independent Developer",
 			skills: ["Astro", "TypeScript", "Tailwind CSS", "MongoDB", "Svelte"],
 			achievements: [],
-			icon: "material-symbols:code",
+			icon: "material-symbols:code-outline",
 			color: "#7C3AED",
 			featured: true,
 		},

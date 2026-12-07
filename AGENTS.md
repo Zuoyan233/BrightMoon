@@ -155,6 +155,15 @@ public/               # Static assets (assets/, favicon/, images/, js/, pio/ Liv
 - Components requiring client-side interactivity use `.svelte` (Svelte, version from `package.json` → `svelte`, runes syntax)
 - Path aliases: `@/` → `src/`, `@components/` → `src/components/`, `@i18n/` → `src/i18n/`, `@utils/` → `src/utils/`, `@assets/` → `src/assets/`, `@constants/` → `src/constants/`, `@layouts/` → `src/layouts/`
 
+### Icon Usage
+
+Do not hand-write inline `<svg>` for icons; use the icon components below. Inline `<svg>` is reserved for custom graphics not available in icon libraries (spinners, decorative waves, progress rings, etc.).
+
+- **`<Icon>` from `astro-icon/components` (static, preferred)**: Icon name is a build-time constant (or computed from config data during SSG). Icons are inlined as plain `<svg>` at build time — zero runtime cost, no network requests. Icon names must exist in locally installed `@iconify-json/*` packages (`material-symbols`, `fa6-brands`, `fa6-regular`, `fa6-solid`, `mdi`, `simple-icons`); unknown names fail the build. Works only in `.astro` templates.
+- **`<iconify-icon>` (dynamic)**: Runtime Web Component for icon names only determined at runtime — e.g. JS-built HTML in `src/scripts/*.js`, weather icons whose name depends on live weather data, or user-configured icon fields rendered client-side. Requires the iconify-icon loader (`src/utils/icon-loader.ts` / `IconifyLoader.astro`) and may fetch from the Iconify CDN unless pre-injected.
+- **Decision rule**: if the icon name is known when writing the code (or resolvable at build time), use `<Icon>`; only fall back to `<iconify-icon>` when the name is a runtime variable or the HTML is assembled in client-side JS.
+- Prefer `-outline` icon variants for UI chrome (tabs, labels, buttons) to match the project's outline icon style.
+
 ### Configuration Pattern
 
 - **Defaults**: `src/config/defaults/` (overwritten on upgrade — do not edit manually)

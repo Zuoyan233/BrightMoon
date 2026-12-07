@@ -40,16 +40,12 @@ if (!album) {
     { label: album.title },
   ]}
 >
-  {
-    album.hidden && (
-      <Fragment slot="head">
-        <meta name="robots" content="noindex, nofollow" />
-      </Fragment>
-    )
-  }
-  <div
-    class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
-  >
+  {album.hidden && (
+    <Fragment slot="head">
+      <meta name="robots" content="noindex, nofollow" />
+    </Fragment>
+  )}
+  <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
     <div class="card-base z-10 px-9 py-6 relative w-full">
       <!-- 返回按钮 -->
       <div class="mb-6">
@@ -57,79 +53,69 @@ if (!album) {
           href="/albums/"
           class="btn-regular inline-flex items-center gap-2 h-9 px-3 text-sm font-medium rounded-lg"
         >
-          <Icon name="material-symbols:arrow-back-ios-new-rounded" class="w-4 h-4" />
+          <Icon
+            name="material-symbols:arrow-left-alt"
+            class="w-4 h-4"
+          />
           {i18n(I18nKey.albumsBackToList)}
         </a>
       </div>
 
       <!-- 隐藏相册提示 -->
-      {
-        album.hidden && (
-          <div class="mb-6 p-4 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-lg">
-            <div class="flex items-center gap-2 text-yellow-800 dark:text-yellow-200">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
-                  d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              <span class="font-medium">{i18n(I18nKey.hiddenAlbum)}</span>
-            </div>
-            <p class="mt-1 text-sm text-yellow-700 dark:text-yellow-300">
-              {i18n(I18nKey.hideAlbumTip)}
-            </p>
+      {album.hidden && (
+        <div class="mb-6 p-4 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+          <div class="flex items-center gap-2 text-yellow-800 dark:text-yellow-200">
+            <Icon name="material-symbols:warning" class="w-5 h-5" />
+            <span class="font-medium">{i18n(I18nKey.hiddenAlbum)}</span>
           </div>
-        )
-      }
+          <p class="mt-1 text-sm text-yellow-700 dark:text-yellow-300">
+            {i18n(I18nKey.hideAlbumTip)}
+          </p>
+        </div>
+      )}
 
       <!-- 相册标题信息 -->
       <header class="mb-8">
-        <h1 class="text-3xl font-bold text-90 mb-3">
-          {album.title}
-        </h1>
+        <h1 class="text-3xl font-bold text-90 mb-3">{album.title}</h1>
 
         {album.description && <p class="text-60 mb-4">{album.description}</p>}
 
         <!-- 相册元数据 -->
         <div class="flex flex-wrap items-center gap-4 text-sm text-60">
-          <span
-            >{album.photos.length}
-            {
-              album.photos.length > 1
-                ? i18n(I18nKey.albumsPhotosCount)
-                : i18n(I18nKey.albumsPhotoCount)
-            }</span
-          >
-          <time>{new Date(album.date).toLocaleDateString("zh-CN")}</time>
-          {
-            album.location && (
-              <span class="flex items-center gap-1">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path
-                    fill-rule="evenodd"
-                    d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-                {album.location}
-              </span>
-            )
-          }
+          <span>
+            {album.photos.length}
+            {album.photos.length > 1
+              ? i18n(I18nKey.albumsPhotosCount)
+              : i18n(I18nKey.albumsPhotoCount)}
+          </span>
+          <span class="flex items-center gap-1">
+              <Icon
+                name="material-symbols:calendar-month-outline"
+                class="w-4 h-4"
+              />
+              <time>
+                {new Date(album.date).toLocaleDateString("zh-CN")}
+              </time>
+          </span>
+          {album.location && (
+            <span class="flex items-center gap-1">
+              <Icon
+                name="material-symbols:location-on-outline"
+                class="w-4 h-4"
+              />
+              {album.location}
+            </span>
+          )}
         </div>
 
         <!-- 标签 -->
-        {
-          album.tags && album.tags.length > 0 && (
-            <div class="flex flex-wrap gap-2 mt-4">
-              {album.tags.map((tag: string) => (
-                <span class="btn-regular h-8 text-sm px-3 rounded-lg">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )
-        }
+        {album.tags && album.tags.length > 0 && (
+          <div class="flex flex-wrap gap-2 mt-4">
+            {album.tags.map((tag: string) => (
+              <span class="btn-regular h-8 text-sm px-3 rounded-lg">{tag}</span>
+            ))}
+          </div>
+        )}
       </header>
 
       <!-- 照片网格 -->
@@ -138,26 +124,24 @@ if (!album) {
         data-layout={album.layout || "grid"}
         data-columns={album.columns || 3}
       >
-        {
-          album.photos.map((photo: Photo, _index: number) => (
-            <figure class="photo-item group relative overflow-hidden rounded-lg">
-              <a
-                href="javascript:void(0)"
-                data-src={photo.src}
-                data-fancybox="gallery-album"
-                class="block"
-              >
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  class="photo-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 cursor-pointer"
-                  loading="lazy"
-                  onload="this.removeAttribute('loading')"
-                />
-              </a>
-            </figure>
-          ))
-        }
+        {album.photos.map((photo: Photo, _index: number) => (
+          <figure class="photo-item group relative overflow-hidden rounded-lg">
+            <a
+              href="javascript:void(0)"
+              data-src={photo.src}
+              data-fancybox="gallery-album"
+              class="block"
+            >
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                class="photo-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 cursor-pointer"
+                loading="lazy"
+                onload="this.removeAttribute('loading')"
+              />
+            </a>
+          </figure>
+        ))}
       </div>
     </div>
   </div>

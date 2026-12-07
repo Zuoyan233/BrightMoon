@@ -5,6 +5,7 @@ import CookieConsent from "@components/CookieConsent.astro";
 import ExternalLinkConfirm from "@components/ExternalLinkConfirm.astro";
 import ProgressBar from "@components/ProgressBar.svelte";
 import Pio from "@components/widget/Pio.svelte"; // 使用 Svelte 版本的 Pio 组件
+import { Icon } from "astro-icon/components";
 import {
 	externalLinkConfirmConfig,
 	pioConfig,
@@ -390,6 +391,15 @@ if (siteConfig.font?.fontFamily) {
 
 		<!-- 页面高度扩展元素：用于在页面过渡时防止滚动动画跳跃 -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
+
+		<!-- 客户端 JS 图标仓库：用于存储和管理页面上的图标元素 -->
+		<div id="js-icon-store" class="hidden" aria-hidden="true">
+			<span id="js-icon-chevron-grid"><Icon name="material-symbols:chevron-right-rounded" class="text-xl leading-none" width="1.25rem" height="1.25rem" /></span>
+			<span id="js-icon-chevron-breadcrumb"><Icon name="material-symbols:chevron-right-rounded" class="text-xl leading-none" width="1em" height="1em" /></span>
+			<span id="js-icon-copy-success"><Icon name="material-symbols:check-rounded" class="shrink-0" width={15} height={15} /></span>
+			<span id="js-icon-copy-error"><Icon name="material-symbols:error" class="text-base" width="1em" height="1em" /></span>
+			<span id="js-icon-collapse-toggle"><Icon name="material-symbols:keyboard-arrow-down" /></span>
+		</div>
 	</body>
 </html>
 

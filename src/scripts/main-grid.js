@@ -2,6 +2,11 @@
  * 主网格布局脚本
  */
 
+// 从 Layout.astro 的 js-icon-store 读取构建期内联的图标 SVG
+function getStoredIcon(id) {
+	return document.getElementById(id)?.innerHTML ?? "";
+}
+
 const configEl = document.documentElement;
 const configStr = configEl.dataset.mainGridConfig;
 const config = configStr ? JSON.parse(configStr) : {};
@@ -335,12 +340,10 @@ window.injectHomepageSuggestion = () => {
 	var chosen = candidates[Math.floor(Math.random() * candidates.length)];
 	if (!chosen) return;
 
-	// 使用 iconify-icon 渲染图标
-	var iconHtml = chosen.icon
+	// 渲染图标：使用构建期预渲染的静态 SVG
+	var iconHtml = chosen.iconSvg
 		? '<span class="flex items-center justify-center w-8 h-8 mr-2 rounded-lg bg-(--btn-plain-bg-hover) group-hover:bg-(--primary) transition-colors duration-300">' +
-			'<iconify-icon icon="' +
-			chosen.icon +
-			'" class="text-xl leading-none shrink-0 text-(--btn-content) transition-colors duration-300 group-hover:text-white" style="width:1.25rem;height:1.25rem"></iconify-icon>' +
+			chosen.iconSvg +
 			"</span>"
 		: "";
 
@@ -354,7 +357,7 @@ window.injectHomepageSuggestion = () => {
 
 	var itemHtml =
 		'<div data-dynamic-suggestion class="flex items-center text-(--primary) opacity-50 shrink-0">' +
-		'<iconify-icon icon="material-symbols:chevron-right-rounded" class="text-xl leading-none" style="width:1.25rem;height:1.25rem"></iconify-icon>' +
+		getStoredIcon("js-icon-chevron-grid") +
 		"</div>" +
 		'<a href="' +
 		href +
@@ -860,7 +863,7 @@ document.addEventListener("click", (e) => {
 	navigator.clipboard
 		.writeText(url)
 		.then(() => {
-			btn.innerHTML = `<span class="inline-flex items-center justify-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><polyline points="20 6 9 17 4 12"/></svg></span>`;
+			btn.innerHTML = `<span class="inline-flex items-center justify-center gap-1.5">${getStoredIcon("js-icon-copy-success")}</span>`;
 			btn.style.cssText =
 				"background-color: var(--success-color, #10b981) !important; color: #ffffff !important; border-color: transparent; box-shadow: none;";
 
@@ -871,7 +874,7 @@ document.addEventListener("click", (e) => {
 		})
 		.catch((err) => {
 			console.error("Copy failed:", err);
-			btn.innerHTML = `<span class="inline-flex items-center justify-center gap-1.5"><iconify-icon icon="material-symbols:error" class="text-base"></iconify-icon></span>`;
+			btn.innerHTML = `<span class="inline-flex items-center justify-center gap-1.5">${getStoredIcon("js-icon-copy-error")}</span>`;
 			btn.style.cssText =
 				"background-color: var(--error-color, #ef4444) !important; color: #ffffff !important; border-color: transparent; box-shadow: none;";
 

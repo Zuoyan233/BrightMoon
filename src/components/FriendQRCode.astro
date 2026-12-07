@@ -78,14 +78,14 @@ const methodsToShow = qrCodes
                   <div class="ignore flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-(--btn-regular-bg)">
                     <Icon
                       name="material-symbols:person"
-                      class="text-base text-(--btn-content) shrink-0"
+                      class="text-base text-(--btn-content) dark:text-75 shrink-0"
                     />
                     <span class="text-sm text-75 font-mono truncate select-all">
                       {method.account}
                     </span>
                   </div>
                   <button
-                    class="copy-account-btn btn-regular px-3 py-2.5 shrink-0 flex items-center justify-center rounded-lg transition-all duration-300 text-(--btn-content) hover:bg-(--btn-regular-bg-hover) active:scale-95"
+                    class="copy-account-btn btn-regular px-3 py-2.5 shrink-0 flex items-center justify-center rounded-lg transition-all duration-300 text-(--btn-content) dark:text-75 hover:bg-(--btn-regular-bg-hover) active:scale-95"
                     data-account={method.account}
                     title={i18n(I18nKey.copyAccount)}
                   >
@@ -128,6 +128,9 @@ const methodsToShow = qrCodes
     </div>
   </div>
 </dialog>
+
+<!-- 复制成功图标 -->
+<span id="contact-copy-success-icon" class="hidden"><Icon name="material-symbols:check-rounded" class="text-white" width={15} height={15} /></span>
 
 <style>
   @reference "../styles/main.css";
@@ -304,7 +307,12 @@ const methodsToShow = qrCodes
             .writeText(account)
             .then(() => {
               const originalHTML = button.innerHTML;
-              button.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+              const successIcon = document.getElementById(
+                "contact-copy-success-icon",
+              )?.innerHTML;
+              if (successIcon) {
+                button.innerHTML = successIcon;
+              }
               button.style.cssText =
                 "background-color: var(--success-color, #10b981) !important; border-color: transparent; box-shadow: none;";
               setTimeout(() => {

@@ -155,6 +155,14 @@ const brands = Object.keys(devices);
     </button>
   </div>
 
+  <!-- 构建期内联的图标模板，供客户端 JS 拼接卡片 HTML 时复用 -->
+  <div id="device-icon-templates" class="hidden" aria-hidden="true">
+    <span data-icon="open-in-new"><Icon name="material-symbols:open-in-new" class="w-5 h-5" /></span>
+    <span data-icon="settings"><Icon name="material-symbols:settings-outline" class="w-4 h-4" /></span>
+    <span data-icon="arrow-forward"><Icon name="material-symbols:arrow-forward-rounded" class="w-5 h-5 text-(--primary)" /></span>
+    <span data-icon="more-horiz"><Icon name="material-symbols:more-horiz" class="mx-1 w-6 h-6" /></span>
+  </div>
+
   <script
     is:inline
     define:vars={{
@@ -168,6 +176,14 @@ const brands = Object.keys(devices);
     const prevBtn = document.getElementById("prev-btn");
     const nextBtn = document.getElementById("next-btn");
     const pageNumbersContainer = document.getElementById("page-numbers");
+
+    // 从构建期模板容器收集图标 SVG 字符串
+    const ICONS = {};
+    document
+      .querySelectorAll("#device-icon-templates [data-icon]")
+      .forEach((el) => {
+        ICONS[el.dataset.icon] = el.innerHTML;
+      });
 
     let currentBrand = Object.keys(devices)[0];
     let currentPage = 1;
@@ -232,18 +248,13 @@ const brands = Object.keys(devices);
                 ${device.name}
               </h2>
               <div class="p-1.5 rounded-full bg-(--primary)/10 text-(--primary) opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
+                ${ICONS["open-in-new"]}
               </div>
             </div>
 
             <div class="mb-4">
               <div class="inline-flex items-center gap-2 btn-regular px-3 py-1 text-sm rounded-lg mb-3">
-                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
+                ${ICONS["settings"]}
                 <span class="font-medium">${device.specs}</span>
               </div>
 
@@ -255,9 +266,7 @@ const brands = Object.keys(devices);
             <!-- 查看详情按钮 -->
             <div class="flex items-center justify-between pt-3 border-t border-(--line-divider) border-dashed transition-all duration-300">
               <span class="text-sm font-medium text-(--primary)">${viewDetailsText}</span>
-              <svg class="w-5 h-5 text-(--primary)" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
+              ${ICONS["arrow-forward"]}
             </div>
           </div>
         </a>
@@ -338,7 +347,7 @@ const brands = Object.keys(devices);
       pageNumbersContainer.innerHTML = pages
         .map((p) => {
           if (p === HIDDEN) {
-            return `<svg class="mx-1 w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>`;
+            return `${ICONS["more-horiz"]}`;
           }
           if (p === page) {
             return `<div class="h-11 w-11 rounded-lg bg-(--primary) flex items-center justify-center font-bold text-white/90 dark:text-black/90">${p}</div>`;

@@ -17,6 +17,7 @@ for (const [cfgLang, locale] of Object.entries(langToLocaleMap)) {
 	localeToLangMap[locale] = cfgLang;
 }
 
+import materialSymbolsIcons from "@iconify-json/material-symbols/icons.json";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
 import { LinkPreset } from "@/types/config";
@@ -189,6 +190,30 @@ function matchIconByUrl(path: string): string | undefined {
 // 当前路径
 const currentPath = Astro.url.pathname;
 
+// 构建期将图标名预渲染为静态 SVG 字符串（供客户端 JS 动态插入）
+type IconifyIconData = { body: string; width?: number; height?: number };
+type IconifyCollection = {
+	icons: Record<string, IconifyIconData>;
+	width?: number;
+	height?: number;
+};
+const iconCollection = materialSymbolsIcons as unknown as IconifyCollection;
+const iconSvgCache = new Map<string, string>();
+function getIconSvg(name?: string): string {
+	if (!name) return "";
+	const cached = iconSvgCache.get(name);
+	if (cached) return cached;
+	const [prefix, iconName] = name.split(":");
+	if (prefix !== "material-symbols") return "";
+	const data = iconCollection.icons?.[iconName];
+	if (!data) return "";
+	const w = data.width ?? iconCollection.width ?? 24;
+	const h = data.height ?? iconCollection.height ?? 24;
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1.25rem" height="1.25rem" viewBox="0 0 ${w} ${h}" class="text-xl leading-none shrink-0 text-(--btn-content) transition-colors duration-300 group-hover:text-white">${data.body}</svg>`;
+	iconSvgCache.set(name, svg);
+	return svg;
+}
+
 // 主页及分页首页时收集所有候选页面/文章，供客户端随机推荐（避免构建时固化）
 const homepageCandidatesJson = await (async () => {
 	if (!isHomePage && !isPaginatedHome) return "[]";
@@ -205,17 +230,19 @@ const homepageCandidatesJson = await (async () => {
 		icon: "material-symbols:article",
 	}));
 
-	// 合并导航页面和文章
+	// 合并导航页面和文章（icon 为构建期预渲染的静态 SVG，icon 名保留用于兜底）
 	const allCandidates = [
 		...navPages.map((p) => ({
 			suggestionLabel: i18n(I18nKey.suggestion),
 			label: p.name,
 			href: p.url,
 			icon: p.icon,
+			iconSvg: getIconSvg(p.icon),
 		})),
 		...postPages.map((p) => ({
 			suggestionLabel: i18n(I18nKey.suggestion),
 			...p,
+			iconSvg: getIconSvg(p.icon),
 		})),
 	];
 
