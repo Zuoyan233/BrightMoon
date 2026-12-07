@@ -123,14 +123,11 @@ onDestroy(() => {
         <div class="ignore grid grid-cols-1 gap-2 max-h-64 overflow-y-auto scrollbar-hide">
             {#each languages as lang}
                 <button
-                    class="group flex items-center gap-3 p-2 rounded-lg transition-colors text-left w-full {currentLanguage === lang.code ? 'bg-(--btn-plain-bg-hover)' : 'hover:bg-(--btn-plain-bg-hover)'}"
+                    class="group flex items-center gap-3 p-2 rounded-lg transition-all duration-300 text-left w-full {currentLanguage === lang.code ? 'bg-(--btn-plain-bg-hover)' : 'hover:bg-(--btn-plain-bg-hover)'}"
                     onclick={() => changeLanguage(lang.code)}
                 >
                     <span class="text-lg transition text-75 group-hover:text-(--primary)" style={currentLanguage === lang.code ? 'color: var(--primary)' : ''}>{lang.icon}</span>
                     <span class="text-sm font-bold transition text-75 group-hover:text-(--primary) {currentLanguage === lang.code ? 'font-bold' : ''}" style={currentLanguage === lang.code ? 'color: var(--primary)' : ''}>{lang.name}</span>
-                    {#if currentLanguage === lang.code}
-                        <span class="ml-auto text-(--primary)">✓</span>
-                    {/if}
                 </button>
             {/each}
         </div>
