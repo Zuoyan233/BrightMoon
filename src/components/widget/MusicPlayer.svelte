@@ -501,7 +501,6 @@ import Icon from "@iconify/svelte";
 import { onDestroy, onMount, tick } from "svelte";
 import { slide } from "svelte/transition";
 import { siteConfig } from "../../config";
-import { defaultMusicPlayerConfig } from "../../config/defaults/music-player";
 import { getTranslation } from "../../i18n/translation";
 import { translationManager } from "../../utils/translation-manager";
 
@@ -514,25 +513,11 @@ let showPlaylist = $state(musicPlayerConfig.showPlaylist);
 let showLyrics = $state(musicPlayerConfig.showLyrics ?? false);
 let showSettings = $state(false);
 
-let isLocalMode = $derived(musicPlayerConfig.mode === "local");
-
-// 面板初始默认值（以站点默认配置为基准，重置时写回并写入 localStorage）
-const settingsDefaults = {
-	type: defaultMusicPlayerConfig.type,
-	server: defaultMusicPlayerConfig.server,
-	id: defaultMusicPlayerConfig.id,
-};
-
-// 面板编辑值统一用本地 $state 快照驱动 UI，musicPlayerConfig 是普通对象，写入后不会触发 $derived
+// 面板编辑值统一用本地 $state 快照驱动 UI，打开面板时从生效配置快照，点确认才写回
+let settingsMode = $state<"meting" | "local">(musicPlayerConfig.mode ?? "meting");
 let settingsType = $state(musicPlayerConfig.type ?? "playlist");
 let settingsServer = $state(musicPlayerConfig.server ?? "netease");
 let settingsId = $state(musicPlayerConfig.id ?? "766208154");
-
-let settingsIsDefault = $derived(
-	settingsType === settingsDefaults.type &&
-		settingsServer === settingsDefaults.server &&
-		settingsId === settingsDefaults.id,
-);
 let settingsPanel: HTMLElement | undefined = $state();
 let playerRoot: HTMLElement | undefined = $state();
 
@@ -613,9 +598,13 @@ let errorMessage = $derived(
 	sharedErrorKey && currentI18n ? (currentI18n[sharedErrorKey as keyof typeof currentI18n] ?? "") : "",
 );
 let settingsTypeLabel = $derived(currentI18n?.[Key.musicPlayerSettingsType] ?? "");
+let settingsModeLabel = $derived(currentI18n?.[Key.musicPlayerSettingsMode] ?? "");
+let settingsModeLocalLabel = $derived(currentI18n?.[Key.musicPlayerModeLocal] ?? "");
+let settingsModeOnlineLabel = $derived(currentI18n?.[Key.musicPlayerModeOnline] ?? "");
 let settingsServerLabel = $derived(currentI18n?.[Key.musicPlayerSettingsServer] ?? "");
 let settingsIdLabel = $derived(currentI18n?.[Key.musicPlayerSettingsId] ?? "");
-let settingsResetLabel = $derived(currentI18n?.[Key.musicPlayerSettingsReset] ?? "");
+let settingsConfirmLabel = $derived(currentI18n?.[Key.musicPlayerSettingsConfirm] ?? "");
+let settingsCancelLabel = $derived(currentI18n?.[Key.musicPlayerSettingsCancel] ?? "");
 let settingsNeteaseLabel = $derived(currentI18n?.[Key.musicPlayerServerNetease] ?? "");
 let settingsTencentLabel = $derived(currentI18n?.[Key.musicPlayerServerTencent] ?? "");
 let settingsKugouLabel = $derived(currentI18n?.[Key.musicPlayerServerKugou] ?? "");
@@ -708,6 +697,11 @@ function toggleLyrics() {
 function toggleSettings() {
 	showSettings = !showSettings;
 	if (showSettings) {
+		// 打开面板时从生效配置快照草稿值，未确认前不写回配置
+		settingsMode = musicPlayerConfig.mode ?? "meting";
+		settingsType = musicPlayerConfig.type ?? "playlist";
+		settingsServer = musicPlayerConfig.server ?? "netease";
+		settingsId = musicPlayerConfig.id ?? "766208154";
 		showLyrics = false;
 		showPlaylist = false;
 	}
@@ -739,34 +733,18 @@ function reloadPlaylist() {
 	sharedInitPlaylist();
 }
 
-function updateSettingsType(value: string) {
-	settingsType = value;
-	musicPlayerConfig.type = value as typeof musicPlayerConfig.type;
+function confirmSettings() {
+	const trimmed = settingsId.trim();
+	if (trimmed) musicPlayerConfig.id = trimmed;
+	musicPlayerConfig.mode = settingsMode;
+	musicPlayerConfig.type = settingsType as typeof musicPlayerConfig.type;
+	musicPlayerConfig.server = settingsServer;
 	reloadPlaylist();
+	showSettings = false;
 }
 
-function updateSettingsServer(value: string) {
-	settingsServer = value;
-	musicPlayerConfig.server = value;
-	reloadPlaylist();
-}
-
-function updateSettingsId(value: string) {
-	const trimmed = value.trim();
-	if (!trimmed) return;
-	settingsId = trimmed;
-	musicPlayerConfig.id = trimmed;
-	reloadPlaylist();
-}
-
-function resetSettings() {
-	settingsType = settingsDefaults.type;
-	settingsServer = settingsDefaults.server;
-	settingsId = settingsDefaults.id;
-	musicPlayerConfig.type = settingsDefaults.type;
-	musicPlayerConfig.server = settingsDefaults.server;
-	musicPlayerConfig.id = settingsDefaults.id;
-	reloadPlaylist();
+function cancelSettings() {
+	showSettings = false;
 }
 
 function toggleShuffle() {
@@ -1359,8 +1337,9 @@ onMount(() => {
 	document.addEventListener("click", handleClickOutside, { capture: true });
 
 	// 监听音乐播放器面板关闭，收起歌词和播放列表面板
+	// 仅限挂载在该面板内部的实例（顶栏实例）注册，避免侧边栏实例被顶栏面板关闭误联动收起歌词
 	const musicPanel = document.getElementById("music-player-panel");
-	if (musicPanel) {
+	if (musicPanel && playerRoot && musicPanel.contains(playerRoot)) {
 		const observer = new MutationObserver((mutations) => {
 			for (const mutation of mutations) {
 				if (mutation.type === "attributes" && mutation.attributeName === "class") {
@@ -1414,36 +1393,47 @@ onDestroy(() => {
 />
 
 {#if musicPlayerConfig.enable}
-<div class="pb-4 card-base {className}">
-    <div class="font-bold transition text-lg text-90 relative ml-8 mt-4 mb-2 flex items-center justify-between pr-4
-        before:w-1 before:h-4 before:rounded-lg before:bg-(--primary)
-        before:absolute before:left-[-16px] before:top-[5.5px]">
-        <span>{i18n(Key.musicPlayer)}</span>
-        {#if !isLocalMode}
+<div class="card-base {className} px-4 py-4">
+    <div class="flex flex-row gap-2 mb-3 items-center justify-between">
+        <div class="flex gap-2 font-bold text-lg text-90 transition relative ml-3
+            before:w-1 before:h-4 before:rounded-lg before:bg-(--primary)
+            before:absolute before:-left-3 before:top-[0.33rem]">
+            {i18n(Key.musicPlayer)}
+        </div>
         <div class="flex items-center gap-1">
-            {#if showSettings && !settingsIsDefault}
-            <button data-settings-reset-btn class="btn-plain w-8 h-8 rounded-lg flex items-center justify-center duration-300"
-                    onclick={resetSettings}
-                    title={settingsResetLabel}>
-                <Icon icon="material-symbols:restart-alt-rounded" class="text-xl" />
+            <!-- 三按钮常驻 DOM 用 hidden 切换显隐，避免 {#if} 移除节点导致全局点击外部判定误关整个面板 -->
+            <button class="btn-plain w-8 h-8 rounded-lg flex items-center justify-center duration-300 {showSettings ? '' : 'hidden'}"
+                    onclick={confirmSettings}
+                    title={settingsConfirmLabel}>
+                <Icon icon="material-symbols:check-rounded" class="text-xl" />
             </button>
-            {/if}
-            <button data-settings-btn class="btn-plain w-8 h-8 rounded-lg flex items-center justify-center duration-300"
-                    class:btn-active={showSettings}
+            <button class="btn-plain w-8 h-8 rounded-lg flex items-center justify-center duration-300 {showSettings ? '' : 'hidden'}"
+                    onclick={cancelSettings}
+                    title={settingsCancelLabel}>
+                <Icon icon="material-symbols:close" class="text-xl" />
+            </button>
+            <button data-settings-btn class="btn-plain w-8 h-8 rounded-lg flex items-center justify-center duration-300 {showSettings ? 'hidden' : ''}"
                     onclick={toggleSettings}
                     title={i18n(Key.musicPlayerSettings)}>
                 <Icon icon="material-symbols:settings-outline-rounded" class="text-xl" />
             </button>
         </div>
-        {/if}
     </div>
-    {#if showSettings && !isLocalMode}
-    <div class="px-4 mb-2" transition:slide={{ duration: 200, axis: 'y' }}>
+    {#if showSettings}
+    <div class="mb-2" transition:slide={{ duration: 200, axis: 'y' }}>
         <div bind:this={settingsPanel} class="rounded-lg p-3 bg-[oklch(0.95_0.025_var(--hue))] dark:bg-[oklch(0.33_0.035_var(--hue))] space-y-3">
 			<div class="flex items-center gap-2">
+					<label for="mp-settings-mode" class="text-sm text-(--primary) dark:text-75 w-16 shrink-0">{settingsModeLabel}</label>
+					<select id="mp-settings-mode" bind:value={settingsMode}
+							class="mp-select flex-1 text-sm px-2 py-1.5 rounded-lg bg-(--card-bg) border border-(--line-divider) text-75 focus:outline-none focus:border-(--primary) transition-colors">
+						<option value="local">{settingsModeLocalLabel}</option>
+						<option value="meting">{settingsModeOnlineLabel}</option>
+					</select>
+			</div>
+            {#if settingsMode !== "local"}
+			<div class="flex items-center gap-2">
 					<label for="mp-settings-type" class="text-sm text-(--primary) dark:text-75 w-16 shrink-0">{settingsTypeLabel}</label>
-					<select id="mp-settings-type" value={settingsType}
-							onchange={(e) => updateSettingsType(e.currentTarget.value)}
+					<select id="mp-settings-type" bind:value={settingsType}
 							class="mp-select flex-1 text-sm px-2 py-1.5 rounded-lg bg-(--card-bg) border border-(--line-divider) text-75 focus:outline-none focus:border-(--primary) transition-colors">
 						<option value="playlist">{settingsPlaylistLabel}</option>
 						<option value="song">{settingsSongLabel}</option>
@@ -1454,27 +1444,25 @@ onDestroy(() => {
             <div class="flex items-center gap-2">
                 <label for="mp-settings-id" class="text-sm text-(--btn-content) dark:text-75 w-16 shrink-0">{settingsIdLabel}</label>
                 <input id="mp-settings-id" type="text" bind:value={settingsId}
-                       onchange={() => updateSettingsId(settingsId)}
                        onkeydown={(e) => {
-                           if (e.key === 'Enter') updateSettingsId(settingsId);
+                           if (e.key === 'Enter') confirmSettings();
                        }}
-                       onblur={() => updateSettingsId(settingsId)}
                        class="w-full flex-1 text-sm px-2 py-1.5 rounded-lg bg-(--card-bg) border border-(--line-divider) text-75 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-(--primary) transition-colors" />
             </div>
             <div class="flex items-center gap-2">
                 <label for="mp-settings-server" class="text-sm text-(--primary) dark:text-75 w-16 shrink-0">{settingsServerLabel}</label>
-                <select id="mp-settings-server" value={settingsServer}
-                        onchange={(e) => updateSettingsServer(e.currentTarget.value)}
+                <select id="mp-settings-server" bind:value={settingsServer}
                         class="mp-select flex-1 text-sm px-2 py-1.5 rounded-lg bg-(--card-bg) border border-(--line-divider) text-75 focus:outline-none focus:border-(--primary) transition-colors">
                     <option value="netease">{settingsNeteaseLabel}</option>
                     <option value="tencent">{settingsTencentLabel}</option>
                     <option value="kugou">{settingsKugouLabel}</option>
-                </select>	
+                </select>
             </div>
+            {/if}
         </div>
     </div>
     {/if}
-    <div class="px-4">
+    <div>
         {#if sharedShowError}
         <div class="mb-2 transition-all duration-300"
              transition:slide={{ duration: 300, axis: 'y' }}>

@@ -41,7 +41,6 @@ Core features:
 | `pnpm update-bilibili` | Sync data from Bilibili API |
 | `pnpm optimize-images` | Optimize source images (`--source`); build step uses `--dist` |
 | `pnpm compress-fonts` | Font chunking (unicode-range split via cn-font-split) |
-| `pnpm test-font-compression` | Test font compression in isolation |
 | `pnpm submit` | Submit URLs to search engines via IndexNow |
 | `pnpm brightmoon-upgrade` | Interactive framework upgrade |
 
