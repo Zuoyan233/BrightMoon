@@ -224,7 +224,7 @@ html.is-leaving .transition-leaving {
 	}
 }
 
-/* 页面过渡动画类 - 深色模式调整 */
+/* 页面过渡动画类 - 暗色模式调整 */
 @media (prefers-color-scheme: dark) {
 	.button-enhance:hover {
 		box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);

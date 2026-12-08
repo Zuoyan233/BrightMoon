@@ -5,7 +5,7 @@
 #navbar > div {
 	background: var(--card-bg);
 	border-radius: var(--radius-large);
-	will-change: background, backdrop-filter, box-shadow;
+	will-change: background, box-shadow;
 	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -13,7 +13,7 @@
 @media (min-width: 1280px) {
 	#banner-wrapper ~ * #navbar[data-transparent-mode="semi"] > div,
 	body:has(#banner-wrapper) #navbar[data-transparent-mode="semi"] > div {
-		backdrop-filter: blur(12px);
+		--nav-blur: blur(var(--card-backdrop-blur, var(--glass-blur)));
 		background: rgba(255, 255, 255, 0.55);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 	}
@@ -28,7 +28,7 @@
 	body:has(#banner-wrapper)
 		#navbar[data-transparent-mode="semi"][data-is-home="true"]
 		> div {
-		backdrop-filter: blur(12px);
+		--nav-blur: blur(var(--card-backdrop-blur, var(--glass-blur)));
 		background: rgba(255, 255, 255, 0.55);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 	}
@@ -41,7 +41,7 @@
 		body:has(#banner-wrapper)
 		#navbar[data-transparent-mode="semi"]
 		> div {
-		backdrop-filter: blur(12px);
+		--nav-blur: blur(var(--card-backdrop-blur, var(--glass-blur)));
 		background: rgba(0, 0, 0, 0.55);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 	}
@@ -58,7 +58,7 @@
 		body:has(#banner-wrapper)
 		#navbar[data-transparent-mode="semi"][data-is-home="true"]
 		> div {
-		backdrop-filter: blur(12px);
+		--nav-blur: blur(var(--card-backdrop-blur, var(--glass-blur)));
 		background: rgba(0, 0, 0, 0.55);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 	}
@@ -79,7 +79,7 @@
 		> div {
 		background: transparent;
 		box-shadow: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 }
 
@@ -103,7 +103,7 @@
 		> div {
 		background: transparent;
 		box-shadow: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 }
 
@@ -135,7 +135,7 @@
 	body:has(#banner-wrapper)
 		#navbar[data-transparent-mode="semifull"].scrolled
 		> div {
-		backdrop-filter: blur(12px);
+		--nav-blur: blur(var(--card-backdrop-blur, var(--glass-blur)));
 		background: rgba(255, 255, 255, 0.55);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 	}
@@ -163,7 +163,7 @@
 	body:has(#banner-wrapper)
 		#navbar[data-transparent-mode="semifull"][data-is-home="true"].scrolled
 		> div {
-		backdrop-filter: blur(12px);
+		--nav-blur: blur(var(--card-backdrop-blur, var(--glass-blur)));
 		background: rgba(255, 255, 255, 0.55);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 	}
@@ -225,7 +225,7 @@
 	body:has(#banner-wrapper) #search-panel,
 	body:has(#banner-wrapper) #translate-panel,
 	body:has(#banner-wrapper) #theme-panel {
-		backdrop-filter: blur(12px);
+		backdrop-filter: var(--panel-blur);
 		background: rgba(255, 255, 255, 0.85);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 	}
@@ -243,7 +243,7 @@
 	:root.dark body:has(#banner-wrapper) #search-panel,
 	:root.dark body:has(#banner-wrapper) #translate-panel,
 	:root.dark body:has(#banner-wrapper) #theme-panel {
-		backdrop-filter: blur(12px);
+		backdrop-filter: var(--panel-blur);
 		background: rgba(0, 0, 0, 0.55);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
 	}
@@ -262,7 +262,7 @@
 	body:has(#banner-wrapper) #navbar[data-is-home="true"] #display-setting,
 	body:has(#banner-wrapper) #navbar[data-is-home="true"] #translate-panel,
 	body:has(#banner-wrapper) #navbar[data-is-home="true"] #theme-panel {
-		backdrop-filter: blur(12px);
+		backdrop-filter: var(--panel-blur);
 		background: rgba(255, 255, 255, 0.85);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 	}
@@ -309,7 +309,7 @@
 		body:has(#banner-wrapper)
 		#navbar[data-is-home="true"]
 		#theme-panel {
-		backdrop-filter: blur(12px);
+		backdrop-filter: var(--panel-blur);
 		background: rgba(0, 0, 0, 0.55);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
 	}

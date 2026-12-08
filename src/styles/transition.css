@@ -120,6 +120,11 @@ html.is-entering .transition-main {
 	animation: fade-in-up var(--tf-duration) var(--tf-enter) forwards;
 }
 
+#navbar.onload-animation {
+	opacity: 1;
+	animation: fade-in-up var(--tf-duration) var(--tf-enter) backwards;
+}
+
 .onload-animation-fade-in {
 	opacity: 0;
 	animation: fade-in var(--tf-duration) var(--tf-enter) forwards;
@@ -212,6 +217,10 @@ html.is-entering .transition-main {
 	.onload-animation-fade-in {
 		animation: fade-in 200ms var(--tf-enter) forwards;
 		will-change: auto;
+	}
+
+	#navbar.onload-animation {
+		animation: fade-in 200ms var(--tf-enter) backwards;
 	}
 
 	html.is-animating .transition-main,

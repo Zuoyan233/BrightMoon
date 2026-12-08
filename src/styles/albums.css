@@ -200,7 +200,7 @@
 	}
 }
 
-/* 深色模式适配 */
+/* 暗色模式适配 */
 @media (prefers-color-scheme: dark) {
 	.photo-image[loading="lazy"] {
 		background: linear-gradient(90deg, #2a2a2a 25%, #1a1a1a 50%, #2a2a2a 75%);

@@ -55,6 +55,7 @@ export const defaultSiteConfig: SiteConfig = {
 		},
 		navbar: {
 			transparentMode: "semifull", // 导航栏透明模式："semi" 半透明加圆角，"full" 完全透明，"semifull" 动态透明
+			frostedBlur: 12, // 导航栏及弹出面板的毛玻璃模糊强度
 		},
 	},
 

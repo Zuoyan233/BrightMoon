@@ -194,6 +194,7 @@ if (siteConfig.font?.fontFamily) {
 <html
 	lang={siteLang}
 	class="bg-(--page-bg) text-[14px] md:text-[16px]"
+	style={`--glass-blur: ${siteConfig.appearance?.navbar?.frostedBlur ?? 12}px;`}
 	data-config-hue={configHue}
 	data-page-scaling={JSON.stringify(siteConfig.pageScaling || {})}
 	data-main-grid-config={JSON.stringify({

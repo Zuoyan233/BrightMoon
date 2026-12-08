@@ -105,12 +105,11 @@
 @utility wallpaper-transparent {
 	& #navbar > div {
 		@apply bg-(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
 	}
 
 	.is-theme-transitioning:not(.use-view-transition) & body #navbar > div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 
 	.is-theme-transitioning:not(.use-view-transition)
@@ -119,7 +118,7 @@
 		#navbar[data-transparent-mode]
 		> div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 
 	.is-theme-transitioning:not(.use-view-transition)
@@ -128,7 +127,7 @@
 		#navbar[data-transparent-mode].scrolled
 		> div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 
 	/* 全屏壁纸模式下的半透明效果 */
@@ -323,39 +322,40 @@
 	}
 
 	/* 导航栏主题切换保护 - 仅在非 View Transitions 模式下禁用过渡 */
+	/* 模糊统一走 --nav-blur 变量（由 #navbar > div::before 承载），避免容器成为后代面板的 backdrop root */
 	&:not(.use-view-transition) #navbar > div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 	&:not(.use-view-transition) #navbar[data-transparent-mode] > div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 	&:not(.use-view-transition) #navbar[data-transparent-mode].scrolled > div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 	&:not(.use-view-transition) body.wallpaper-transparent #navbar > div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 	&:not(.use-view-transition)
 		body.wallpaper-transparent
 		#navbar[data-transparent-mode]
 		> div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 	&:not(.use-view-transition)
 		body.wallpaper-transparent
 		#navbar[data-transparent-mode].scrolled
 		> div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 	&:not(.use-view-transition) #banner-wrapper ~ * #navbar > div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 	&:not(.use-view-transition)
 		#banner-wrapper
@@ -363,18 +363,18 @@
 		#navbar[data-transparent-mode]
 		> div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 	&:not(.use-view-transition) body:has(#banner-wrapper) #navbar > div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 	&:not(.use-view-transition)
 		body:has(#banner-wrapper)
 		#navbar[data-transparent-mode]
 		> div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 
 	/* 波浪容器的颜色传递 */
@@ -510,7 +510,7 @@
 		&#navbar[data-transparent-mode]
 		> div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 
 	.is-theme-transitioning:not(.use-view-transition)
@@ -518,7 +518,7 @@
 		&#navbar[data-transparent-mode]
 		> div {
 		transition: none;
-		backdrop-filter: none;
+		--nav-blur: none;
 	}
 }
 

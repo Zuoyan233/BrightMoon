@@ -11,7 +11,7 @@
 
 html.dark {
 	--tk-text: #d1d5db;
-	--code-block-text: #d1d5db; /* 在深色模式下使用更亮的颜色 */
+	--code-block-text: #d1d5db; /* 在暗色模式下使用更亮的颜色 */
 }
 
 /* 评论标题 */
@@ -266,7 +266,7 @@ html:root:root .twikoo .tk-comments-search > .tk-input {
 	}
 }
 
-/* 深色模式搜索输入框 */
+/* 暗色模式搜索输入框 */
 html.dark:root:root .twikoo .tk-comments-search > .el-input .el-input__inner,
 html.dark:root:root .twikoo .tk-comments-search > .tk-input .tk-input__inner {
 	color: #d1d5db; /* neutral-300 */
