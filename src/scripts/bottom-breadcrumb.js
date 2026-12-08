@@ -212,6 +212,17 @@ function bindNavButtons(container) {
 }
 
 /**
+ * 404 页面路径排除
+ */
+function isHomeOrPaginatedHome() {
+	const p = window.location.pathname;
+	if (p === "/" || p === "") return true;
+	const cleaned = p.replace(/^\/+|\/+$/g, "");
+	if (cleaned === "404") return false;
+	return /^\d+$/.test(cleaned);
+}
+
+/**
  * 同步底部面包屑内容：从隐藏的 breadcrumb-source 克隆 HTML，
  * 绑定导航按钮，并在首页注入随机推荐项
  */
@@ -247,7 +258,7 @@ function syncBottomBreadcrumb() {
 
 	// 检查是否是首页，如果是则注入推荐项
 	const dataEl = document.getElementById("homepage-suggestion-data");
-	if (dataEl) {
+	if (dataEl && isHomeOrPaginatedHome()) {
 		// 先移除克隆面包屑里已有的推荐项，避免重复
 		const existingContainer = contentDiv.querySelector(".breadcrumb-container");
 		if (existingContainer) {

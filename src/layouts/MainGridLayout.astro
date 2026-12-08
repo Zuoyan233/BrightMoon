@@ -130,7 +130,8 @@ const hasBannerLink = !!siteConfig.banner.credit.url;
 // 判断是否为首页
 const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "";
 const pathnameClean = Astro.url.pathname.replace(/^\/+|\/+$/g, "");
-const isPaginatedHome = /^\d+$/.test(pathnameClean);
+const isNotFoundPage = pathnameClean === "404";
+const isPaginatedHome = !isNotFoundPage && /^\d+$/.test(pathnameClean);
 const showBreadcrumb =
 	siteConfig.breadcrumb.enable &&
 	(isHomePage ||
