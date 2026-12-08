@@ -11,15 +11,16 @@ export function formatDateToYYYYMMDD(date: Date): string {
 }
 
 // 国际化日期格式化函数
-export function formatDateI18n(dateString: string): string {
-	const date = new Date(dateString);
-	const lang = siteConfig.lang || "en";
-
-	const options: Intl.DateTimeFormatOptions = {
+export function formatDateI18n(
+	dateString: string,
+	options: Intl.DateTimeFormatOptions = {
 		year: "numeric",
 		month: "long",
 		day: "numeric",
-	};
+	},
+): string {
+	const date = new Date(dateString);
+	const lang = siteConfig.lang || "en";
 
 	const locale = getLocaleFromConfig(lang);
 	return date.toLocaleDateString(locale, options);

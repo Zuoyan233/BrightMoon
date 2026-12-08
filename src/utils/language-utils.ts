@@ -96,7 +96,7 @@ export function getLanguageDisplayName(langCode: string): string {
  * @returns 翻译服务的语言代码
  */
 export function getTranslateLanguageFromConfig(configLang: string): string {
-	return langToTranslateMap[configLang] || "chinese_simplified";
+	return langToTranslateMap[configLang];
 }
 
 /**
@@ -105,7 +105,7 @@ export function getTranslateLanguageFromConfig(configLang: string): string {
  * @returns 配置文件中的语言代码
  */
 export function getConfigLanguageFromTranslate(translateLang: string): string {
-	return translateToLangMap[translateLang] || "zh_CN";
+	return translateToLangMap[translateLang];
 }
 
 /**
@@ -114,7 +114,7 @@ export function getConfigLanguageFromTranslate(translateLang: string): string {
  * @returns Locale 标识（如 zh-CN、en-US）
  */
 export function getLocaleFromConfig(configLang: string): string {
-	return langToLocaleMap[configLang] || "en-US";
+	return langToLocaleMap[configLang];
 }
 
 /**
@@ -123,7 +123,7 @@ export function getLocaleFromConfig(configLang: string): string {
  * @returns Twikoo 语言代码
  */
 export function getTwikooLanguageFromConfig(configLang: string): string {
-	return langToTwikooMap[configLang] || configLang;
+	return langToTwikooMap[configLang];
 }
 
 /**
@@ -132,5 +132,5 @@ export function getTwikooLanguageFromConfig(configLang: string): string {
  * @returns WeatherAPI 语言代码
  */
 export function getWeatherApiLanguageFromConfig(configLang: string): string {
-	return langToWeatherApiMap[configLang] || "en";
+	return langToWeatherApiMap[configLang];
 }

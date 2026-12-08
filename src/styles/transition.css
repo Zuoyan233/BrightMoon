@@ -76,12 +76,6 @@ html.is-animating .transition-swup-fade {
 	transform: translateY(var(--tf-offset-y));
 }
 
-/* 页面过渡动画配置 - 导航开始 */
-html.is-entering .transition-main {
-	transform: translateY(var(--tf-offset-y));
-	opacity: 0;
-}
-
 /* 页面过渡动画配置 - 动画进行中 */
 @keyframes fade-in-up {
 	from {
@@ -125,11 +119,6 @@ html.is-entering .transition-main {
 	animation: fade-in-up var(--tf-duration) var(--tf-enter) backwards;
 }
 
-.onload-animation-fade-in {
-	opacity: 0;
-	animation: fade-in var(--tf-duration) var(--tf-enter) forwards;
-}
-
 .onload-animation:nth-child(1) {
 	animation-delay: 0ms;
 }
@@ -146,51 +135,6 @@ html.is-entering .transition-main {
 	animation-delay: 240ms;
 }
 
-.transition-slide-in {
-	opacity: 0;
-	transform: translateY(20px) translateX(8px);
-	transition:
-		opacity var(--tf-duration) var(--tf-enter),
-		transform var(--tf-duration) var(--tf-enter);
-}
-
-.transition-slide-in.active {
-	opacity: 1;
-	transform: translateY(0) translateX(0);
-	will-change: transform, opacity;
-}
-
-/* 卡片动画 */
-.card-animation {
-	opacity: 0;
-	transform: translateY(30px) translateX(10px) scale(0.98);
-	transition:
-		opacity var(--tf-duration) var(--tf-enter),
-		transform var(--tf-duration) var(--tf-enter);
-}
-
-.card-animation.visible {
-	opacity: 1;
-	transform: translateY(0) translateX(0) scale(1);
-	will-change: transform, opacity;
-}
-
-/* 导航动画 */
-.nav-animation {
-	opacity: 0;
-	transform: translateX(-20px);
-	transition:
-		opacity var(--tf-duration) var(--tf-enter),
-		transform var(--tf-duration) var(--tf-enter);
-}
-
-/* 导航动画 - 加载完成 */
-.nav-animation.loaded {
-	opacity: 1;
-	transform: translateX(0);
-	will-change: transform, opacity;
-}
-
 .animation-complete,
 .onload-animation.animation-complete {
 	will-change: auto;
@@ -203,18 +147,14 @@ html.is-entering .transition-main {
 
 	.transition-main,
 	.transition-leaving,
-	.transition-swup-fade,
-	.transition-slide-in,
-	.card-animation,
-	.nav-animation {
+	.transition-swup-fade {
 		transition:
 			opacity 200ms var(--tf-enter),
 			transform 0.01ms var(--tf-enter);
 		will-change: auto;
 	}
 
-	.onload-animation,
-	.onload-animation-fade-in {
+	.onload-animation {
 		animation: fade-in 200ms var(--tf-enter) forwards;
 		will-change: auto;
 	}
@@ -224,21 +164,8 @@ html.is-entering .transition-main {
 	}
 
 	html.is-animating .transition-main,
-	html.is-entering .transition-main,
 	html.is-animating.is-leaving .transition-leaving,
 	html.is-animating .transition-swup-fade {
-		transform: none;
-	}
-
-	.transition-slide-in,
-	.card-animation,
-	.nav-animation {
-		transform: none;
-	}
-
-	.transition-slide-in.active,
-	.card-animation.visible,
-	.nav-animation.loaded {
 		transform: none;
 	}
 
@@ -258,10 +185,7 @@ html.is-entering .transition-main {
 @media (hover: none) and (pointer: coarse) {
 	.transition-main,
 	.transition-leaving,
-	.onload-animation,
-	.transition-slide-in,
-	.card-animation,
-	.nav-animation {
+	.onload-animation {
 		touch-action: manipulation;
 	}
 }

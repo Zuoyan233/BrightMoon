@@ -100,17 +100,6 @@ body.wallpaper-transparent .breadcrumb-full-inner {
 	backdrop-filter: blur(var(--card-backdrop-blur));
 }
 
-/* 底部面包屑组件样式调整 */
-.bottom-breadcrumb-component {
-	margin-bottom: 0 !important;
-}
-
-.bottom-breadcrumb-component .breadcrumb-container {
-	background: transparent !important;
-	backdrop-filter: none !important;
-	padding: 0 !important;
-}
-
 /* 桌面端：底部导航条也显示 */
 @media (min-width: 1280px) {
 	.bottom-breadcrumb-bar {
@@ -586,23 +575,6 @@ body.no-banner-mode .absolute.w-full.z-30 {
 	#banner-carousel {
 		overflow: hidden !important;
 	}
-
-	/* 移动端banner加载动画优化 */
-	.onload-animation-fade-in {
-		animation: mobile-fade-in 0.8s ease-out forwards !important;
-	}
-}
-
-/* 移动端专用淡入动画 - 与电脑端保持一致 */
-@keyframes mobile-fade-in {
-	0% {
-		opacity: 0;
-		transform: scale(1.1);
-	}
-	100% {
-		opacity: 1;
-		transform: scale(1); /* 与电脑端当前图片缩放保持一致 */
-	}
 }
 
 /* 手机端非首页隐藏banner - 改进的分阶段动画 */
@@ -706,31 +678,6 @@ body.no-banner-mode .absolute.w-full.z-30 {
 		-moz-user-drag: none;
 		-o-user-drag: none;
 		user-drag: none;
-	}
-
-	/* 移动端轮播指示器 */
-	.carousel-indicators {
-		position: absolute;
-		bottom: 20px;
-		left: 50%;
-		transform: translateX(-50%);
-		display: flex;
-		gap: 8px;
-		z-index: 10;
-	}
-
-	.carousel-indicator {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.5);
-		transition: all 0.3s ease;
-		cursor: pointer;
-	}
-
-	.carousel-indicator.active {
-		background: rgba(255, 255, 255, 0.9);
-		transform: scale(1.2);
 	}
 }
 
@@ -865,16 +812,6 @@ body.no-banner-mode .absolute.w-full.z-30 {
 	contain: layout style paint;
 	/* 精确对齐 */
 	margin-bottom: -1px;
-}
-
-/* 主题切换时的额外保护 */
-.theme-changing #header-waves,
-.theme-changing #header-waves svg,
-.theme-changing #header-waves use {
-	/* 在主题切换期间禁用所有可能的渲染延迟 */
-	will-change: auto;
-	transform: translateZ(0);
-	backface-visibility: hidden;
 }
 
 /* 移动端水波纹特殊优化 */

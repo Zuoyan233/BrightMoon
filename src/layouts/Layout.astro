@@ -19,7 +19,12 @@ const BANNER_HEIGHT_EXTEND = 30;
 const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
 const BANNER_HEIGHT_FULLSCREEN = 100;
 
-import { PAGE_WIDTH } from "../constants/constants";
+import {
+	NAVBAR_TRANSPARENT_FULL,
+	NAVBAR_TRANSPARENT_SEMI,
+	NAVBAR_TRANSPARENT_SEMIFULL,
+	PAGE_WIDTH,
+} from "../constants/constants";
 import type { Favicon } from "../types/config";
 import { pathsEqual, url } from "../utils/url-utils";
 import "../styles/navbar.css";
@@ -52,11 +57,12 @@ const configHue = siteConfig.appearance.hue;
 
 // 获取导航栏透明模式配置
 const navbarTransparentMode =
-	siteConfig.appearance?.navbar?.transparentMode || "semi";
+	siteConfig.appearance?.navbar?.transparentMode || NAVBAR_TRANSPARENT_SEMI;
 
 // 判断是否应该显示顶部高光效果（只在full和semifull模式下显示）
 const shouldShowTopHighlight =
-	navbarTransparentMode === "full" || navbarTransparentMode === "semifull";
+	navbarTransparentMode === NAVBAR_TRANSPARENT_FULL ||
+	navbarTransparentMode === NAVBAR_TRANSPARENT_SEMIFULL;
 
 // 获取默认banner图片的辅助函数
 const getDefaultBanner = (): string => {
@@ -199,7 +205,8 @@ if (siteConfig.font?.fontFamily) {
 	data-page-scaling={JSON.stringify(siteConfig.pageScaling || {})}
 	data-main-grid-config={JSON.stringify({
 		navbarTransparentMode:
-			siteConfig.appearance?.navbar?.transparentMode || "semi",
+			siteConfig.appearance?.navbar?.transparentMode ||
+			NAVBAR_TRANSPARENT_SEMI,
 		defaultWallpaperMode: siteConfig.appearance.wallpaperMode.defaultMode,
 		defaultBannerPosition:
 			siteConfig.appearance.wallpaperMode.defaultBannerPosition ||
@@ -529,4 +536,5 @@ if (siteConfig.font?.fontFamily) {
 
 <script>
 	import "../scripts/layout.js";
+	import "../utils/animation-utils";
 </script>

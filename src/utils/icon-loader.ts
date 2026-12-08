@@ -13,7 +13,6 @@ class IconLoader {
 	private isLoaded = false;
 	private isLoading = false;
 	private loadPromise: Promise<void> | null = null;
-	private observers: Set<() => void> = new Set();
 
 	private constructor() {}
 
@@ -46,7 +45,6 @@ class IconLoader {
 		try {
 			await this.loadPromise;
 			this.isLoaded = true;
-			this.notifyObservers();
 		} catch (error) {
 			console.error("Failed to load Iconify after all retries:", error);
 			throw error;
@@ -163,48 +161,6 @@ class IconLoader {
 	}
 
 	/**
-	 * 添加加载完成观察者
-	 */
-	onLoad(callback: () => void): void {
-		if (this.isLoaded) {
-			callback();
-		} else {
-			this.observers.add(callback);
-		}
-	}
-
-	/**
-	 * 移除观察者
-	 */
-	offLoad(callback: () => void): void {
-		this.observers.delete(callback);
-	}
-
-	/**
-	 * 通知所有观察者
-	 */
-	private notifyObservers(): void {
-		this.observers.forEach((callback) => {
-			try {
-				callback();
-			} catch (error) {
-				console.error("Error in icon load observer:", error);
-			}
-		});
-		this.observers.clear();
-	}
-
-	/**
-	 * 获取加载状态
-	 */
-	getLoadState(): { isLoaded: boolean; isLoading: boolean } {
-		return {
-			isLoaded: this.isLoaded,
-			isLoading: this.isLoading,
-		};
-	}
-
-	/**
 	 * 预加载指定图标
 	 */
 	async preloadIcons(icons: string[]): Promise<void> {
@@ -254,12 +210,10 @@ class IconLoader {
 	}
 }
 
-// 导出单例实例
-export const iconLoader = IconLoader.getInstance();
+// 内部单例实例
+const iconLoader = IconLoader.getInstance();
 
 // 导出便捷函数
 export const loadIconify = (options?: IconifyLoadOptions) =>
 	iconLoader.loadIconify(options);
 export const preloadIcons = (icons: string[]) => iconLoader.preloadIcons(icons);
-export const onIconsReady = (callback: () => void) =>
-	iconLoader.onLoad(callback);

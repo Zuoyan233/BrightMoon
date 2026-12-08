@@ -1,5 +1,6 @@
 ---
 import { expressiveCodeConfig, sakuraConfig, siteConfig } from "../config";
+import { NAVBAR_TRANSPARENT_SEMI } from "../constants/constants";
 
 const festivalEasterEgg = siteConfig.banner.homeText?.festivalEasterEgg;
 const festivalConfig = festivalEasterEgg?.enable
@@ -53,8 +54,8 @@ const festivalConfig = festivalEasterEgg?.enable
     .allowSwitch
     ? "true"
     : "false"}
-  data-navbar-transparent-mode={siteConfig.appearance.navbar?.transparentMode ||
-    "semi"}
+  data-navbar-transparent-mode={siteConfig.appearance.navbar
+    ?.transparentMode || NAVBAR_TRANSPARENT_SEMI}
 >
 </div>
 

@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { musicPlayerConfig, navBarConfig, siteConfig } from "../config";
+import { NAVBAR_TRANSPARENT_SEMI } from "../constants/constants";
 import { LinkPresets } from "../constants/link-presets";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
@@ -18,7 +19,7 @@ const className = Astro.props.class;
 
 // 获取导航栏透明模式配置
 const navbarTransparentMode =
-	siteConfig.appearance?.navbar?.transparentMode || "semi";
+	siteConfig.appearance?.navbar?.transparentMode || NAVBAR_TRANSPARENT_SEMI;
 
 // 检查是否为首页
 const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "";
@@ -95,6 +96,8 @@ let links: NavBarLink[] = navBarConfig.links.map(
 <span id="navbar-more-icon-expanded" class="hidden"><Icon name="material-symbols:chevron-right-rounded" class="navbar-more-icon navbar-more-icon-expanded w-5 h-5 shrink-0 text-[1.25rem] leading-none" /></span>
 
 <script>
+	import { NAVBAR_TRANSPARENT_SEMIFULL } from "../constants/constants";
+
 	const searchContainer = document.getElementById("search-container");
 	const navbarLinksContainer = document.getElementById("navbar-links-container");
 
@@ -379,7 +382,7 @@ function initSemifullScrollDetection() {
     if (!navbar) return;
     
     const transparentMode = navbar.getAttribute('data-transparent-mode');
-    if (transparentMode !== 'semifull') return;
+    if (transparentMode !== NAVBAR_TRANSPARENT_SEMIFULL) return;
     
     const isHomePage = navbar.getAttribute('data-is-home') === 'true';
     

@@ -10,24 +10,6 @@ import type {
 } from "../types/config";
 
 /**
- * 组件映射表 - 将组件类型映射到实际的组件路径
- */
-export const WIDGET_COMPONENT_MAP = {
-	profile: "../components/widget/Profile.astro",
-	announcement: "../components/widget/Announcement.astro",
-	categories: "../components/widget/Categories.astro",
-	tags: "../components/widget/Tags.astro",
-	toc: "../components/widget/TOC.astro",
-	"music-player": "../components/widget/MusicPlayer.svelte",
-	pio: "../components/widget/Pio.astro", // 添加 Pio 组件映射
-	"site-stats": "../components/widget/SiteStats.astro", // 站点统计组件
-	calendar: "../components/widget/Calendar.astro", // 日历组件
-	weather: "../components/widget/Weather.astro", // 天气组件
-	"daily-quote": "../components/widget/DailyQuote.astro", // 每日一言组件
-	custom: null, // 自定义组件需要在配置中指定路径
-} as const;
-
-/**
  * 组件管理器类
  * 负责管理侧边栏组件的动态加载、排序和渲染
  */
@@ -174,14 +156,6 @@ export class WidgetManager {
 	}
 
 	/**
-	 * 获取组件的路径
-	 * @param componentType 组件类型
-	 */
-	getComponentPath(componentType: WidgetComponentType): string | null {
-		return WIDGET_COMPONENT_MAP[componentType];
-	}
-
-	/**
 	 * 检查当前设备是否应该显示侧边栏
 	 * @param deviceType 设备类型
 	 */
@@ -270,36 +244,3 @@ export class WidgetManager {
  * 默认组件管理器实例
  */
 export const widgetManager = new WidgetManager();
-
-/**
- * 工具函数：根据组件类型获取组件配置
- * @param componentType 组件类型
- */
-export function getComponentConfig(
-	componentType: WidgetComponentType,
-): WidgetComponentConfig | undefined {
-	return widgetManager
-		.getConfig()
-		.components.find((c) => c.type === componentType);
-}
-
-/**
- * 工具函数：检查组件是否启用
- * @param componentType 组件类型
- */
-export function isComponentEnabled(
-	componentType: WidgetComponentType,
-): boolean {
-	const config = getComponentConfig(componentType);
-	return config?.enable ?? false;
-}
-
-/**
- * 工具函数：获取所有启用的组件类型(左侧边栏为主)
- */
-export function getEnabledComponentTypes(): WidgetComponentType[] {
-	const enabledComponents = widgetManager
-		.getComponentsByPosition("top", "left")
-		.concat(widgetManager.getComponentsByPosition("sticky", "left"));
-	return enabledComponents.map((c) => c.type);
-}

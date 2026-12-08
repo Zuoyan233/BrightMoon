@@ -2,10 +2,6 @@
 
 /* 导入动画样式 */
 @import "./transition.css" layer(base);
-@import "./animation-enhancements.css" layer(base);
-
-/* 导入渐变按钮样式 */
-@import "./gradient-buttons.css" layer(base);
 @import "tailwindcss" source('../');
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
@@ -158,36 +154,6 @@
 
 	& .btn-card {
 		@apply bg-(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	& ~ * .music-player .mini-player {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	& ~ * .music-player .expanded-player {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	& ~ * .music-player .playlist-panel {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	& body .music-player .mini-player {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	& body .music-player .expanded-player {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	& body .music-player .playlist-panel {
-		background-color: var(--card-bg-transparent);
 		backdrop-filter: blur(var(--card-backdrop-blur));
 	}
 }
@@ -450,36 +416,6 @@
 		transition: none;
 		animation: none;
 	}
-
-	.wallpaper-transparent ~ * & .mini-player {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	.wallpaper-transparent ~ * & .expanded-player {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	.wallpaper-transparent ~ * & .playlist-panel {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	body.wallpaper-transparent & .mini-player {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	body.wallpaper-transparent & .expanded-player {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	body.wallpaper-transparent & .playlist-panel {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
 }
 
 @utility widget {
@@ -562,42 +498,6 @@
 	/* 卡片半透明样式 */
 	@apply rounded-(--radius-large) overflow-hidden bg-(--card-bg-transparent) transition-colors duration-150;
 	backdrop-filter: blur(var(--card-backdrop-blur));
-}
-
-@utility mini-player {
-	.wallpaper-transparent ~ * .music-player & {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	body.wallpaper-transparent .music-player & {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-}
-
-@utility expanded-player {
-	.wallpaper-transparent ~ * .music-player & {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	body.wallpaper-transparent .music-player & {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-}
-
-@utility playlist-panel {
-	.wallpaper-transparent ~ * .music-player & {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
-
-	body.wallpaper-transparent .music-player & {
-		background-color: var(--card-bg-transparent);
-		backdrop-filter: blur(var(--card-backdrop-blur));
-	}
 }
 
 @utility card-shadow {
@@ -938,19 +838,6 @@
 	@apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-(--meta-divider) before:text-sm before:font-medium first-of-type:before:hidden before:transition-colors before:duration-150;
 }
 
-@utility btn-regular-dark {
-	@apply flex items-center justify-center bg-[oklch(0.45_0.01_var(--hue))] hover:bg-[oklch(0.50_0.01_var(--hue))] active:bg-[oklch(0.55_0.01_var(--hue))] dark:bg-[oklch(0.30_0.02_var(--hue))] dark:hover:bg-[oklch(0.35_0.03_var(--hue))] dark:active:bg-[oklch(0.40_0.03_var(--hue))];
-	&.success {
-		@apply bg-[oklch(0.75_0.14_var(--hue))] dark:bg-[oklch(0.75_0.14_var(--hue))];
-	}
-}
-
-@utility success {
-	&.btn-regular-dark {
-		@apply bg-[oklch(0.75_0.14_var(--hue))] dark:bg-[oklch(0.75_0.14_var(--hue))];
-	}
-}
-
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
@@ -1163,39 +1050,6 @@
 	}
 }
 
-/* 网格模式下的文章卡片样式调整 */
-.post-list-container.grid-mode .post-card-item {
-	width: 100%;
-	margin-bottom: 0;
-}
-
-.post-list-container.grid-mode .post-card-item a[href] {
-	font-size: 1.25rem;
-	line-height: 1.75rem;
-	display: -webkit-box;
-	line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
-.post-list-container.grid-mode .post-card-item .description {
-	font-size: 0.875rem;
-	margin-bottom: 0.5rem;
-	line-height: 1.25rem;
-	display: -webkit-box;
-	line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
-.post-list-container.grid-mode .post-card-item .stats {
-	font-size: 0.75rem;
-}
-
-.post-list-container.grid-mode .post-card-item .post-meta {
-	margin-bottom: 0.5rem;
-}
-
 /* CSS-only移动端优化 - 避免JavaScript闪烁 */
 @media (max-width: 744px) {
 	/* 移动端强制列表模式，避免初始化闪烁 */
@@ -1213,11 +1067,6 @@
 		flex-direction: column;
 		gap: 0.5rem;
 		grid-template-columns: 1fr;
-	}
-
-	/* 移动端文章卡片间距优化 */
-	#post-list-container .post-card-item {
-		margin-bottom: 0;
 	}
 }
 
@@ -1264,39 +1113,6 @@
 	.post-list-container.grid-mode {
 		grid-template-columns: repeat(2, 1fr);
 	}
-}
-
-/* 网格模式下的文章卡片样式调整 */
-.post-list-container.grid-mode .post-card-item {
-	width: 100%;
-	margin-bottom: 0;
-}
-
-.post-list-container.grid-mode .post-card-item a[href] {
-	font-size: 1.25rem;
-	line-height: 1.75rem;
-	display: -webkit-box;
-	line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
-.post-list-container.grid-mode .post-card-item .description {
-	font-size: 0.875rem;
-	margin-bottom: 0.5rem;
-	line-height: 1.25rem;
-	display: -webkit-box;
-	line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
-.post-list-container.grid-mode .post-card-item .stats {
-	font-size: 0.75rem;
-}
-
-.post-list-container.grid-mode .post-card-item .post-meta {
-	margin-bottom: 0.5rem;
 }
 
 /* 列表模式下的样式 */

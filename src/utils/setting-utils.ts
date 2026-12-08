@@ -6,7 +6,9 @@ import {
 	DARK_MODE,
 	DEFAULT_THEME,
 	LIGHT_MODE,
+	NAVBAR_TRANSPARENT_FULL,
 	NAVBAR_TRANSPARENT_SEMI,
+	NAVBAR_TRANSPARENT_SEMIFULL,
 	SYSTEM_MODE,
 	WALLPAPER_BANNER,
 	WALLPAPER_FULLSCREEN,
@@ -387,7 +389,14 @@ export function getStoredNavbarTransparentMode(): NAVBAR_TRANSPARENT_MODE {
 	const stored = localStorage.getItem(
 		"navbarTransparentMode",
 	) as NAVBAR_TRANSPARENT_MODE | null;
-	if (stored && ["semi", "full", "semifull"].includes(stored)) {
+	if (
+		stored &&
+		[
+			NAVBAR_TRANSPARENT_SEMI,
+			NAVBAR_TRANSPARENT_FULL,
+			NAVBAR_TRANSPARENT_SEMIFULL,
+		].includes(stored)
+	) {
 		return stored;
 	}
 	// 从 config-carrier 读取默认值

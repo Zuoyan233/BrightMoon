@@ -4,7 +4,7 @@ import { siteConfig, timelineDataConfig } from "../config";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
-import { getLocaleFromConfig } from "../utils/language-utils";
+import { formatDateI18n } from "../utils/date-utils";
 
 // 检查时间线页面是否启用
 if (!siteConfig.featurePages.timeline) {
@@ -100,9 +100,7 @@ const getTypeBadgeClass = (type: string) => {
 
 // 格式化日期
 const formatDate = (dateString: string) => {
-	const date = new Date(dateString);
-	const locale = getLocaleFromConfig(siteConfig.lang || "en");
-	return date.toLocaleDateString(locale, { year: "numeric", month: "long" });
+	return formatDateI18n(dateString, { year: "numeric", month: "long" });
 };
 
 // 计算持续时间

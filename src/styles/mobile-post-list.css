@@ -9,7 +9,6 @@
 body.wallpaper-transparent .card-base,
 .wallpaper-transparent .card-base .card-base,
 body.wallpaper-transparent .card-base .card-base,
-body.wallpaper-transparent .post-card-item .card-base,
 body.wallpaper-transparent #post-list-container .card-base,
 body.wallpaper-transparent #post-list-container > * .card-base {
 	background: var(--card-bg-transparent);
@@ -22,7 +21,6 @@ body.wallpaper-transparent #post-list-container > * .card-base {
 :root.dark body.wallpaper-transparent .card-base,
 :root.dark .wallpaper-transparent .card-base .card-base,
 :root.dark body.wallpaper-transparent .card-base .card-base,
-:root.dark body.wallpaper-transparent .post-card-item .card-base,
 :root.dark body.wallpaper-transparent #post-list-container .card-base,
 :root.dark body.wallpaper-transparent #post-list-container > * .card-base {
 	background: var(--card-bg-transparent);
@@ -62,19 +60,7 @@ body.wallpaper-transparent #post-list-container > * .card-base {
 		grid-auto-rows: auto;
 	}
 
-	/* 文章列表卡片样式 */
-	#post-list-container .post-card-item {
-		margin-bottom: 0;
-		margin-top: 0;
-		padding: 0.75rem 1rem;
-	}
-
-	/* 文章列表卡片间距 */
-	#post-list-container > div.border-t-\[1px\] {
-		display: none;
-	}
-
-	/* 文章列表卡片间距 */
+	/* 文章列表容器间距 */
 	#post-list-container {
 		margin-bottom: 1rem;
 	}

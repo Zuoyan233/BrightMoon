@@ -3,7 +3,10 @@
  */
 
 import { siteConfig } from "@/config";
-import { applyI18nToDOM, clearI18nMarkers } from "@/utils/i18n-dom-updater";
+import {
+	applyI18nForTranslate,
+	clearI18nMarkers,
+} from "@/utils/i18n-dom-updater";
 import {
 	getConfigLanguageFromTranslate,
 	getTranslateLanguageFromConfig,
@@ -235,8 +238,7 @@ const applyLang = async (lang: string, opts: RefreshOptions = {}) => {
 	clearI18nMarkers(root);
 	await runRenderers();
 
-	const cfgLang = getConfigLanguageFromTranslate(lang);
-	applyI18nToDOM(cfgLang, root);
+	applyI18nForTranslate(lang, root);
 
 	if (t) t.to = lang;
 

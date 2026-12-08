@@ -6,7 +6,7 @@ import type { CollectionEntry } from "astro:content";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { permalinkConfig } from "../config";
-import { generatePermalinkSlug } from "./permalink-utils";
+import { generatePermalinkSlug, getPermalinkPath } from "./permalink-utils";
 
 /**
  * 移除文件扩展名（.md, .mdx, .markdown）
@@ -55,8 +55,7 @@ export function getPostUrl(
 ): string {
 	// 如果文章有自定义 permalink，优先使用（在根目录下）
 	if (post.data.permalink) {
-		const slug = post.data.permalink.replace(/^\/+/, "").replace(/\/+$/, "");
-		return url(`/${slug}/`);
+		return url(getPermalinkPath(post as CollectionEntry<"posts">));
 	}
 
 	// 如果全局 permalink 功能启用，使用生成的 slug（在根目录下）
@@ -87,16 +86,6 @@ export function getCategoryUrl(category: string | null): string {
 	)
 		return url("/archive/?uncategorized=true");
 	return url(`/archive/?category=${encodeURIComponent(category.trim())}`);
-}
-
-export function getDir(path: string): string {
-	// 移除文件扩展名
-	const pathWithoutExt = removeFileExtension(path);
-	const lastSlashIndex = pathWithoutExt.lastIndexOf("/");
-	if (lastSlashIndex < 0) {
-		return "/";
-	}
-	return pathWithoutExt.substring(0, lastSlashIndex + 1);
 }
 
 export function getFileDirFromPath(filePath: string): string {

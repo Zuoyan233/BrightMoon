@@ -1,5 +1,8 @@
 <script lang="ts">
 import {
+	NAVBAR_TRANSPARENT_FULL,
+	NAVBAR_TRANSPARENT_SEMI,
+	NAVBAR_TRANSPARENT_SEMIFULL,
 	WALLPAPER_BANNER,
 	WALLPAPER_FULLSCREEN,
 	WALLPAPER_FULLSCREEN_BANNER,
@@ -114,7 +117,7 @@ let postListLayout: POST_LIST_LAYOUT_MODE = "list";
 let postListLayoutAllowSwitch = true;
 
 // 导航栏透明模式
-let navbarTransparentMode: NAVBAR_TRANSPARENT_MODE = "semi";
+let navbarTransparentMode: NAVBAR_TRANSPARENT_MODE = NAVBAR_TRANSPARENT_SEMI;
 
 function selectNavbarTransparentMode(mode: NAVBAR_TRANSPARENT_MODE) {
 	navbarTransparentMode = mode;
@@ -123,11 +126,11 @@ function selectNavbarTransparentMode(mode: NAVBAR_TRANSPARENT_MODE) {
 
 function navbarTransparentModeLabel(mode: string): string {
 	switch (mode) {
-		case "semi":
+		case NAVBAR_TRANSPARENT_SEMI:
 			return i18n(I18nKey.navbarTransparentSemi);
-		case "full":
+		case NAVBAR_TRANSPARENT_FULL:
 			return i18n(I18nKey.navbarTransparentFull);
-		case "semifull":
+		case NAVBAR_TRANSPARENT_SEMIFULL:
 			return i18n(I18nKey.navbarTransparentSemifull);
 		default:
 			return mode;
@@ -1097,38 +1100,38 @@ $: if (isMounted && (hue || hue === 0)) {
 		<button
 			class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
 				relative text-60"
-			class:bg-(--btn-plain-bg-hover)={navbarTransparentMode === "semi"}
-			class:hover:bg-(--btn-plain-bg-hover)={navbarTransparentMode !== "semi"}
-			class:hover:text-[var(--primary)]={navbarTransparentMode !== "semi"}
-			class:dark:hover:text-[var(--primary)]={navbarTransparentMode !== "semi"}
-			on:click={() => selectNavbarTransparentMode("semi")}
+			class:bg-(--btn-plain-bg-hover)={navbarTransparentMode === NAVBAR_TRANSPARENT_SEMI}
+			class:hover:bg-(--btn-plain-bg-hover)={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMI}
+			class:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMI}
+			class:dark:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMI}
+			on:click={() => selectNavbarTransparentMode(NAVBAR_TRANSPARENT_SEMI)}
 		>
-			<Icon icon="material-symbols:blur-on" class="text-lg {navbarTransparentMode === 'semi' ? 'text-(--primary)' : ''}" />
-			<span class={navbarTransparentMode === "semi" ? "text-(--primary)" : ""}>{navbarTransparentModeLabel("semi")}</span>
+			<Icon icon="material-symbols:blur-on" class="text-lg {navbarTransparentMode === NAVBAR_TRANSPARENT_SEMI ? 'text-(--primary)' : ''}" />
+			<span class={navbarTransparentMode === NAVBAR_TRANSPARENT_SEMI ? "text-(--primary)" : ""}>{navbarTransparentModeLabel(NAVBAR_TRANSPARENT_SEMI)}</span>
 		</button>
 		<button
 			class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
 				relative text-60"
-			class:bg-(--btn-plain-bg-hover)={navbarTransparentMode === "full"}
-			class:hover:bg-(--btn-plain-bg-hover)={navbarTransparentMode !== "full"}
-			class:hover:text-[var(--primary)]={navbarTransparentMode !== "full"}
-			class:dark:hover:text-[var(--primary)]={navbarTransparentMode !== "full"}
-			on:click={() => selectNavbarTransparentMode("full")}
+			class:bg-(--btn-plain-bg-hover)={navbarTransparentMode === NAVBAR_TRANSPARENT_FULL}
+			class:hover:bg-(--btn-plain-bg-hover)={navbarTransparentMode !== NAVBAR_TRANSPARENT_FULL}
+			class:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_FULL}
+			class:dark:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_FULL}
+			on:click={() => selectNavbarTransparentMode(NAVBAR_TRANSPARENT_FULL)}
 		>
-			<Icon icon="material-symbols:blur-off" class="text-lg {navbarTransparentMode === 'full' ? 'text-(--primary)' : ''}" />
-			<span class={navbarTransparentMode === "full" ? "text-(--primary)" : ""}>{navbarTransparentModeLabel("full")}</span>
+			<Icon icon="material-symbols:blur-off" class="text-lg {navbarTransparentMode === NAVBAR_TRANSPARENT_FULL ? 'text-(--primary)' : ''}" />
+			<span class={navbarTransparentMode === NAVBAR_TRANSPARENT_FULL ? "text-(--primary)" : ""}>{navbarTransparentModeLabel(NAVBAR_TRANSPARENT_FULL)}</span>
 		</button>
 		<button
 			class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
 				relative text-60"
-			class:bg-(--btn-plain-bg-hover)={navbarTransparentMode === "semifull"}
-			class:hover:bg-(--btn-plain-bg-hover)={navbarTransparentMode !== "semifull"}
-			class:hover:text-[var(--primary)]={navbarTransparentMode !== "semifull"}
-			class:dark:hover:text-[var(--primary)]={navbarTransparentMode !== "semifull"}
-			on:click={() => selectNavbarTransparentMode("semifull")}
+			class:bg-(--btn-plain-bg-hover)={navbarTransparentMode === NAVBAR_TRANSPARENT_SEMIFULL}
+			class:hover:bg-(--btn-plain-bg-hover)={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMIFULL}
+			class:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMIFULL}
+			class:dark:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMIFULL}
+			on:click={() => selectNavbarTransparentMode(NAVBAR_TRANSPARENT_SEMIFULL)}
 		>
-			<Icon icon="material-symbols:blur-circular" class="text-lg {navbarTransparentMode === 'semifull' ? 'text-(--primary)' : ''}" />
-			<span class={navbarTransparentMode === "semifull" ? "text-(--primary)" : ""}>{navbarTransparentModeLabel("semifull")}</span>
+			<Icon icon="material-symbols:blur-circular" class="text-lg {navbarTransparentMode === NAVBAR_TRANSPARENT_SEMIFULL ? 'text-(--primary)' : ''}" />
+			<span class={navbarTransparentMode === NAVBAR_TRANSPARENT_SEMIFULL ? "text-(--primary)" : ""}>{navbarTransparentModeLabel(NAVBAR_TRANSPARENT_SEMIFULL)}</span>
 		</button>
 	</div>
 </div>

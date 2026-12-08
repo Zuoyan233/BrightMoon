@@ -109,6 +109,16 @@ public/               # Static assets (assets/, favicon/, images/, js/, pio/ Liv
 
 - **Comments**: Keep comments short and easy to understand
 
+### Dead Code Check (Mandatory)
+
+- After completing any coding task (bug fix, feature, refactor, deletion), **always check for leftover dead code and clean it up before reporting done**
+- **Scope: traverse from the project root, not just the touched directories.** The check covers `src/` (imports/exports), `public/` (files copied verbatim — reference is by path string in code/config/CSS, not import statements), root `scripts/` (referenced by `package.json` → scripts), and config files (`astro.config.mjs`, etc.). For `public/` files, search for their path strings across `src/`, root scripts, and `public/` itself (CSS/JS may reference sibling files); dynamic loading (runtime loaders, config-driven paths) counts as a live reference
+- **Check manually, file by file — do NOT rely on automated dead-code scan scripts.** Enumerate every file in the checked directories (components, utils, scripts, styles, config, etc.) and verify each one's references individually with targeted searches
+- Check for: unreferenced exports/functions, orphaned components/styles/scripts/asset files, and cascade-dead code exposed by the deletion (helpers that were only used by the removed code)
+- Common pitfall: Relying solely on the filename (basename) for scanning can lead to "false negatives." Always verify by checking the full import path or path string, rather than just the filename.
+- Wire up unused-but-valuable exports only if a natural call site exists; otherwise delete them — do not keep dead exports "just in case"
+- Verify after cleanup: `pnpm check` (0 errors) and `pnpm astro build` must both pass
+
 ### Formatting & Lint (Biome)
 
 - **Indentation**: Tabs (not spaces)
@@ -309,7 +319,6 @@ PR Checklist:
 11. **Albums are filesystem-driven (local mode)** — Adding/removing local albums means adding/removing folders under `public/images/albums/`; metadata (including `hidden: true` to hide an album) lives in `src/config/user/albums-data.ts`, and hidden albums are excluded from pages and the sitemap.
 12. **`trailingSlash: "always"`** — All routes end with `/`; pagination pages (`/2/`, `/3/`) are homepage variants and must be handled by path helpers (e.g. `isHomeOrPaginatedHome()`), not exact `/` checks.
 13. **Tailwind v4 migration pitfalls (official `@tailwindcss/upgrade` tool mis-edits)** — After any future run of the migration tool, check and fix:
-    - `public/assets/js/highlight.min.js` gets CSS keywords (`flex-grow`/`flex-shrink`) wrongly renamed to `grow`/`shrink` — restore the file
     - `@utility` rules may be generated as self-referencing dead loops (e.g. `card-shadow { @apply card-shadow; }`) — fix manually
     - Ordinary CSS rules like `#toc a.visible div:last-child` may be wrongly converted to `@utility visible` (hijacking the built-in visibility utility, plus `#toc &a` losing its space becoming an unmatchable `.visiblea`), breaking TOC active-item theming — restore as plain CSS; audit any `@utility` whose name collides with built-in Tailwind utilities (`visible`, `active`, etc.)
     - `top-[calc(1rem_-_--var)]` gets converted to invalid `top-[calc(1rem---var)]` (var unwrapped) — rewrite as explicit `top: calc(1rem - var(...))`

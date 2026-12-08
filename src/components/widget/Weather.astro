@@ -3,7 +3,10 @@ import { Icon } from "astro-icon/components";
 import { siteConfig, weatherConfig } from "../../config";
 import I18nKey from "../../i18n/i18nKey";
 import { allTranslations, i18n } from "../../i18n/translation";
-import { langToWeatherApiMap } from "../../utils/language-utils";
+import {
+	getWeatherApiLanguageFromConfig,
+	langToWeatherApiMap,
+} from "../../utils/language-utils";
 import WidgetLayout from "./WidgetLayout.astro";
 
 interface Props {
@@ -72,6 +75,8 @@ for (const [lang, tr] of Object.entries(allTranslations)) {
 
 const weatherTranslationsJSON = JSON.stringify(weatherTranslations);
 const weatherApiLangMapJSON = JSON.stringify(langToWeatherApiMap);
+// 站点配置语言对应的 WeatherAPI 语言，作为客户端映射未命中时的兜底值
+const weatherApiLangDefault = getWeatherApiLanguageFromConfig(siteConfig.lang);
 
 // 天气图标名全集
 const weatherIconNames = [
@@ -460,6 +465,7 @@ const weatherIconNames = [
 		unit: weatherConfig.unit || "celsius",
 		weatherTranslationsJSON,
 		weatherApiLangMapJSON,
+		weatherApiLangDefault,
 		configLang: siteConfig.lang,
 	}}
 >
@@ -495,7 +501,7 @@ const weatherIconNames = [
 	// 获取 WeatherAPI 语言代码
 	function getWeatherApiLang() {
 		const lang = getLang();
-		return weatherApiLangMap[lang] || "en";
+		return weatherApiLangMap[lang] || weatherApiLangDefault;
 	}
 
 	// WeatherAPI 条件代码 → i18n 键映射（基于 weatherapi.com 官方 60 个条件码）

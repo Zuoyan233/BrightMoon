@@ -43,58 +43,8 @@
 	object-fit: cover;
 }
 
-/* 照片悬停效果 */
-.photo-overlay {
-	position: absolute;
-	inset: 0;
-	background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
-	opacity: 0;
-	transition: opacity 0.3s ease;
-}
-
-/* 照片悬停效果 */
-.photo-item:hover .photo-overlay {
-	opacity: 1;
-}
-
-.photo-info {
-	transform: translateY(100%);
-	transition: transform 0.3s ease;
-}
-
-.photo-item:hover .photo-info {
-	transform: translateY(0);
-}
-
-/* 灯箱样式 */
-.lightbox {
-	backdrop-filter: blur(8px);
-	z-index: 9999;
-}
-
-/* 照片灯箱内容 */
-.lightbox-content {
-	max-width: 95vw;
-	max-height: 95vh;
-}
-
-/* 照片灯箱图片容器 */
-.lightbox-image-container {
-	min-height: 60vh;
-}
-
-/* 照片灯箱图片 */
-#lightbox-image {
-	max-width: 100%;
-	max-height: 80vh;
-	object-fit: contain;
-	border-radius: 0.5rem;
-}
-
 /* 打印样式 */
 @media print {
-	.lightbox,
-	.album-filter-tag,
 	body button {
 		display: none;
 	}
@@ -111,26 +61,6 @@
 	}
 }
 
-/* 灯箱按钮 */
-.lightbox button {
-	backdrop-filter: blur(4px);
-	transition: all 0.2s ease;
-}
-
-/* 照片灯箱按钮悬停效果 */
-.lightbox button:hover {
-	background-color: rgba(0, 0, 0, 0.7);
-	transform: scale(1.05);
-}
-
-/* 灯箱信息面板 */
-#lightbox-info {
-	backdrop-filter: blur(8px);
-	border-radius: 0.5rem;
-	max-height: 30vh;
-	overflow-y: auto;
-}
-
 /* 响应式设计 */
 @media (max-width: 744px) {
 	.albums-grid {
@@ -144,21 +74,6 @@
 	.photo-gallery[data-columns="3"],
 	.photo-gallery[data-columns="4"] {
 		grid-template-columns: repeat(2, 1fr);
-	}
-
-	.lightbox-content {
-		padding: 1rem;
-	}
-
-	#lightbox-prev,
-	#lightbox-next {
-		width: 2.5rem;
-		height: 2.5rem;
-	}
-
-	#lightbox-info {
-		position: static;
-		margin-top: 1rem;
 	}
 }
 
@@ -206,33 +121,6 @@
 		background: linear-gradient(90deg, #2a2a2a 25%, #1a1a1a 50%, #2a2a2a 75%);
 		background-size: 200% 100%;
 	}
-}
-
-/* 标签筛选动画 */
-.album-filter-tag {
-	position: relative;
-	overflow: hidden;
-}
-
-.album-filter-tag::before {
-	content: "";
-	position: absolute;
-	top: 0;
-	left: -100%;
-	width: 100%;
-	height: 100%;
-	background: linear-gradient(
-		90deg,
-		transparent,
-		rgba(255, 255, 255, 0.2),
-		transparent
-	);
-	transition: left 0.5s;
-}
-
-/* 标签筛选悬停效果 */
-.album-filter-tag:hover::before {
-	left: 100%;
 }
 
 /* 相册卡片内容对齐 */

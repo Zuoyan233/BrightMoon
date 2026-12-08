@@ -11,9 +11,6 @@ export const BANNER_HEIGHT_EXTEND = 30;
 export const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
 export const BANNER_HEIGHT_FULLSCREEN = 100;
 
-// 主面板与 Banner 的重叠高度，单位：rem
-export const MAIN_PANEL_OVERLAPS_BANNER_HEIGHT = 3.5;
-
 // 页面宽度，单位：rem
 export const PAGE_WIDTH = 90;
 

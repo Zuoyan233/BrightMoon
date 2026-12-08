@@ -4,7 +4,10 @@ import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { onDestroy, onMount } from "svelte";
 import { siteConfig } from "@/config";
-import { getTranslateLanguageFromConfig } from "@/utils/language-utils";
+import {
+	getLanguageDisplayName,
+	getTranslateLanguageFromConfig,
+} from "@/utils/language-utils";
 import { translationManager } from "@/utils/translation-manager";
 
 let { title = "" }: { title?: string } = $props();
@@ -12,17 +15,22 @@ let { title = "" }: { title?: string } = $props();
 let isOpen = false;
 let translatePanel: HTMLElement | undefined = $state();
 let currentLanguage = $state("");
-// 支持的语言列表
-const languages = [
-	{ code: "chinese_simplified", name: "简体中文", icon: "🇨🇳" },
-	{ code: "chinese_traditional", name: "繁體中文", icon: "🇹🇼" },
-	{ code: "english", name: "English", icon: "🇺🇸" },
-	{ code: "japanese", name: "日本語", icon: "🇯🇵" },
-	{ code: "korean", name: "한국어", icon: "🇰🇷" },
-	{ code: "french", name: "Français", icon: "🇫🇷" },
-	{ code: "deutsch", name: "Deutsch", icon: "🇩🇪" },
-	{ code: "russian", name: "Русский", icon: "🇷🇺" },
+// 支持的语言列表（显示名称统一由 getLanguageDisplayName 提供）
+const languageCodes = [
+	{ code: "chinese_simplified", icon: "🇨🇳" },
+	{ code: "chinese_traditional", icon: "🇹🇼" },
+	{ code: "english", icon: "🇺🇸" },
+	{ code: "japanese", icon: "🇯🇵" },
+	{ code: "korean", icon: "🇰🇷" },
+	{ code: "french", icon: "🇫🇷" },
+	{ code: "deutsch", icon: "🇩🇪" },
+	{ code: "russian", icon: "🇷🇺" },
 ];
+const languages = languageCodes.map(({ code, icon }) => ({
+	code,
+	name: getLanguageDisplayName(code),
+	icon,
+}));
 
 // 根据配置文件的语言设置获取默认翻译语言
 const defaultTranslateLanguage = getTranslateLanguageFromConfig(

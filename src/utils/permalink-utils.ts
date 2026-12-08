@@ -46,13 +46,6 @@ export function getPostNumericId(postId: string): number {
 }
 
 /**
- * 清除文章 ID 映射缓存（用于测试或重新初始化）
- */
-export function clearPostIdMap(): void {
-	postIdMap = null;
-}
-
-/**
  * 生成 permalink slug
  * 根据配置的格式模板和文章数据生成 URL slug
  * @param post 文章数据
