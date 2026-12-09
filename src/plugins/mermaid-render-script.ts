@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Mermaid 客户端渲染脚本 - 初始化 Mermaid 库并渲染页面中的 Mermaid 图表
  */

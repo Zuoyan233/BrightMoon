@@ -2,24 +2,37 @@
  * 代码块折叠脚本 - 自动折叠超长代码块，支持展开/收起切换
  */
 
+
+// 代码块折叠脚本类
 class CodeBlockCollapser {
+	processedBlocks: WeakSet<Element>;
+	observer: MutationObserver | null;
+	themeObserver: MutationObserver | null;
+	isThemeChanging: boolean;
+	debug: boolean;
+	_swupPageViewHandler: (() => void) | null;
+	_themeOptimizerReadyHandler: (() => void) | null;
+
+	// 构造函数
 	constructor() {
 		this.processedBlocks = new WeakSet();
 		this.observer = null;
 		this.themeObserver = null;
 		this.isThemeChanging = false;
-		this.debug = false; // 设置为 true 启用调试日志
+		this.debug = false;
 		this._swupPageViewHandler = null;
 		this._themeOptimizerReadyHandler = null;
 		this.init();
 	}
 
-	log(...args) {
+	// 日志记录函数
+	log(...args: unknown[]) {
 		if (this.debug) {
 			console.log("[CodeBlockCollapser]", ...args);
 		}
 	}
 
+	// 初始化函数
 	init() {
 		this.log("Initializing...");
 		if (document.readyState === "loading") {
@@ -36,8 +49,8 @@ class CodeBlockCollapser {
 		this.setupThemeOptimizerSync();
 	}
 
+	// 设置主题优化器同步函数
 	setupThemeOptimizerSync() {
-		// 移除旧的监听器
 		if (this._themeOptimizerReadyHandler) {
 			document.removeEventListener(
 				"themeOptimizerReady",
@@ -48,10 +61,8 @@ class CodeBlockCollapser {
 			document.removeEventListener("swup:pageView", this._swupPageViewHandler);
 		}
 
-		// 与主题优化器同步，确保代码块的隐藏/显示行为一致
 		this.syncWithThemeOptimizer();
 
-		// 监听主题优化器初始化完成事件
 		this._themeOptimizerReadyHandler = () => {
 			this.log("Theme optimizer ready, syncing code block behavior");
 			this.syncWithThemeOptimizer();
@@ -61,9 +72,7 @@ class CodeBlockCollapser {
 			this._themeOptimizerReadyHandler,
 		);
 
-		// 监听页面切换事件，确保同步
 		this._swupPageViewHandler = () => {
-			// 延迟同步，确保主题优化器已经处理完代码块
 			setTimeout(() => {
 				this.syncWithThemeOptimizer();
 			}, 150);
@@ -71,14 +80,12 @@ class CodeBlockCollapser {
 		document.addEventListener("swup:pageView", this._swupPageViewHandler);
 	}
 
+	// 同步主题优化器函数
 	syncWithThemeOptimizer() {
-		// 检查主题优化器是否存在
 		if (window.themeOptimizer) {
-			// 获取当前主题优化器的设置
 			const shouldHideDuringTransition =
 				window.themeOptimizer.hideCodeBlocksDuringTransition;
 
-			// 应用相同的设置到代码块
 			const codeBlocks = document.querySelectorAll(".expressive-code");
 			codeBlocks.forEach((block) => {
 				if (shouldHideDuringTransition) {
@@ -92,7 +99,6 @@ class CodeBlockCollapser {
 				`Synced with theme optimizer: hide code blocks during transition = ${shouldHideDuringTransition}`,
 			);
 		} else {
-			// 如果主题优化器不存在，应用默认行为
 			const codeBlocks = document.querySelectorAll(".expressive-code");
 			codeBlocks.forEach((block) => {
 				block.classList.add("hide-during-transition");
@@ -102,13 +108,13 @@ class CodeBlockCollapser {
 		}
 	}
 
+	// 设置主题监听器函数
 	setupThemeChangeListener() {
-		// 断开旧的 observer
 		if (this.themeObserver) {
 			this.themeObserver.disconnect();
 		}
 
-		// 监听主题切换，在切换期间暂停 observer 和优化性能
+		// 监听主题变化
 		this.themeObserver = new MutationObserver((mutations) => {
 			for (const mutation of mutations) {
 				if (
@@ -123,26 +129,25 @@ class CodeBlockCollapser {
 					if (isTransitioning && !this.isThemeChanging) {
 						this.isThemeChanging = true;
 
-						// 断开 observer 以避免在主题切换时进行不必要的检查
 						if (this.observer) {
 							this.observer.disconnect();
 						}
 
-						// 性能优化：临时禁用代码块的动画和过渡
-						document.querySelectorAll(".expressive-code").forEach((block) => {
-							block.style.transition = "none";
-						});
+						document
+							.querySelectorAll<HTMLElement>(".expressive-code")
+							.forEach((block) => {
+								block.style.transition = "none";
+							});
 					} else if (!isTransitioning && this.isThemeChanging) {
 						this.isThemeChanging = false;
 
-						// 等待主题切换完全结束后再恢复
 						requestAnimationFrame(() => {
-							// 恢复代码块的过渡效果
-							document.querySelectorAll(".expressive-code").forEach((block) => {
-								block.style.transition = "";
-							});
+							document
+								.querySelectorAll<HTMLElement>(".expressive-code")
+								.forEach((block) => {
+									block.style.transition = "";
+								});
 
-							// 重新连接 observer
 							setTimeout(() => {
 								this.observePageChanges();
 							}, 50);
@@ -159,6 +164,7 @@ class CodeBlockCollapser {
 		});
 	}
 
+	// 设置代码块函数
 	setupCodeBlocks() {
 		requestAnimationFrame(() => {
 			const codeBlocks = document.querySelectorAll(".expressive-code");
@@ -176,7 +182,8 @@ class CodeBlockCollapser {
 		});
 	}
 
-	enhanceCodeBlock(codeBlock) {
+	// 代码块增强函数
+	enhanceCodeBlock(codeBlock: Element) {
 		const frame = codeBlock.querySelector(".frame");
 		if (!frame) {
 			this.log("No frame found in code block, skipping");
@@ -197,7 +204,8 @@ class CodeBlockCollapser {
 		this.bindToggleEvents(codeBlock, toggleBtn);
 	}
 
-	createToggleButton() {
+	// 创建折叠/展开按钮函数
+	createToggleButton(): HTMLButtonElement {
 		const button = document.createElement("button");
 		button.className = "collapse-toggle-btn";
 		button.type = "button";
@@ -209,7 +217,8 @@ class CodeBlockCollapser {
 		return button;
 	}
 
-	bindToggleEvents(codeBlock, button) {
+	// 绑定折叠/展开事件函数
+	bindToggleEvents(codeBlock: Element, button: HTMLButtonElement) {
 		button.addEventListener("click", (e) => {
 			e.preventDefault();
 			e.stopPropagation();
@@ -224,7 +233,8 @@ class CodeBlockCollapser {
 		});
 	}
 
-	toggleCollapse(codeBlock) {
+	// 切换折叠/展开状态函数
+	toggleCollapse(codeBlock: Element) {
 		const isCollapsed = codeBlock.classList.contains("collapsed");
 
 		requestAnimationFrame(() => {
@@ -243,34 +253,30 @@ class CodeBlockCollapser {
 		document.dispatchEvent(event);
 	}
 
+	// 监听页面变化函数
 	observePageChanges() {
-		// 如果正在主题切换，不要重新连接
 		if (this.isThemeChanging) return;
 
-		// 断开现有的 observer
 		if (this.observer) {
 			this.observer.disconnect();
 		}
 
-		let debounceTimer = null;
+		let debounceTimer: number | null = null;
 
 		this.observer = new MutationObserver((mutations) => {
-			// 如果正在主题切换，忽略所有变化
 			if (this.isThemeChanging) return;
 
 			let shouldReinit = false;
 
-			// 外层循环：遍历所有变动
 			for (const mutation of mutations) {
 				if (mutation.type === "childList" && mutation.addedNodes.length > 0) {
-					// 内层循环：遍历新增节点
 					for (const node of mutation.addedNodes) {
-						// 只检查元素节点 (nodeType 1)
 						if (node.nodeType === Node.ELEMENT_NODE) {
+							const el = node as Element;
 							if (
-								node.classList.contains("expressive-code") ||
-								(node.getElementsByClassName &&
-									node.getElementsByClassName("expressive-code").length > 0)
+								el.classList.contains("expressive-code") ||
+								(el.getElementsByClassName &&
+									el.getElementsByClassName("expressive-code").length > 0)
 							) {
 								shouldReinit = true;
 								break;
@@ -282,8 +288,8 @@ class CodeBlockCollapser {
 			}
 
 			if (shouldReinit) {
-				clearTimeout(debounceTimer);
-				debounceTimer = setTimeout(() => this.setupCodeBlocks(), 30);
+				clearTimeout(debounceTimer ?? undefined);
+				debounceTimer = window.setTimeout(() => this.setupCodeBlocks(), 30);
 			}
 		});
 
@@ -293,6 +299,7 @@ class CodeBlockCollapser {
 		});
 	}
 
+	// 销毁函数
 	destroy() {
 		if (this.observer) {
 			this.observer.disconnect();
@@ -316,7 +323,7 @@ class CodeBlockCollapser {
 		this.processedBlocks = new WeakSet();
 	}
 
-	// 公共API方法
+	// 折叠所有代码块函数
 	collapseAll() {
 		const allBlocks = document.querySelectorAll(".expressive-code.expanded");
 		allBlocks.forEach((block) => {
@@ -324,6 +331,7 @@ class CodeBlockCollapser {
 		});
 	}
 
+	// 展开所有代码块函数
 	expandAll() {
 		const allBlocks = document.querySelectorAll(".expressive-code.collapsed");
 		allBlocks.forEach((block) => {
@@ -332,34 +340,32 @@ class CodeBlockCollapser {
 	}
 }
 
+// 代码块折叠器实例
 const codeBlockCollapser = new CodeBlockCollapser();
 
+// 暴露代码块折叠器实例
 window.CodeBlockCollapser = CodeBlockCollapser;
 window.codeBlockCollapser = codeBlockCollapser;
 
-// 设置 Swup 钩子的函数
+// 设置 Swup 钩子函数
 function setupSwupHooks() {
 	if (window.swup) {
 		codeBlockCollapser.log("Setting up Swup hooks");
 
-		// 监听 page:view 事件
 		window.swup.hooks.on("page:view", () => {
 			codeBlockCollapser.log(
 				"Swup page:view event - reinitializing code blocks",
 			);
-			// 页面切换后重置 processedBlocks，确保新页面的代码块被处理
 			codeBlockCollapser.processedBlocks = new WeakSet();
 			setTimeout(() => {
 				codeBlockCollapser.setupCodeBlocks();
 			}, 100);
 		});
 
-		// 监听 content:replace 事件（更早触发）
 		window.swup.hooks.on("content:replace", () => {
 			codeBlockCollapser.log(
 				"Swup content:replace event - preparing for reinitialization",
 			);
-			// 内容替换时也重置，确保不会因为缓存而跳过处理
 			codeBlockCollapser.processedBlocks = new WeakSet();
 			setTimeout(() => {
 				codeBlockCollapser.setupCodeBlocks();
@@ -371,18 +377,15 @@ function setupSwupHooks() {
 	return false;
 }
 
-// 尝试立即设置 Swup 钩子
+// 初始化 Swup 钩子
 if (!setupSwupHooks()) {
-	// 如果 Swup 尚未初始化，等待它加载
 	codeBlockCollapser.log("Swup not ready, waiting for initialization");
 
-	// 监听 swup:enable 事件
 	document.addEventListener("swup:enable", () => {
 		codeBlockCollapser.log("Swup enabled, setting up hooks");
 		setupSwupHooks();
 	});
 
-	// 额外的延迟重试机制，确保捕获到 Swup
 	const retryInterval = setInterval(() => {
 		if (setupSwupHooks()) {
 			codeBlockCollapser.log("Swup hooks set up successfully via retry");
@@ -390,7 +393,6 @@ if (!setupSwupHooks()) {
 		}
 	}, 100);
 
-	// 最多重试 20 次（2 秒）
 	setTimeout(() => {
 		clearInterval(retryInterval);
 	}, 2000);

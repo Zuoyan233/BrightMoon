@@ -18,16 +18,16 @@ import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-di
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
 import { siteConfig } from "./src/config/index.ts";
-import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
+import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.ts";
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
-import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
-import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
-import { rehypeImageWidth } from "./src/plugins/rehype-image-width.mjs";
-import { rehypeMermaid } from "./src/plugins/rehype-mermaid.mjs";
-import { rehypeWrapTable } from "./src/plugins/rehype-wrap-table.mjs";
-import { remarkContent } from "./src/plugins/remark-content.mjs";
-import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
-import { remarkMermaid } from "./src/plugins/remark-mermaid.js";
+import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.ts";
+import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.ts";
+import { rehypeImageWidth } from "./src/plugins/rehype-image-width.ts";
+import { rehypeMermaid } from "./src/plugins/rehype-mermaid.ts";
+import { rehypeWrapTable } from "./src/plugins/rehype-wrap-table.ts";
+import { remarkContent } from "./src/plugins/remark-content.ts";
+import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.ts";
+import { remarkMermaid } from "./src/plugins/remark-mermaid.ts";
 import { scanAlbums } from "./src/utils/album-scanner.ts";
 
 const adapter = process.env.CF_WORKERS

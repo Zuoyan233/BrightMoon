@@ -264,7 +264,7 @@ for (const [lang, tr] of Object.entries(allTranslations)) {
 	};
 </script>
 <script>
-	import VersionChecker from "../scripts/version-check.js";
+	import VersionChecker from "../scripts/version-check";
 	new VersionChecker((window as any).__VERSION_CHECK_CONFIG__);
 
 	const syncCopyrightYear = () => {

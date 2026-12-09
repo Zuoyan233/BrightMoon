@@ -13,11 +13,17 @@
 		};
 	}
 
+	const state = window.friendsPageState as NonNullable<
+		typeof window.friendsPageState
+	>;
+
 	// 初始化函数
 	function initFriendsPage() {
 		console.log("[Friends Global] initFriendsPage called");
 
-		var searchInput = document.getElementById("friend-search");
+		var searchInput = document.getElementById(
+			"friend-search",
+		) as HTMLInputElement | null;
 		var friendsGrid = document.getElementById("friends-grid");
 		var noResults = document.getElementById("no-results");
 
@@ -25,6 +31,9 @@
 		if (!searchInput || !friendsGrid || !noResults) {
 			return false;
 		}
+
+		const gridEl = friendsGrid;
+		const emptyEl = noResults;
 
 		var tagFilters = document.querySelectorAll(".filter-tag");
 		var friendCards = document.querySelectorAll(".friend-card");
@@ -37,14 +46,14 @@
 		});
 
 		// 清理旧的事件监听器
-		if (window.friendsPageState.eventListeners.length > 0) {
+		if (state.eventListeners.length > 0) {
 			console.log(
 				"[Friends Global] Cleaning",
-				window.friendsPageState.eventListeners.length,
+				state.eventListeners.length,
 				"old listeners",
 			);
-			for (let i = 0; i < window.friendsPageState.eventListeners.length; i++) {
-				const listener = window.friendsPageState.eventListeners[i];
+			for (let i = 0; i < state.eventListeners.length; i++) {
+				const listener = state.eventListeners[i];
 				const element = listener[0];
 				const type = listener[1];
 				const handler = listener[2];
@@ -52,7 +61,7 @@
 					element.removeEventListener(type, handler);
 				}
 			}
-			window.friendsPageState.eventListeners = [];
+			state.eventListeners = [];
 		}
 
 		var currentTag = "all";
@@ -62,7 +71,7 @@
 		function filterFriends() {
 			let visibleCount = 0;
 			for (let i = 0; i < friendCards.length; i++) {
-				const card = friendCards[i];
+				const card = friendCards[i] as HTMLElement;
 				const title = (card.getAttribute("data-title") || "").toLowerCase();
 				const desc = (card.getAttribute("data-desc") || "").toLowerCase();
 				const tags = card.getAttribute("data-tags") || "";
@@ -83,71 +92,69 @@
 			}
 
 			if (visibleCount === 0) {
-				noResults.classList.remove("hidden");
-				friendsGrid.classList.add("hidden");
+				emptyEl.classList.remove("hidden");
+				gridEl.classList.add("hidden");
 			} else {
-				noResults.classList.add("hidden");
-				friendsGrid.classList.remove("hidden");
+				emptyEl.classList.add("hidden");
+				gridEl.classList.remove("hidden");
 			}
 		}
 
 		// 搜索功能
-		var searchHandler = (e) => {
-			searchTerm = e.target.value.toLowerCase();
+		var searchHandler = (e: Event) => {
+			searchTerm = (e.target as HTMLInputElement).value.toLowerCase();
 			filterFriends();
 		};
 		searchInput.addEventListener("input", searchHandler);
-		window.friendsPageState.eventListeners.push([
-			searchInput,
-			"input",
-			searchHandler,
-		]);
+		state.eventListeners.push([searchInput, "input", searchHandler]);
 
 		// 标签筛选
 		for (let i = 0; i < tagFilters.length; i++) {
-			((button) => {
+			((button: Element) => {
+				const btn = button as HTMLElement;
 				const clickHandler = () => {
 					// 更新选中状态
 					for (let j = 0; j < tagFilters.length; j++) {
-						const btn = tagFilters[j];
-						btn.classList.remove("active");
+						const b = tagFilters[j];
+						b.classList.remove("active");
 					}
-					button.classList.add("active");
+					btn.classList.add("active");
 
-					currentTag = button.getAttribute("data-tag") || "all";
+					currentTag = btn.getAttribute("data-tag") || "all";
 					filterFriends();
 				};
-				button.addEventListener("click", clickHandler);
-				window.friendsPageState.eventListeners.push([
-					button,
-					"click",
-					clickHandler,
-				]);
+				btn.addEventListener("click", clickHandler);
+				state.eventListeners.push([btn, "click", clickHandler]);
 			})(tagFilters[i]);
 		}
 
 		// 复制链接功能
 		for (let i = 0; i < copyButtons.length; i++) {
-			((button) => {
+			((button: Element) => {
+				const btn = button as HTMLElement;
 				const clickHandler = () => {
-					const url = button.getAttribute("data-url");
+					const url = btn.getAttribute("data-url");
 					if (!url) return;
 
 					if (navigator.clipboard?.writeText) {
 						navigator.clipboard
 							.writeText(url)
 							.then(() => {
-								const copyIcon = button.querySelector(".copy-icon");
-								const checkIcon = button.querySelector(".check-icon");
+								const copyIcon = btn.querySelector(
+									".copy-icon",
+								) as HTMLElement | null;
+								const checkIcon = btn.querySelector(
+									".check-icon",
+								) as HTMLElement | null;
 								if (copyIcon) copyIcon.style.display = "none";
 								if (checkIcon) checkIcon.style.display = "block";
-								button.style.backgroundColor = "var(--success-color, #10b981)";
-								button.style.color = "#fff";
+								btn.style.backgroundColor = "var(--success-color)";
+								btn.style.color = "#fff";
 								setTimeout(() => {
 									if (copyIcon) copyIcon.style.display = "block";
 									if (checkIcon) checkIcon.style.display = "none";
-									button.style.backgroundColor = "";
-									button.style.color = "";
+									btn.style.backgroundColor = "";
+									btn.style.color = "";
 								}, 2000);
 							})
 							.catch((err) => {
@@ -155,12 +162,8 @@
 							});
 					}
 				};
-				button.addEventListener("click", clickHandler);
-				window.friendsPageState.eventListeners.push([
-					button,
-					"click",
-					clickHandler,
-				]);
+				btn.addEventListener("click", clickHandler);
+				state.eventListeners.push([btn, "click", clickHandler]);
 			})(copyButtons[i]);
 		}
 
@@ -168,26 +171,31 @@
 		var copyTemplateBtn = document.getElementById("copy-template-btn");
 		var templateCode = document.getElementById("friend-template-code");
 		if (copyTemplateBtn && templateCode) {
+			const btn = copyTemplateBtn;
+			const codeEl = templateCode;
 			const templateClickHandler = () => {
-				var text = templateCode.textContent;
+				var text = codeEl.textContent;
 				if (!text) return;
 
 				if (navigator.clipboard?.writeText) {
 					navigator.clipboard
 						.writeText(text)
 						.then(() => {
-							const copyIcon = copyTemplateBtn.querySelector(".copy-icon");
-							const checkIcon = copyTemplateBtn.querySelector(".check-icon");
+							const copyIcon = btn.querySelector(
+								".copy-icon",
+							) as HTMLElement | null;
+							const checkIcon = btn.querySelector(
+								".check-icon",
+							) as HTMLElement | null;
 							if (copyIcon) copyIcon.style.display = "none";
 							if (checkIcon) checkIcon.style.display = "block";
-							copyTemplateBtn.style.backgroundColor =
-								"var(--success-color, #10b981)";
-							copyTemplateBtn.style.color = "#fff";
+							btn.style.backgroundColor = "var(--success-color)";
+							btn.style.color = "#fff";
 							setTimeout(() => {
 								if (copyIcon) copyIcon.style.display = "block";
 								if (checkIcon) checkIcon.style.display = "none";
-								copyTemplateBtn.style.backgroundColor = "";
-								copyTemplateBtn.style.color = "";
+								btn.style.backgroundColor = "";
+								btn.style.color = "";
 							}, 2000);
 						})
 						.catch((err) => {
@@ -195,25 +203,21 @@
 						});
 				}
 			};
-			copyTemplateBtn.addEventListener("click", templateClickHandler);
-			window.friendsPageState.eventListeners.push([
-				copyTemplateBtn,
-				"click",
-				templateClickHandler,
-			]);
+			btn.addEventListener("click", templateClickHandler);
+			state.eventListeners.push([btn, "click", templateClickHandler]);
 		}
 
-		window.friendsPageState.initialized = true;
+		state.initialized = true;
 		console.log(
 			"[Friends Global] ✅ Initialization complete with",
-			window.friendsPageState.eventListeners.length,
+			state.eventListeners.length,
 			"listeners",
 		);
 		return true;
 	}
 
 	// 带重试的初始化
-	function tryInit(retries) {
+	function tryInit(retries?: number) {
 		const count = retries ?? 0;
 		if (initFriendsPage()) {
 			console.log("[Friends Global] Init succeeded");
@@ -228,44 +232,42 @@
 
 	// MutationObserver 监听 DOM 变化
 	function setupMutationObserver() {
-		if (window.friendsPageState.mutationObserver) {
-			window.friendsPageState.mutationObserver.disconnect();
+		if (state.mutationObserver) {
+			state.mutationObserver.disconnect();
 		}
 
-		window.friendsPageState.mutationObserver = new MutationObserver(
-			(mutations) => {
-				let shouldInit = false;
-				for (let i = 0; i < mutations.length; i++) {
-					const mutation = mutations[i];
-					if (mutation.addedNodes && mutation.addedNodes.length > 0) {
-						for (let j = 0; j < mutation.addedNodes.length; j++) {
-							const node = mutation.addedNodes[j];
-							if (node.nodeType === 1) {
-								if (
-									node.id === "friends-grid" ||
-									node.id === "friend-search" ||
-									node.querySelector?.("#friends-grid")
-								) {
-									shouldInit = true;
-									break;
-								}
+		state.mutationObserver = new MutationObserver((mutations) => {
+			let shouldInit = false;
+			for (let i = 0; i < mutations.length; i++) {
+				const mutation = mutations[i];
+				if (mutation.addedNodes && mutation.addedNodes.length > 0) {
+					for (let j = 0; j < mutation.addedNodes.length; j++) {
+						const node = mutation.addedNodes[j] as HTMLElement;
+						if (node.nodeType === 1) {
+							if (
+								node.id === "friends-grid" ||
+								node.id === "friend-search" ||
+								node.querySelector?.("#friends-grid")
+							) {
+								shouldInit = true;
+								break;
 							}
 						}
 					}
-					if (shouldInit) break;
 				}
+				if (shouldInit) break;
+			}
 
-				if (shouldInit) {
-					console.log("[Friends Global] DOM mutation detected");
-					window.friendsPageState.initialized = false;
-					setTimeout(() => {
-						tryInit();
-					}, 50);
-				}
-			},
-		);
+			if (shouldInit) {
+				console.log("[Friends Global] DOM mutation detected");
+				state.initialized = false;
+				setTimeout(() => {
+					tryInit();
+				}, 50);
+			}
+		});
 
-		window.friendsPageState.mutationObserver.observe(document.body, {
+		state.mutationObserver.observe(document.body, {
 			childList: true,
 			subtree: true,
 		});
@@ -293,10 +295,10 @@
 	];
 
 	for (let i = 0; i < events.length; i++) {
-		((eventName) => {
+		((eventName: string) => {
 			document.addEventListener(eventName, () => {
 				console.log("[Friends Global] Event:", eventName);
-				window.friendsPageState.initialized = false;
+				state.initialized = false;
 				setTimeout(() => {
 					tryInit();
 				}, 100);
@@ -306,3 +308,5 @@
 
 	console.log("[Friends Global] All listeners registered");
 })();
+
+export {};

@@ -2,14 +2,15 @@
  * Rehype 插件 - 为表格元素添加滚动包装容器
  */
 
+import type { Element, Root } from "hast";
 import { visit } from "unist-util-visit";
 
+// 为表格元素添加滚动包装容器
 export function rehypeWrapTable() {
-	return (tree) => {
-		visit(tree, "element", (node, index, parent) => {
-			if (node.tagName === "table" && parent) {
-				// 创建包装器 div
-				const wrapper = {
+	return (tree: Root) => {
+		visit(tree, "element", (node: Element, index, parent) => {
+			if (node.tagName === "table" && parent && index !== undefined) {
+				const wrapper: Element = {
 					type: "element",
 					tagName: "div",
 					properties: {
@@ -18,7 +19,6 @@ export function rehypeWrapTable() {
 					children: [node],
 				};
 
-				// 替换原始的 table 节点
 				parent.children[index] = wrapper;
 			}
 		});

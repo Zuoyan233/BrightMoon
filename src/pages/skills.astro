@@ -184,7 +184,7 @@ const allIcons = skillsDataConfig.items
 
   <!-- 引入右侧边栏布局管理器 -->
   <script>
-    import("../scripts/right-sidebar-layout.js");
+    import("../scripts/right-sidebar-layout");
   </script>
   <!-- 图标加载器，预加载所有技能图标 -->
   <IconifyLoader preloadIcons={allIcons} />
@@ -240,9 +240,7 @@ const allIcons = skillsDataConfig.items
                 data-category="advanced"
               >
                 <!-- 悬停装饰效果：主题色渐变染色 -->
-                <div
-                  class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                ></div>
+                <div class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                 <div class="flex items-start gap-4">
                   {skill.icon && (
                     <div
@@ -342,9 +340,7 @@ const allIcons = skillsDataConfig.items
                       data-category={category}
                     >
                       <!-- 悬停装饰效果：主题色渐变染色 -->
-                      <div
-                        class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                      ></div>
+                      <div class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                       <div class="flex items-start gap-3">
                         {skill.icon && (
                           <div
@@ -429,7 +425,9 @@ const allIcons = skillsDataConfig.items
   </div>
 
   <!-- 引用技能页面筛选脚本 -->
-  <script is:inline src="/js/skills-page-handler.js"></script>
+  <script>
+    import("../scripts/skills-page-handler");
+  </script>
 </MainGridLayout>
 
 <style>

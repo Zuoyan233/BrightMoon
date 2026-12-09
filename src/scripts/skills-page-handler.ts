@@ -4,7 +4,7 @@
 (() => {
 	// 初始化筛选功能
 	function initSkillsFilter() {
-		const filterBtns = document.querySelectorAll(
+		const filterBtns = document.querySelectorAll<HTMLElement>(
 			"#skills-filter-tabs .filter-tag",
 		);
 		if (filterBtns.length === 0) {
@@ -91,7 +91,7 @@
 	}
 
 	// 页面初始化
-	function initSkillsPage() {
+	const initSkillsPage = (() => {
 		if (initSkillsFilter()) {
 			loadIcons();
 			return;
@@ -104,7 +104,7 @@
 			initSkillsPage.retryCount++;
 			setTimeout(initSkillsPage, 100);
 		}
-	}
+	}) as (() => void) & { retryCount?: number };
 
 	// DOM 就绪时执行（脚本位于页面底部，通常直接执行）
 	if (document.readyState === "loading") {
@@ -112,4 +112,15 @@
 	} else {
 		initSkillsPage();
 	}
+
+	document.addEventListener("astro:page-load", () => {
+		initSkillsPage.retryCount = 0;
+		initSkillsPage();
+	});
+	document.addEventListener("swup:page:view", () => {
+		initSkillsPage.retryCount = 0;
+		initSkillsPage();
+	});
 })();
+
+export {};

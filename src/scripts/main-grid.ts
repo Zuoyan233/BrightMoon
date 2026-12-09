@@ -2,14 +2,36 @@
  * 主网格布局脚本
  */
 
-// 从 Layout.astro 的 js-icon-store 读取构建期内联的图标 SVG
-function getStoredIcon(id) {
+export {};
+
+interface MainGridConfig {
+	navbarTransparentMode: string;
+	defaultWallpaperMode: string;
+	defaultBannerPosition: string;
+	defaultPostListLayout: string;
+	BANNER_HEIGHT: number;
+	BANNER_HEIGHT_FULLSCREEN: number;
+	responsiveTocModes: Record<string, string>;
+}
+
+interface HomepageSuggestion {
+	iconSvg?: string;
+	suggestionLabel?: string;
+	href?: string;
+	label?: string;
+}
+
+// 获取存储的图标
+function getStoredIcon(id: string): string {
 	return document.getElementById(id)?.innerHTML ?? "";
 }
 
+// 初始化布局
 const configEl = document.documentElement;
 const configStr = configEl.dataset.mainGridConfig;
-const config = configStr ? JSON.parse(configStr) : {};
+const config: MainGridConfig = configStr
+	? (JSON.parse(configStr) as MainGridConfig)
+	: ({} as MainGridConfig);
 const {
 	navbarTransparentMode,
 	defaultWallpaperMode,
@@ -20,7 +42,7 @@ const {
 	responsiveTocModes,
 } = config;
 
-// 初始化半透明滚动检测函数（如果不存在）
+// 初始化半透明导航栏
 if (typeof window.initSemifullScrollDetection !== "function") {
 	window.initSemifullScrollDetection = () => {
 		const navbar = document.getElementById("navbar");
@@ -36,11 +58,11 @@ if (typeof window.initSemifullScrollDetection !== "function") {
 		};
 
 		window.addEventListener("scroll", handleScroll);
-		handleScroll(); // 立即执行一次
+		handleScroll();
 	};
 }
 
-// TOC 响应式控制函数
+// 更新 TOC 显示
 function updateTOCDisplay() {
 	const width = window.innerWidth;
 	let deviceType = "desktop";
@@ -53,18 +75,16 @@ function updateTOCDisplay() {
 
 	const currentMode = responsiveTocModes[deviceType];
 
-	// 获取左侧边栏中的 TOC widget
 	const tocWidget = document.querySelector(
 		'widget-layout[data-id="toc-widget"]',
-	);
-	// 移动端始终使用 float 模式
+	) as HTMLElement | null;
 	if (deviceType === "mobile") {
-		// 显示浮动 TOC
-		const floatingTOC = document.querySelector(".floating-toc-wrapper");
+		const floatingTOC = document.querySelector(
+			".floating-toc-wrapper",
+		) as HTMLElement | null;
 		if (floatingTOC) {
 			floatingTOC.style.display = "";
 		}
-		// 隐藏侧边栏 TOC widget
 		if (tocWidget) {
 			tocWidget.dataset.hiddenByToc = "true";
 			tocWidget.style.display = "none";
@@ -72,18 +92,17 @@ function updateTOCDisplay() {
 		return;
 	}
 
-	// 平板端根据配置决定模式
 	if (deviceType === "tablet") {
 		document.body.setAttribute("data-toc-mode", currentMode);
 
 		if (currentMode === "sidebar") {
-			// 平板端 sidebar 模式：隐藏浮动 TOC，显示侧边栏 TOC
-			const floatingTOC = document.querySelector(".floating-toc-wrapper");
+			const floatingTOC = document.querySelector(
+				".floating-toc-wrapper",
+			) as HTMLElement | null;
 			if (floatingTOC) {
 				floatingTOC.style.display = "none";
 			}
 			if (tocWidget) {
-				// 检查当前页面是否为文章页（只有文章页才显示侧边栏 TOC）
 				const isPostPage =
 					window.location.pathname.includes("/posts/") ||
 					document.querySelector(".custom-md, .markdown-content") !== null;
@@ -93,14 +112,14 @@ function updateTOCDisplay() {
 						tocWidget.style.display = "";
 					}
 				} else {
-					// 非文章页确保 TOC 隐藏
 					tocWidget.style.display = "none";
 					tocWidget.dataset.hiddenByToc = "false";
 				}
 			}
 		} else {
-			// 平板端 float 模式：显示浮动 TOC，隐藏侧边栏 TOC
-			const floatingTOC = document.querySelector(".floating-toc-wrapper");
+			const floatingTOC = document.querySelector(
+				".floating-toc-wrapper",
+			) as HTMLElement | null;
 			if (floatingTOC) {
 				floatingTOC.style.display = "";
 			}
@@ -118,12 +137,12 @@ function updateTOCDisplay() {
 		return;
 	}
 
-	// 桌面端逻辑
 	document.body.setAttribute("data-toc-mode", currentMode);
 
 	if (currentMode === "float") {
-		// 桌面端 float 模式：显示浮动 TOC，隐藏侧边栏 TOC
-		const floatingTOC = document.querySelector(".floating-toc-wrapper");
+		const floatingTOC = document.querySelector(
+			".floating-toc-wrapper",
+		) as HTMLElement | null;
 		if (floatingTOC) {
 			floatingTOC.style.display = "";
 		}
@@ -132,26 +151,22 @@ function updateTOCDisplay() {
 			tocWidget.style.display = "none";
 		}
 	} else {
-		// 桌面端 sidebar 模式：隐藏浮动 TOC，显示侧边栏 TOC
-		const floatingTOC = document.querySelector(".floating-toc-wrapper");
+		const floatingTOC = document.querySelector(
+			".floating-toc-wrapper",
+		) as HTMLElement | null;
 		if (floatingTOC) {
 			floatingTOC.style.display = "none";
 		}
 		if (tocWidget) {
-			// 检查当前页面是否为文章页（只有文章页才显示侧边栏 TOC）
 			const isPostPage =
 				window.location.pathname.includes("/posts/") ||
 				document.querySelector(".custom-md, .markdown-content") !== null;
 			if (isPostPage) {
-				// 仅在 TOC 被本函数隐藏时才恢复显示，避免覆盖 TOC 组件自身的隐藏逻辑
 				if (tocWidget.dataset.hiddenByToc === "true") {
 					tocWidget.dataset.hiddenByToc = "";
 					tocWidget.style.display = "";
 				}
-				// 如果 TOC 还没加载完成，让它自然显示（TOC 组件加载后会自行决定是否隐藏）
-				// 如果 TOC 已加载且无内容，TOC 组件已将 widget-layout 隐藏，不需要额外处理
 			} else {
-				// 非文章页确保 TOC 隐藏
 				tocWidget.style.display = "none";
 				tocWidget.dataset.hiddenByToc = "false";
 			}
@@ -165,16 +180,16 @@ function updateTOCDisplay() {
 	}
 }
 
-// 监听窗口大小变化（防抖处理）
-let resizeTimeout;
+// 监听窗口大小变化
+let resizeTimeout: number | undefined;
 window.addEventListener("resize", () => {
 	clearTimeout(resizeTimeout);
-	resizeTimeout = setTimeout(() => {
+	resizeTimeout = window.setTimeout(() => {
 		requestAnimationFrame(updateTOCDisplay);
 	}, 150);
 });
 
-// 判断是否为主页或分页首页（如 /2/、/3/ 等纯数字段路径）
+// 检查是否为首页或分页首页
 function isHomeOrPaginatedHome() {
 	const p = window.location.pathname;
 	if (p === "/" || p === "") return true;
@@ -182,8 +197,7 @@ function isHomeOrPaginatedHome() {
 	return /^\d+$/.test(cleaned);
 }
 
-// 全屏横幅模式下自动滚动到主内容区域
-// isNavigation: 是否为页面切换（Swup），初始加载第一页不需要定位，切换回第一页需要定位
+// 检查是否需要滚动到主面板
 function scrollToMainPanelIfNeeded(isNavigation = false) {
 	if (window.innerWidth < 1280) return;
 
@@ -198,7 +212,7 @@ function scrollToMainPanelIfNeeded(isNavigation = false) {
 
 	const mainPanel = document.querySelector(
 		".absolute.w-full.z-30.pointer-events-none",
-	);
+	) as HTMLElement | null;
 	if (!mainPanel) return;
 
 	const targetY = Math.max(0, mainPanel.offsetTop - 60);
@@ -207,7 +221,7 @@ function scrollToMainPanelIfNeeded(isNavigation = false) {
 	}
 }
 
-// 全屏横幅模式下，页面切换后可靠地滚动到主内容区域
+// 检查是否需要滚动到主面板，确保滚动到正确位置
 function scrollToMainPanelReliably() {
 	if (window.innerWidth < 1280) return;
 
@@ -223,7 +237,7 @@ function scrollToMainPanelReliably() {
 	function attemptScroll() {
 		const mainPanel = document.querySelector(
 			".absolute.w-full.z-30.pointer-events-none",
-		);
+		) as HTMLElement | null;
 		if (!mainPanel) {
 			retryCount++;
 			if (retryCount < maxRetries) {
@@ -256,13 +270,12 @@ function scrollToMainPanelReliably() {
 	setTimeout(attemptScroll, 150);
 }
 
-// 统一处理 Swup 页面切换
+// 处理页面视图切换
 const handleSwupPageView = () => {
 	applyWallpaperMode();
 
 	scrollToMainPanelReliably();
 
-	// 延迟更新 TOC 显示，等待新页面内容渲染完成
 	setTimeout(() => {
 		updateTOCDisplay();
 	}, 150);
@@ -274,7 +287,9 @@ const handleSwupPageView = () => {
 			const currentLayout = savedLayout || defaultPostListLayout;
 			mainGrid.setAttribute("data-layout-mode", currentLayout);
 
-			const rightSidebar = document.querySelector(".right-sidebar-container");
+			const rightSidebar = document.querySelector(
+				".right-sidebar-container",
+			) as HTMLElement | null;
 			if (rightSidebar) {
 				if (currentLayout === "grid") {
 					rightSidebar.classList.add("hidden-in-grid-mode");
@@ -288,7 +303,6 @@ const handleSwupPageView = () => {
 			}
 		}
 
-		// Swup 切换时重新随机选取主页/分页首页推荐项
 		if (isHomeOrPaginatedHome()) {
 			if (typeof window.injectHomepageSuggestion === "function") {
 				window.injectHomepageSuggestion();
@@ -297,26 +311,26 @@ const handleSwupPageView = () => {
 	});
 };
 
+// 监听页面视图切换
 document.addEventListener("swup:page:view", handleSwupPageView);
 
-// 初始化 TOC 显示
+// 更新 TOC 显示
 updateTOCDisplay();
 
-// 监听 TOC 加载完成事件，更新显示状态
+// 监听 TOC 加载和卸载事件
 document.addEventListener("toc:loaded", updateTOCDisplay);
 document.addEventListener("toc:unloaded", updateTOCDisplay);
 
-// 监听壁纸模式切换
+// 监听壁纸模式变化事件
 window.addEventListener("wallpaper-mode-change", updateTOCDisplay);
 
-// 主页推荐项随机选取函数（供初始加载和 Swup 切换共用）
+// 注入首页建议
 window.injectHomepageSuggestion = () => {
-	// 只在主页或分页首页执行
 	if (!isHomeOrPaginatedHome()) return;
 
-	var dataScript = document.getElementById("homepage-suggestion-data");
+	const dataScript = document.getElementById("homepage-suggestion-data");
 	if (!dataScript) return;
-	var candidates;
+	let candidates: HomepageSuggestion[];
 	try {
 		candidates = JSON.parse(dataScript.textContent || "[]");
 	} catch (_e) {
@@ -324,38 +338,34 @@ window.injectHomepageSuggestion = () => {
 	}
 	if (!candidates || candidates.length === 0) return;
 
-	// 移除之前动态插入的推荐项（保留面包屑容器中除了首页按钮和分隔符之外的内容）
-	var breadcrumbContainer = document.querySelector(".breadcrumb-container");
+	const breadcrumbContainer = document.querySelector(".breadcrumb-container");
 	if (!breadcrumbContainer) return;
 
-	// 移除所有动态插入的推荐项（标记为 data-dynamic-suggestion 的元素）
-	var existingSuggestions = breadcrumbContainer.querySelectorAll(
+	const existingSuggestions = breadcrumbContainer.querySelectorAll(
 		"[data-dynamic-suggestion]",
 	);
 	existingSuggestions.forEach((el) => {
 		el.remove();
 	});
 
-	// 随机选取一个
-	var chosen = candidates[Math.floor(Math.random() * candidates.length)];
+	const chosen = candidates[Math.floor(Math.random() * candidates.length)];
 	if (!chosen) return;
 
-	// 渲染图标：使用构建期预渲染的静态 SVG
-	var iconHtml = chosen.iconSvg
+	const iconHtml = chosen.iconSvg
 		? '<span class="flex items-center justify-center w-8 h-8 mr-2 rounded-lg bg-(--btn-plain-bg-hover) group-hover:bg-(--primary) transition-colors duration-300">' +
 			chosen.iconSvg +
 			"</span>"
 		: "";
 
-	var suggestionHtml = chosen.suggestionLabel
+	const suggestionHtml = chosen.suggestionLabel
 		? '<span class="suggestion-prefix shrink-0">' +
 			chosen.suggestionLabel +
 			'</span><span class="shrink-0">: </span>'
 		: "";
 
-	var href = chosen.href || "#";
+	const href = chosen.href || "#";
 
-	var itemHtml =
+	const itemHtml =
 		'<div data-dynamic-suggestion class="flex items-center text-(--primary) opacity-50 shrink-0">' +
 		getStoredIcon("js-icon-chevron-grid") +
 		"</div>" +
@@ -376,21 +386,19 @@ window.injectHomepageSuggestion = () => {
 	breadcrumbContainer.insertAdjacentHTML("beforeend", itemHtml);
 };
 
-// 立即执行，在页面渲染前应用壁纸模式、导航栏透明模式和布局模式，避免闪烁
+// 应用壁纸模式
 (() => {
-	var wallpaperMode =
+	const wallpaperMode =
 		localStorage.getItem("wallpaperMode") || defaultWallpaperMode;
-	var body = document.body;
+	const body = document.body;
 
-	// 立即应用导航栏透明模式（优先 localStorage，其次 config）
-	var navbarMode =
+	const navbarMode =
 		localStorage.getItem("navbarTransparentMode") || navbarTransparentMode;
-	var navbar = document.getElementById("navbar");
+	const navbar = document.getElementById("navbar");
 	if (navbar) {
 		navbar.setAttribute("data-transparent-mode", navbarMode);
 	}
 
-	// 立即应用 body 类，确保首次渲染就是正确的状态
 	switch (wallpaperMode) {
 		case "banner":
 			body.classList.add("enable-banner");
@@ -418,26 +426,21 @@ window.injectHomepageSuggestion = () => {
 			break;
 	}
 
-	// 立即调整主内容区域位置和布局模式（避免闪烁和位置错误）
-	// 使用 requestAnimationFrame 确保 DOM 准备好
+	// 调整主内容位置
 	requestAnimationFrame(() => {
 		const mainContent = document.querySelector(
 			".absolute.w-full.z-30.pointer-events-none",
-		);
+		) as HTMLElement | null;
 		if (mainContent) {
 			if (wallpaperMode === "banner") {
-				// 让主内容区域从banner顶部开始，这样波浪线会自然覆盖内容上部
 				mainContent.style.top = `${BANNER_HEIGHT}vh`;
 			} else if (wallpaperMode === "fullscreen-banner") {
-				// 全屏横幅模式：主内容区域从 banner 底部开始
 				mainContent.style.top = `${BANNER_HEIGHT_FULLSCREEN}vh`;
 			} else {
-				// fullscreen 或 none 模式
 				mainContent.style.top = "5.5rem";
 			}
 		}
 
-		// 非 banner / 非全屏横幅模式时隐藏图片来源文本
 		const bannerCredit = document.getElementById("banner-credit");
 		if (
 			bannerCredit &&
@@ -447,15 +450,15 @@ window.injectHomepageSuggestion = () => {
 			bannerCredit.style.display = "none";
 		}
 
-		// 立即应用布局模式，避免闪烁
 		const mainGrid = document.getElementById("main-grid");
 		if (mainGrid) {
 			const savedLayout = localStorage.getItem("postListLayout");
 			const currentLayout = savedLayout || defaultPostListLayout;
 			mainGrid.setAttribute("data-layout-mode", currentLayout);
 
-			// 根据布局模式显示或隐藏右侧边栏（仅桌面端隐藏，平板和移动端不隐藏）
-			const rightSidebar = document.querySelector(".right-sidebar-container");
+			const rightSidebar = document.querySelector(
+				".right-sidebar-container",
+			) as HTMLElement | null;
 			if (rightSidebar) {
 				if (currentLayout === "grid") {
 					rightSidebar.classList.add("hidden-in-grid-mode");
@@ -468,7 +471,6 @@ window.injectHomepageSuggestion = () => {
 				}
 			}
 
-			// 同时更新文章列表容器的CSS类
 			const postListContainer = document.getElementById("post-list-container");
 			if (postListContainer) {
 				postListContainer.classList.remove("list-mode", "grid-mode");
@@ -497,7 +499,7 @@ window.injectHomepageSuggestion = () => {
 	});
 })();
 
-// 在 DOM 加载后执行
+// 监听 DOM 加载完成事件
 if (document.readyState === "loading") {
 	document.addEventListener("DOMContentLoaded", () => {
 		applyWallpaperMode();
@@ -508,21 +510,23 @@ if (document.readyState === "loading") {
 	setTimeout(scrollToMainPanelIfNeeded, 100);
 }
 
-// 应用壁纸模式：根据 localStorage 中的配置应用对应的类名
+// 应用壁纸模式
 function applyWallpaperMode() {
-	var wallpaperMode =
+	const wallpaperMode =
 		localStorage.getItem("wallpaperMode") || defaultWallpaperMode;
-	var bannerWrapper = document.getElementById("banner-wrapper");
-	var fullscreenWallpaper = document.querySelector(
+	const bannerWrapper = document.getElementById(
+		"banner-wrapper",
+	) as HTMLElement | null;
+	const fullscreenWallpaper = document.querySelector(
 		"[data-fullscreen-wallpaper]",
 	);
-	var navbar = document.getElementById("navbar");
-	var body = document.body;
-	var mainContent = document.querySelector(
+	const navbar = document.getElementById("navbar");
+	const body = document.body;
+	const mainContent = document.querySelector(
 		".absolute.w-full.z-30.pointer-events-none",
-	);
-	var bannerCredit = document.getElementById("banner-credit");
-	var userNavbarMode;
+	) as HTMLElement | null;
+	const bannerCredit = document.getElementById("banner-credit");
+	let userNavbarMode: string;
 
 	if (mainContent) {
 		mainContent.classList.remove("no-banner-layout");
@@ -647,13 +651,13 @@ function applyWallpaperMode() {
 			break;
 	}
 
-	// 控制 banner 主副标题 overlay：需同时满足 homeTextEnabled 开关开启，且全屏横幅模式或首页时显示
-	var homeTextEnabled = (() => {
-		var configCarrier = document.getElementById("config-carrier");
+	// 检查首页文本是否启用
+	const homeTextEnabled = (() => {
+		const configCarrier = document.getElementById("config-carrier");
 		if (configCarrier && configCarrier.dataset.appearanceFixed === "true") {
 			return configCarrier.dataset.homeTextAvailable === "true";
 		}
-		var stored = localStorage.getItem("homeTextEnabled");
+		const stored = localStorage.getItem("homeTextEnabled");
 		if (stored !== null) {
 			return stored === "true";
 		}
@@ -675,22 +679,21 @@ function applyWallpaperMode() {
 	}
 }
 
-// 监听壁纸模式变化，立即应用（不重载页面）
+// 监听壁纸模式变化事件
 window.addEventListener("wallpaper-mode-change", (_event) => {
 	applyWallpaperMode();
 });
 
-// 动态应用横幅位置
-function applyBannerPosition(position) {
-	var bannerWrapper = document.getElementById("banner-wrapper");
+// 应用 banner 位置
+function applyBannerPosition(position: string) {
+	const bannerWrapper = document.getElementById("banner-wrapper");
 	if (!bannerWrapper) return;
-	var images = bannerWrapper.querySelectorAll("img");
+	const images = bannerWrapper.querySelectorAll("img");
 	images.forEach((img) => {
 		img.style.objectPosition = position;
 	});
-	// 更新 bannerOffset CSS 变量
-	var BANNER_HEIGHT_EXTEND = 30;
-	var offsets = {
+	const BANNER_HEIGHT_EXTEND = 30;
+	const offsets: Record<string, string> = {
 		top: `${BANNER_HEIGHT_EXTEND}vh`,
 		center: `${BANNER_HEIGHT_EXTEND / 2}vh`,
 		bottom: "0",
@@ -701,36 +704,35 @@ function applyBannerPosition(position) {
 	);
 }
 
-// 初始应用横幅位置
+// 监听 banner 位置变化事件
 (() => {
-	var storedBannerPosition = localStorage.getItem("bannerPosition");
-	var bannerPosition = storedBannerPosition || defaultBannerPosition;
+	const storedBannerPosition = localStorage.getItem("bannerPosition");
+	const bannerPosition = storedBannerPosition || defaultBannerPosition;
 	applyBannerPosition(bannerPosition);
 })();
 
-// 监听横幅位置变化
-window.addEventListener("banner-position-change", (event) => {
-	if (event?.detail?.position) {
-		applyBannerPosition(event.detail.position);
+// 监听 banner 位置变化事件
+window.addEventListener("banner-position-change", (event: Event) => {
+	const detail = (event as CustomEvent<{ position?: string }>).detail;
+	if (detail?.position) {
+		applyBannerPosition(detail.position);
 	}
 });
 
-// 监听导航栏透明模式变化，立即应用
-window.addEventListener("navbar-transparent-mode-change", (event) => {
-	var mode;
-	var navbar;
-	if (event?.detail?.mode) {
-		mode = event.detail.mode;
+// 监听导航栏透明模式变化事件
+window.addEventListener("navbar-transparent-mode-change", (event: Event) => {
+	const detail = (event as CustomEvent<{ mode?: string }>).detail;
+	let mode: string | undefined;
+	let navbar: HTMLElement | null;
+	if (detail?.mode) {
+		mode = detail.mode;
 		navbar = document.getElementById("navbar");
 		if (navbar) {
-			// 先将之前的所有动态设置清理
 			navbar.removeAttribute("data-dynamic-transparent");
 			navbar.setAttribute("data-transparent-mode", mode);
-			// 如果是 semifull 模式，重新初始化滚动检测
 			if (mode === "semifull" && window.initSemifullScrollDetection) {
 				window.initSemifullScrollDetection();
 			}
-			// 如果是其他模式，清除 .scrolled 类
 			if (mode !== "semifull") {
 				navbar.classList.remove("scrolled");
 			}
@@ -738,19 +740,16 @@ window.addEventListener("navbar-transparent-mode-change", (event) => {
 	}
 });
 
-// 支持 Swup 页面过渡 - 在内容替换之前就应用布局，避免闪烁
+// 监听 Swup 布局同步事件
 function setupSwupLayoutSync() {
 	if (typeof window !== "undefined" && window.swup) {
-		// 关键：在 content:replace 之前（animation:out:start）就准备好布局状态
 		window.swup.hooks.on("animation:out:start", () => {
-			// 保存当前布局状态，以便在新页面中立即应用
 			const savedLayout = localStorage.getItem("postListLayout");
 			if (savedLayout) {
 				window.__pendingLayoutMode = savedLayout;
 			}
 		});
 
-		// 在内容替换后立即应用布局，不等待其他脚本
 		window.swup.hooks.on("content:replace", () => {
 			const mainGrid = document.getElementById("main-grid");
 			if (mainGrid) {
@@ -760,7 +759,9 @@ function setupSwupLayoutSync() {
 					defaultPostListLayout;
 				mainGrid.setAttribute("data-layout-mode", currentLayout);
 
-				const rightSidebar = document.querySelector(".right-sidebar-container");
+				const rightSidebar = document.querySelector(
+					".right-sidebar-container",
+				) as HTMLElement | null;
 				if (rightSidebar) {
 					if (currentLayout === "grid") {
 						rightSidebar.classList.add("hidden-in-grid-mode");
@@ -773,12 +774,10 @@ function setupSwupLayoutSync() {
 					}
 				}
 
-				// 关键：同时更新文章列表容器的CSS类
 				const postListContainer = document.getElementById(
 					"post-list-container",
 				);
 				if (postListContainer) {
-					// 移除现有布局类
 					postListContainer.classList.remove("list-mode", "grid-mode");
 
 					if (currentLayout === "grid") {
@@ -802,7 +801,6 @@ function setupSwupLayoutSync() {
 					}
 				}
 
-				// 清除临时状态
 				delete window.__pendingLayoutMode;
 			}
 		});
@@ -812,7 +810,7 @@ function setupSwupLayoutSync() {
 	return false;
 }
 
-// 尝试立即设置，如果失败则延迟重试
+// 监听 Swup 布局同步事件
 if (!setupSwupLayoutSync()) {
 	const checkSwup = setInterval(() => {
 		if (setupSwupLayoutSync()) {
@@ -825,7 +823,7 @@ if (!setupSwupLayoutSync()) {
 	}, 2000);
 }
 
-// 在页面完全加载后，再次确认布局模式是否正确
+// 监听 DOM 加载完成事件
 if (document.readyState === "loading") {
 	document.addEventListener("DOMContentLoaded", () => {
 		const mainGrid = document.getElementById("main-grid");
@@ -835,7 +833,9 @@ if (document.readyState === "loading") {
 			mainGrid.setAttribute("data-layout-mode", currentLayout);
 
 			if (currentLayout === "grid") {
-				const rightSidebar = document.querySelector(".right-sidebar-container");
+				const rightSidebar = document.querySelector(
+					".right-sidebar-container",
+				) as HTMLElement | null;
 				if (rightSidebar) {
 					rightSidebar.classList.add("hidden-in-grid-mode");
 					if (window.innerWidth >= 1280) {
@@ -846,44 +846,3 @@ if (document.readyState === "loading") {
 		}
 	});
 }
-
-// Feed 页面复制链接按钮 — 使用事件委托，确保 Swup 页面切换后仍然有效
-document.addEventListener("click", (e) => {
-	const btn = e.target.closest("[data-copy-feed]");
-	if (!btn) return;
-
-	const url = btn.getAttribute("data-url");
-	if (!url) return;
-
-	const copyIcon = btn.querySelector(".copy-icon");
-	const checkIcon = btn.querySelector(".check-icon");
-
-	const showIcon = (target) => {
-		if (copyIcon)
-			copyIcon.style.display = target === "check" ? "none" : "block";
-		if (checkIcon)
-			checkIcon.style.display = target === "check" ? "block" : "none";
-	};
-
-	navigator.clipboard
-		.writeText(url)
-		.then(() => {
-			showIcon("check");
-			btn.style.cssText =
-				"background-color: var(--success-color, #10b981) !important; color: #ffffff !important; border-color: transparent; box-shadow: none;";
-
-			setTimeout(() => {
-				showIcon("copy");
-				btn.style.cssText = "";
-			}, 2000);
-		})
-		.catch((err) => {
-			console.error("Copy failed:", err);
-			btn.style.cssText =
-				"background-color: var(--error-color, #ef4444) !important; color: #ffffff !important; border-color: transparent; box-shadow: none;";
-
-			setTimeout(() => {
-				btn.style.cssText = "";
-			}, 2000);
-		});
-});

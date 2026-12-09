@@ -4,7 +4,7 @@
 (() => {
 	// 初始化筛选功能
 	function initTimelineFilter() {
-		const filterBtns = document.querySelectorAll(
+		const filterBtns = document.querySelectorAll<HTMLElement>(
 			"#timeline-filter-tabs .filter-tag",
 		);
 		if (filterBtns.length === 0) {
@@ -58,7 +58,7 @@
 	}
 
 	// 页面初始化
-	function initTimelinePage() {
+	const initTimelinePage = (() => {
 		if (initTimelineFilter()) {
 			loadIcons();
 			return;
@@ -71,7 +71,7 @@
 			initTimelinePage.retryCount++;
 			setTimeout(initTimelinePage, 100);
 		}
-	}
+	}) as (() => void) & { retryCount?: number };
 
 	// DOM 就绪时执行（脚本位于页面底部，通常直接执行）
 	if (document.readyState === "loading") {
@@ -79,4 +79,15 @@
 	} else {
 		initTimelinePage();
 	}
+
+	document.addEventListener("astro:page-load", () => {
+		initTimelinePage.retryCount = 0;
+		initTimelinePage();
+	});
+	document.addEventListener("swup:page:view", () => {
+		initTimelinePage.retryCount = 0;
+		initTimelinePage();
+	});
 })();
+
+export {};

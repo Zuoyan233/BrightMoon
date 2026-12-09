@@ -2,18 +2,40 @@
  * 主题切换综合性能优化器
  */
 
+// 隐藏元素接口
+interface HiddenElement {
+	element: HTMLElement;
+	originalVisibility: string;
+}
+
+// 合成元素接口
+interface CompositedElement {
+	element: HTMLElement;
+	original: string;
+}
+
+// 主题优化器类
 class ThemeOptimizer {
+	visibleBlocks: Set<Element>;
+	pendingThemeUpdate: string | null;
+	codeBlockObserver: IntersectionObserver | null;
+	hideCodeBlocksDuringTransition: boolean;
+	isOptimizing: boolean;
+	heavySelectors: string[];
+	tempStyleSheet: HTMLStyleElement | null = null;
+	useViewTransition = false;
+	hiddenElements: HiddenElement[] | null = null;
+	compositedElements: CompositedElement[] | null = null;
+
+	// 构造函数
 	constructor() {
-		// 代码块优化相关
 		this.visibleBlocks = new Set();
 		this.pendingThemeUpdate = null;
 		this.codeBlockObserver = null;
 
-		// 从配置中获取是否在主题切换时隐藏代码块的设置
-		this.hideCodeBlocksDuringTransition = true; // 默认值为true
+		this.hideCodeBlocksDuringTransition = true;
 		this.initFromConfig();
 
-		// 性能优化相关
 		this.isOptimizing = false;
 		this.heavySelectors = [
 			".float-panel",
@@ -30,47 +52,31 @@ class ThemeOptimizer {
 		this.init();
 	}
 
+	// 初始化主题优化器
 	init() {
-		// 从配置中初始化
 		this.initFromConfig();
-
-		// 初始化代码块优化
 		this.initCodeBlockOptimization();
-
-		// 初始化主题切换拦截
 		this.interceptThemeSwitch();
-
-		// 应用代码块过渡行为设置
 		this.applyCodeBlockTransitionBehavior();
-
-		// 设置 Swup 钩子以确保在页面切换时重新初始化
 		this.setupSwupHooks();
 
-		// 通知其他组件主题优化器已准备就绪
 		document.dispatchEvent(new CustomEvent("themeOptimizerReady"));
 	}
 
-	// Swup 钩子设置 - 确保在页面切换时重新初始化代码块优化器
-
+	// 设置 Swup 钩子
 	setupSwupHooks() {
-		// 设置 Swup 钩子的函数
 		const setupHooks = () => {
 			if (window.swup) {
-				// 监听 page:view 事件
 				window.swup.hooks.on("page:view", () => {
-					// 页面切换后重新初始化代码块优化
 					setTimeout(() => {
 						this.observeCodeBlocks();
 						this.applyCodeBlockTransitionBehavior();
 					}, 100);
 				});
 
-				// 监听 content:replace 事件（更早触发）
 				window.swup.hooks.on("content:replace", () => {
-					// 内容替换时也重新应用代码块过渡行为
 					setTimeout(() => {
 						this.applyCodeBlockTransitionBehavior();
-						// 确保主题切换样式正确应用
 						this.forceApplyThemeTransitionStyles();
 					}, 50);
 				});
@@ -80,38 +86,33 @@ class ThemeOptimizer {
 			return false;
 		};
 
-		// 尝试立即设置 Swup 钩子
 		if (!setupHooks()) {
-			// 如果 Swup 尚未初始化，等待它加载
 			document.addEventListener("swup:enable", () => {
 				setupHooks();
 			});
 
-			// 额外的延迟重试机制，确保捕获到 Swup
 			const retryInterval = setInterval(() => {
 				if (setupHooks()) {
 					clearInterval(retryInterval);
 				}
 			}, 100);
 
-			// 最多重试 20 次（2 秒）
 			setTimeout(() => {
 				clearInterval(retryInterval);
 			}, 2000);
 		}
 	}
 
+	// 强制应用主题过渡样式
 	forceApplyThemeTransitionStyles() {
-		// 强制应用主题切换样式，确保在页面切换后也能正确工作
-		const codeBlocks = document.querySelectorAll(".expressive-code");
+		const codeBlocks =
+			document.querySelectorAll<HTMLElement>(".expressive-code");
 
-		// 检查当前是否处于主题切换状态
 		const isTransitioning = document.documentElement.classList.contains(
 			"is-theme-transitioning",
 		);
 
 		codeBlocks.forEach((block) => {
-			// 确保代码块有正确的类
 			if (this.hideCodeBlocksDuringTransition) {
 				block.classList.add("hide-during-transition");
 			} else {
@@ -120,7 +121,6 @@ class ThemeOptimizer {
 		});
 
 		if (isTransitioning) {
-			// 仅在主题切换期间强制回流一次（批量），确保样式立即生效
 			if (codeBlocks.length > 0) {
 				void codeBlocks[0].parentElement?.offsetHeight;
 			}
@@ -131,7 +131,6 @@ class ThemeOptimizer {
 				}
 			});
 		} else {
-			// 不在切换状态：跳过强制回流，直接恢复样式
 			codeBlocks.forEach((block) => {
 				block.style.removeProperty("content-visibility");
 				block.style.removeProperty("opacity");
@@ -139,12 +138,9 @@ class ThemeOptimizer {
 		}
 	}
 
-	// ==================== 配置初始化 ====================
-
+	// 从配置中初始化主题优化器
 	initFromConfig() {
 		try {
-			// 尝试从配置中获取设置
-			// 检查是否已经有从配置中传递的设置
 			const configCarrier = document.getElementById("config-carrier");
 			if (
 				configCarrier &&
@@ -154,48 +150,40 @@ class ThemeOptimizer {
 					configCarrier.dataset.hideCodeBlocksDuringTransition === "true";
 			}
 		} catch {
-			this.hideCodeBlocksDuringTransition = true; // 默认启用隐藏
+			this.hideCodeBlocksDuringTransition = true;
 		}
 	}
 
+	// 应用代码块过渡行为
 	applyCodeBlockTransitionBehavior() {
-		// 应用代码块在主题切换期间的行为设置
 		const codeBlocks = document.querySelectorAll(".expressive-code");
 
 		codeBlocks.forEach((block) => {
 			if (this.hideCodeBlocksDuringTransition) {
-				// 默认行为：添加类以便在主题切换时隐藏
 				block.classList.add("hide-during-transition");
 			} else {
-				// 如果配置为不隐藏，移除类
 				block.classList.remove("hide-during-transition");
 			}
 		});
 
-		// 确保临时样式表中的规则与当前设置一致
 		this.updateTempStyleSheet();
 	}
 
+	// 更新临时样式表
 	updateTempStyleSheet() {
-		// 如果临时样式表存在，更新其内容以反映当前设置
 		if (this.tempStyleSheet) {
-			// 获取当前内容
-			let content = this.tempStyleSheet.textContent;
+			let content = this.tempStyleSheet.textContent ?? "";
 
-			// 更新代码块隐藏规则
 			const hideRule = `.is-theme-transitioning .expressive-code {
         content-visibility: hidden !important;
-        /* 避免闪烁 */
         opacity: 0.99;
       }`;
 
 			const showRule = `.is-theme-transitioning .expressive-code:not(.hide-during-transition) {
-        /* 保持代码块可见，但禁用过渡效果 */
         content-visibility: visible !important;
         opacity: 1 !important;
       }`;
 
-			// 检查是否已存在这些规则，如果不存在则添加
 			if (!content.includes(".is-theme-transitioning .expressive-code")) {
 				content += `\n${hideRule}\n${showRule}`;
 				this.tempStyleSheet.textContent = content;
@@ -203,16 +191,13 @@ class ThemeOptimizer {
 		}
 	}
 
-	// ==================== 代码块优化 ====================
-
+	// 初始化代码块优化
 	initCodeBlockOptimization() {
-		// 创建 Intersection Observer 追踪可见代码块
 		this.codeBlockObserver = new IntersectionObserver(
 			(entries) => {
 				entries.forEach((entry) => {
 					if (entry.isIntersecting) {
 						this.visibleBlocks.add(entry.target);
-						// 如果有待处理的主题更新，立即应用
 						if (this.pendingThemeUpdate) {
 							this.applyThemeToBlock(entry.target, this.pendingThemeUpdate);
 						}
@@ -227,13 +212,13 @@ class ThemeOptimizer {
 			},
 		);
 
-		// 观察所有代码块
+		// 初始化时观察所有代码块
 		this.observeCodeBlocks();
 
-		// 监听主题变化
+		// 设置主题切换监听器
 		this.setupThemeListener();
 
-		// 页面变化时重新观察
+		// 监听 Swup 页面视图事件
 		if (window.swup) {
 			window.swup.hooks.on("page:view", () => {
 				setTimeout(() => this.observeCodeBlocks(), 100);
@@ -241,15 +226,15 @@ class ThemeOptimizer {
 		}
 	}
 
+	// 观察所有代码块
 	observeCodeBlocks() {
 		this.visibleBlocks.clear();
 
 		requestAnimationFrame(() => {
 			const codeBlocks = document.querySelectorAll(".expressive-code");
 			codeBlocks.forEach((block) => {
-				this.codeBlockObserver.observe(block);
+				this.codeBlockObserver?.observe(block);
 
-				// 根据配置设置代码块在主题切换时的行为
 				if (this.hideCodeBlocksDuringTransition) {
 					block.classList.add("hide-during-transition");
 				} else {
@@ -259,8 +244,8 @@ class ThemeOptimizer {
 		});
 	}
 
+	// 设置主题切换监听器
 	setupThemeListener() {
-		// 监听 data-theme 属性变化
 		const themeObserver = new MutationObserver((mutations) => {
 			for (const mutation of mutations) {
 				if (
@@ -274,24 +259,26 @@ class ThemeOptimizer {
 			}
 		});
 
+		// 监听主题切换事件
 		themeObserver.observe(document.documentElement, {
 			attributes: true,
 			attributeFilter: ["data-theme"],
 		});
 	}
 
-	handleThemeChange(newTheme) {
+	// 处理主题切换事件
+	handleThemeChange(newTheme: string | null) {
 		this.pendingThemeUpdate = newTheme;
 
 		const visibleBlocksArray = Array.from(this.visibleBlocks);
 
 		if (visibleBlocksArray.length === 0) return;
 
-		// 分批更新可见代码块
 		this.batchUpdateBlocks(visibleBlocksArray, newTheme);
 	}
 
-	batchUpdateBlocks(blocks, theme) {
+	// 批量更新代码块主题
+	batchUpdateBlocks(blocks: Element[], theme: string | null) {
 		const batchSize = 3;
 		let currentIndex = 0;
 
@@ -314,15 +301,17 @@ class ThemeOptimizer {
 		processBatch();
 	}
 
-	applyThemeToBlock(block, theme) {
-		// 标记该代码块已更新
-		block.dataset.themeUpdated = theme;
+	// 应用主题到代码块
+	applyThemeToBlock(block: Element, theme: string | null) {
+		if (theme !== null) {
+			(block as HTMLElement).dataset.themeUpdated = theme;
+		} else {
+			delete (block as HTMLElement).dataset.themeUpdated;
+		}
 	}
 
-	// 重型元素优化 - 避免在主题切换时显示重型元素
-
+	// 拦截主题切换
 	interceptThemeSwitch() {
-		// 监听 class 变化来拦截主题切换
 		const observer = new MutationObserver((mutations) => {
 			for (const mutation of mutations) {
 				if (
@@ -343,31 +332,28 @@ class ThemeOptimizer {
 			}
 		});
 
+		// 监听主题切换事件
 		observer.observe(document.documentElement, {
 			attributes: true,
 			attributeFilter: ["class"],
 		});
 	}
 
+	// 优化主题切换
 	optimizeThemeSwitch(useViewTransition = false) {
 		this.isOptimizing = true;
 		this.useViewTransition = useViewTransition;
 
-		// 如果使用 View Transitions，不需要额外的优化，让浏览器处理
 		if (useViewTransition) {
 			return;
 		}
 
-		// 1. 临时禁用重型元素动画
 		this.disableHeavyAnimations();
-
-		// 2. 隐藏视口外的重型元素
 		this.hideOffscreenHeavyElements();
-
-		// 3. 强制 GPU 合成层
 		this.forceCompositing();
 	}
 
+	// 禁用重型元素的过渡和动画
 	disableHeavyAnimations() {
 		if (!this.tempStyleSheet) {
 			this.tempStyleSheet = document.createElement("style");
@@ -424,6 +410,7 @@ class ThemeOptimizer {
     `;
 	}
 
+	// 隐藏离屏重型元素
 	hideOffscreenHeavyElements() {
 		const viewportHeight = window.innerHeight;
 		const scrollTop = window.scrollY;
@@ -431,27 +418,27 @@ class ThemeOptimizer {
 		this.hiddenElements = [];
 
 		this.heavySelectors.forEach((selector) => {
-			const elements = document.querySelectorAll(selector);
+			const elements = document.querySelectorAll<HTMLElement>(selector);
 			elements.forEach((element) => {
 				const rect = element.getBoundingClientRect();
 				const elementTop = rect.top + scrollTop;
 				const elementBottom = elementTop + rect.height;
 
-				// 完全在视口外（增加200px边距）
 				if (
 					elementBottom < scrollTop - 200 ||
 					elementTop > scrollTop + viewportHeight + 200
 				) {
 					const originalVisibility = element.style.contentVisibility;
 					element.style.contentVisibility = "hidden";
-					this.hiddenElements.push({ element, originalVisibility });
+					this.hiddenElements?.push({ element, originalVisibility });
 				}
 			});
 		});
 	}
 
+	// 强制合成层
 	forceCompositing() {
-		const criticalElements = document.querySelectorAll(`
+		const criticalElements = document.querySelectorAll<HTMLElement>(`
       .expressive-code,
       .post-card,
       .widget,
@@ -465,29 +452,26 @@ class ThemeOptimizer {
 			element.style.transform = "translateZ(0)";
 			element.style.willChange = "transform";
 
-			this.compositedElements.push({ element, original });
+			this.compositedElements?.push({ element, original });
 		});
 	}
 
+	// 恢复主题切换后的状态
 	restoreAfterThemeSwitch(useViewTransition = false) {
 		this.isOptimizing = false;
 
-		// 如果使用 View Transitions，直接清理即可
 		if (useViewTransition) {
 			this.useViewTransition = false;
 			return;
 		}
 
-		// 延迟恢复，确保主题切换完全完成
 		requestAnimationFrame(() => {
 			requestAnimationFrame(() => {
-				// 移除临时样式表
 				if (this.tempStyleSheet?.parentNode) {
 					this.tempStyleSheet.remove();
 					this.tempStyleSheet = null;
 				}
 
-				// 恢复隐藏的元素
 				if (this.hiddenElements) {
 					this.hiddenElements.forEach(({ element, originalVisibility }) => {
 						element.style.contentVisibility = originalVisibility || "";
@@ -495,7 +479,6 @@ class ThemeOptimizer {
 					this.hiddenElements = null;
 				}
 
-				// 恢复合成层设置
 				if (this.compositedElements) {
 					this.compositedElements.forEach(({ element, original }) => {
 						element.style.transform = original || "";
@@ -507,7 +490,7 @@ class ThemeOptimizer {
 		});
 	}
 
-	// 清理资源
+	// 销毁主题优化器
 	destroy() {
 		if (this.codeBlockObserver) {
 			this.codeBlockObserver.disconnect();
@@ -516,8 +499,8 @@ class ThemeOptimizer {
 	}
 }
 
-// 初始化优化器
+// 创建主题优化器实例
 const themeOptimizer = new ThemeOptimizer();
 
-// 导出到全局（统一API）
+// 暴露主题优化器实例
 window.themeOptimizer = themeOptimizer;

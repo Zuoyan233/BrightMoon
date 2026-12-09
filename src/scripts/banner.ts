@@ -3,23 +3,26 @@
  */
 
 (() => {
-	// 查找 Banner 容器元素
+	// 单图 Banner 容器
 	const container = document.getElementById("banner-single-container");
 	if (!container) return;
 
-	// 解析数据属性中的图片数组
+	// 从数据属性中获取图片列表
 	const desktopImages = JSON.parse(container.dataset.desktopImages || "[]");
 	const mobileImages = JSON.parse(container.dataset.mobileImages || "[]");
 	const position = container.dataset.position || "center";
 
-	// 随机获取图片：从数组中随机选择一个图片，避免重复
-	const getRandomImage = (images, storageKey) => {
+	// 随机选取图片
+	const getRandomImage = (
+		images: string[],
+		storageKey: string,
+	): string | null => {
 		if (Array.isArray(images)) {
 			if (images.length === 0) return null;
 			if (images.length === 1) return images[0];
 
 			const lastIndex = sessionStorage.getItem(storageKey);
-			let newIndex;
+			let newIndex: number;
 
 			do {
 				newIndex = Math.floor(Math.random() * images.length);
@@ -31,11 +34,11 @@
 		return images || null;
 	};
 
-	// 随机获取桌面端和移动端图片
+	// 生成随机图片
 	const desktopSrc = getRandomImage(desktopImages, "banner_desktop_index");
 	const mobileSrc = getRandomImage(mobileImages, "banner_mobile_index");
 
-	// 渲染图片：根据配置位置和图片源创建图片元素
+	// 插入图片到容器
 	if (mobileSrc) {
 		const mobileImg = document.createElement("img");
 		mobileImg.alt = "Mobile banner image of the blog";
@@ -48,7 +51,7 @@
 		container.appendChild(mobileImg);
 	}
 
-	// 渲染桌面端图片：根据配置位置和图片源创建图片元素
+	// 插入桌面图片到容器
 	if (desktopSrc) {
 		const desktopImg = document.createElement("img");
 		desktopImg.id = "banner";

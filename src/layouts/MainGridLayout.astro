@@ -445,88 +445,190 @@ const transparentClass = shouldEnableTransparency
 	: "";
 ---
 
-<Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug}>
+<Layout
+    title={title}
+    banner={banner}
+    description={description}
+    lang={lang}
+    setOGTypeArticle={setOGTypeArticle}
+    postSlug={postSlug}
+>
+    <script>
+        import "../scripts/main-grid";
+    </script>
 
-<script>
-import "../scripts/main-grid.js";
-</script>
+    <!-- 全屏壁纸 - 始终渲染，通过 JS 控制显示隐藏 -->
+    <FullscreenWallpaper config={siteConfig.fullscreenWallpaper} />
 
-<!-- 全屏壁纸 - 始终渲染，通过 JS 控制显示隐藏 -->
-<FullscreenWallpaper config={siteConfig.fullscreenWallpaper} />
+    <!-- 全局图标加载器 -->
+    <IconifyLoader />
 
-<!-- 全局图标加载器 -->
-<IconifyLoader />
-
-<!-- 导航栏 -->
-<slot slot="head" name="head"></slot>
-<div id="top-row" class="z-50 pointer-events-none relative transition-all duration-300 max-w-(--page-width) px-0 md:px-4 mx-auto" class:list={[""]}>
-    <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
-        <Navbar></Navbar>
+    <!-- 导航栏 -->
+    <slot slot="head" name="head" />
+    <div
+        id="top-row"
+        class="z-50 pointer-events-none relative transition-all duration-300 max-w-(--page-width) px-0 md:px-4 mx-auto"
+        class:list={[""]}
+    >
+        <div
+            id="navbar-wrapper"
+            class="pointer-events-auto sticky top-0 transition-all"
+        >
+            <Navbar />
+        </div>
     </div>
-</div>
 
-<!-- Banner - 始终渲染，通过 JS 控制显示隐藏 -->
-<!-- 注意：不要在此加 Tailwind 的 transition/duration 工具类，其属性列表不含 height/top 且会覆盖 Layout.astro 中的统一过渡规则，导致模式切换时高度瞬间跳变 -->
-<div id="banner-wrapper" class={`absolute z-10 w-full overflow-hidden ${mobileNonHomeBannerClass}`} style={`top: -${BANNER_HEIGHT_EXTEND}vh`}>
+    <!-- Banner - 始终渲染，通过 JS 控制显示隐藏 -->
+    <!-- 注意：不要在此加 Tailwind 的 transition/duration 工具类，其属性列表不含 height/top 且会覆盖 Layout.astro 中的统一过渡规则，导致模式切换时高度瞬间跳变 -->
+    <div
+        id="banner-wrapper"
+        class={`absolute z-10 w-full overflow-hidden ${mobileNonHomeBannerClass}`}
+        style={`top: -${BANNER_HEIGHT_EXTEND}vh`}
+    >
+        {siteConfig.banner.carousel?.enable &&
+        ((bannerImages.desktop &&
+            Array.isArray(bannerImages.desktop) &&
+            bannerImages.desktop.length > 1) ||
+            (bannerImages.mobile &&
+                Array.isArray(bannerImages.mobile) &&
+                bannerImages.mobile.length > 1)) ? (
+            <div id="banner-carousel" class="relative h-full w-full">
+                <ul class="carousel-list h-full w-full">
+                    {Math.max(
+                        Array.isArray(bannerImages.desktop)
+                            ? bannerImages.desktop.length
+                            : 0,
+                        Array.isArray(bannerImages.mobile)
+                            ? bannerImages.mobile.length
+                            : 0,
+                    ) &&
+                        Array.from({
+                            length: Math.max(
+                                Array.isArray(bannerImages.desktop)
+                                    ? bannerImages.desktop.length
+                                    : 0,
+                                Array.isArray(bannerImages.mobile)
+                                    ? bannerImages.mobile.length
+                                    : 0,
+                            ),
+                        })
+                            .map((_, index) => {
+                                // 确保至少有一个平台有对应索引的图片
+                                const hasDesktopImage =
+                                    Array.isArray(bannerImages.desktop) &&
+                                    bannerImages.desktop[index];
+                                const hasMobileImage =
+                                    Array.isArray(bannerImages.mobile) &&
+                                    bannerImages.mobile[index];
 
-    {siteConfig.banner.carousel?.enable && ((bannerImages.desktop && Array.isArray(bannerImages.desktop) && bannerImages.desktop.length > 1) || (bannerImages.mobile && Array.isArray(bannerImages.mobile) && bannerImages.mobile.length > 1)) ? (
-        <div id="banner-carousel" class="relative h-full w-full">
-            <ul class="carousel-list h-full w-full">
-                {Math.max(
-                    Array.isArray(bannerImages.desktop) ? bannerImages.desktop.length : 0,
-                    Array.isArray(bannerImages.mobile) ? bannerImages.mobile.length : 0
-                ) && Array.from({ length: Math.max(
-                    Array.isArray(bannerImages.desktop) ? bannerImages.desktop.length : 0,
-                    Array.isArray(bannerImages.mobile) ? bannerImages.mobile.length : 0
-                ) }).map((_, index) => {
-                    // 确保至少有一个平台有对应索引的图片
-                    const hasDesktopImage = Array.isArray(bannerImages.desktop) && bannerImages.desktop[index];
-                    const hasMobileImage = Array.isArray(bannerImages.mobile) && bannerImages.mobile[index];
-                    
-                    // 如果两个平台都没有对应索引的图片，跳过这个轮播项
-                    if (!hasDesktopImage && !hasMobileImage) {
-                        return null;
-                    }
-                    
-                    return (
-                        <li class={`carousel-item absolute inset-0 transition-all duration-300 ${index === 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-110'}`}>
-                            <!-- Mobile: use mobile-specific images -->
-                            {hasMobileImage && (
-                                <ImageWrapper 
-                                    alt={`Mobile banner image ${index + 1}`} 
-                                    class:list={["block md:hidden object-cover h-full w-full transition-transform duration-300 ease-out"]}
-                                    src={Array.isArray(bannerImages.mobile) ? bannerImages.mobile[index] : (typeof bannerImages.mobile === 'string' ? bannerImages.mobile : '')} 
-                                    position={siteConfig.appearance.wallpaperMode.defaultBannerPosition}
-                                    loading={index === 0 ? "eager" : "lazy"}
-                                    fetchpriority={index === 0 ? "high" : undefined}
-                                />
-                            )}
-                            <!-- Desktop/Tablet: use desktop-specific images -->
-                            {hasDesktopImage && (
-                                <ImageWrapper 
-                                    alt={`Desktop banner image ${index + 1}`} 
-                                    class:list={["hidden md:block object-cover h-full w-full transition-transform duration-300 ease-out"]}
-                                    src={Array.isArray(bannerImages.desktop) ? bannerImages.desktop[index] : (typeof bannerImages.desktop === 'string' ? bannerImages.desktop : '')} 
-                                    position={siteConfig.appearance.wallpaperMode.defaultBannerPosition}
-                                    loading={index === 0 ? "eager" : "lazy"}
-                                    fetchpriority={index === 0 ? "high" : undefined}
-                                />
-                            )}
-                        </li>
-                    );
-                }).filter(Boolean)}
-            </ul>
-        </div>
-    ) : (
-        <div id="banner-single-container" class="relative h-full w-full" data-desktop-images={JSON.stringify(bannerImages.desktop)} data-mobile-images={JSON.stringify(bannerImages.mobile)} data-position={siteConfig.appearance.wallpaperMode.defaultBannerPosition}>
-            <script>
-            import "../scripts/banner.js";
-            </script>
-        </div>
-    )}
-    
-    <!-- 首页文字叠加 -->
-    <div id="banner-text-overlay" class={`banner-text-overlay absolute inset-0 z-20 flex items-center justify-center ${!showHomeText ? 'banner-text-hidden' : ''}`}>
+                                // 如果两个平台都没有对应索引的图片，跳过这个轮播项
+                                if (!hasDesktopImage && !hasMobileImage) {
+                                    return null;
+                                }
+
+                                return (
+                                    <li
+                                        class={`carousel-item absolute inset-0 transition-all duration-300 ${index === 0 ? "opacity-100 scale-100" : "opacity-0 scale-110"}`}
+                                    >
+                                        <!-- Mobile: use mobile-specific images -->
+                                        {hasMobileImage && (
+                                            <ImageWrapper
+                                                alt={`Mobile banner image ${index + 1}`}
+                                                class:list={[
+                                                    "block md:hidden object-cover h-full w-full transition-transform duration-300 ease-out",
+                                                ]}
+                                                src={
+                                                    Array.isArray(
+                                                        bannerImages.mobile,
+                                                    )
+                                                        ? bannerImages.mobile[
+                                                              index
+                                                          ]
+                                                        : typeof bannerImages.mobile ===
+                                                            "string"
+                                                          ? bannerImages.mobile
+                                                          : ""
+                                                }
+                                                position={
+                                                    siteConfig.appearance
+                                                        .wallpaperMode
+                                                        .defaultBannerPosition
+                                                }
+                                                loading={
+                                                    index === 0
+                                                        ? "eager"
+                                                        : "lazy"
+                                                }
+                                                fetchpriority={
+                                                    index === 0
+                                                        ? "high"
+                                                        : undefined
+                                                }
+                                            />
+                                        )}
+                                        <!-- Desktop/Tablet: use desktop-specific images -->
+                                        {hasDesktopImage && (
+                                            <ImageWrapper
+                                                alt={`Desktop banner image ${index + 1}`}
+                                                class:list={[
+                                                    "hidden md:block object-cover h-full w-full transition-transform duration-300 ease-out",
+                                                ]}
+                                                src={
+                                                    Array.isArray(
+                                                        bannerImages.desktop,
+                                                    )
+                                                        ? bannerImages.desktop[
+                                                              index
+                                                          ]
+                                                        : typeof bannerImages.desktop ===
+                                                            "string"
+                                                          ? bannerImages.desktop
+                                                          : ""
+                                                }
+                                                position={
+                                                    siteConfig.appearance
+                                                        .wallpaperMode
+                                                        .defaultBannerPosition
+                                                }
+                                                loading={
+                                                    index === 0
+                                                        ? "eager"
+                                                        : "lazy"
+                                                }
+                                                fetchpriority={
+                                                    index === 0
+                                                        ? "high"
+                                                        : undefined
+                                                }
+                                            />
+                                        )}
+                                    </li>
+                                );
+                            })
+                            .filter(Boolean)}
+                </ul>
+            </div>
+        ) : (
+            <div
+                id="banner-single-container"
+                class="relative h-full w-full"
+                data-desktop-images={JSON.stringify(bannerImages.desktop)}
+                data-mobile-images={JSON.stringify(bannerImages.mobile)}
+                data-position={
+                    siteConfig.appearance.wallpaperMode.defaultBannerPosition
+                }
+            >
+                <script>
+                    import "../scripts/banner";
+                </script>
+            </div>
+        )}
+
+        <!-- 首页文字叠加 -->
+        <div
+            id="banner-text-overlay"
+            class={`banner-text-overlay absolute inset-0 z-20 flex items-center justify-center ${!showHomeText ? "banner-text-hidden" : ""}`}
+        >
             <div class="w-4/5 lg:w-3/4 text-center mb-0">
                 <div class="flex flex-col">
                     <h1 class="banner-title text-6xl lg:text-8xl text-white drop-shadow-lg mb-2 lg:mb-4">
@@ -534,238 +636,308 @@ import "../scripts/main-grid.js";
                     </h1>
                     <h2 class="banner-subtitle text-xl lg:text-3xl text-white/90 drop-shadow-md">
                         <span class="inline-block min-h-[1.2em]">
-                            {siteConfig.banner.homeText?.typewriter?.enable && homeTextSubtitle ? (
-                                <TypewriterText 
+                            {siteConfig.banner.homeText?.typewriter?.enable &&
+                            homeTextSubtitle ? (
+                                <TypewriterText
                                     text={homeTextSubtitle}
-                                    speed={siteConfig.banner.homeText.typewriter.speed}
-                                    deleteSpeed={siteConfig.banner.homeText.typewriter.deleteSpeed}
-                                    pauseTime={siteConfig.banner.homeText.typewriter.pauseTime}
+                                    speed={
+                                        siteConfig.banner.homeText.typewriter
+                                            .speed
+                                    }
+                                    deleteSpeed={
+                                        siteConfig.banner.homeText.typewriter
+                                            .deleteSpeed
+                                    }
+                                    pauseTime={
+                                        siteConfig.banner.homeText.typewriter
+                                            .pauseTime
+                                    }
                                 />
+                            ) : Array.isArray(homeTextSubtitle) ? (
+                                homeTextSubtitle[0]
                             ) : (
-                                Array.isArray(homeTextSubtitle) 
-                                    ? homeTextSubtitle[0] 
-                                    : (homeTextSubtitle || "")
+                                homeTextSubtitle || ""
                             )}
                         </span>
                     </h2>
                 </div>
             </div>
         </div>
-    
-    <!-- 水波纹效果 -->
-    {siteConfig.appearance.waves?.enable && (
-        <div class="waves absolute -bottom-px h-[10vh] max-h-37.5 min-h-12.5 w-full md:h-[15vh] {siteConfig.appearance.waves?.performanceMode ? 'waves-performance-mode' : ''}" id="header-waves" style="transform: translateZ(0); will-change: fill;">
-            <svg
-                class="waves"
-                xmlns="http://www.w3.org/2000/svg"
-                xmlns:xlink="http://www.w3.org/1999/xlink"
-                viewBox="0 20 150 32"
-                preserveAspectRatio="none"
-                shape-rendering="auto"
-                style="transform: translateZ(0); backface-visibility: hidden;"
+
+        <!-- 水波纹效果 -->
+        {siteConfig.appearance.waves?.enable && (
+            <div
+                class="waves absolute -bottom-px h-[10vh] max-h-37.5 min-h-12.5 w-full md:h-[15vh] {siteConfig.appearance.waves?.performanceMode ? 'waves-performance-mode' : ''}"
+                id="header-waves"
+                style="transform: translateZ(0); will-change: fill;"
             >
-                <defs>
-                    <path
-                        id="gentle-wave"
-                        d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v48h-352z"
-                    >
-                    </path>
-                </defs>
-                <g class="parallax" style="transform: translateZ(0);">
-                    <use
-                        xlink:href="#gentle-wave"
-                        x="48"
-                        y="0"
-                        class="opacity-25 fill-(--page-bg)"
-                        style="animation-delay: -2s; animation-duration: 7s; will-change: transform;"
-                    ></use>
-                    <use
-                        xlink:href="#gentle-wave"
-                        x="48"
-                        y="3"
-                        class="opacity-50 fill-(--page-bg)"
-                        style="animation-delay: -3s; animation-duration: 10s; will-change: transform;"
-                    ></use>
-                    <use
-                        xlink:href="#gentle-wave"
-                        x="48"
-                        y="5"
-                        class="opacity-75 fill-(--page-bg)"
-                        style="animation-delay: -4s; animation-duration: 13s; will-change: transform;"
-                    ></use>
-                    <use
-                        xlink:href="#gentle-wave"
-                        x="48"
-                        y="7"
-                        class="fill-(--page-bg)"
-                        style="animation-delay: -5s; animation-duration: 20s; will-change: transform;"
-                    ></use>
-                </g>
-            </svg>
-        </div>
-    )}
-    
-
-</div>
-
-<!-- 主内容区域 -->
-<div class={`absolute w-full z-30 pointer-events-none ${mobileNonHomeBannerClass ? 'mobile-main-no-banner' : ''} ${siteConfig.appearance.wallpaperMode.defaultMode === 'none' ? 'no-banner-layout' : ''} ${transparentClass}`} style={`top: ${finalMainPanelTop}`}>
-    <!-- 主内容区域 -->
-    <div class="relative max-w-(--page-width) mx-auto pointer-events-auto">
-        <div id="main-grid" class={`transition duration-700 w-full left-0 right-0 grid ${gridCols} grid-rows-none md:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4 ${!mobileShowSidebar ? 'mobile-no-sidebar' : ''} ${isBothSidebarMode ? 'mobile-both-sidebar' : ''}`}
-             data-layout-mode={defaultPostListLayout}
-        >
-            <!-- 图片来源 -->
-            {hasBannerCredit && <a href={siteConfig.banner.credit.url} id="banner-credit" target="_blank" rel="noopener"
-                                   class:list={["group onload-animation transition-all absolute flex justify-center items-center rounded-full " +
-                                   "px-3 right-4 -top-13 bg-black/60 hover:bg-black/70 h-9", {"hover:pr-9 active:bg-black/80": hasBannerLink}]}
-            >
-                <Icon class="text-white/75 text-[1.25rem] mr-1" name="material-symbols:copyright-outline-rounded" ></Icon>
-                <div class="text-white/75 text-xs">{siteConfig.banner.credit.text}</div>
-                <Icon class:list={["transition absolute text-[oklch(0.75_0.14_var(--hue))] right-4 text-[0.75rem] opacity-0",
-                    {"group-hover:opacity-100": hasBannerLink}]}
-                      name="material-symbols:open-in-new">
-                </Icon>
-            </a>}
-
-
-            {/* 侧边栏和主内容区域容器 */}
-            <div class="contents md:flex md:flex-col md:col-start-1 md:row-start-1 md:gap-0 lg:contents">
-                {(mobileShowSidebar || tabletShowSidebar || desktopShowSidebar) && (
-                    <SideBar class={`${sidebarClass} ${transparentClass}`} headings={headings} isBothSidebarMode={isBothSidebarMode}></SideBar>
-                )}
-                
-                {isBothSidebarMode && hasRightSidebarComponents && (
-                    <div class={`right-sidebar-container ${rightSidebarClass} ${transparentClass}`}>
-                        <RightSideBar headings={headings}></RightSideBar>
-                    </div>
-                )}
+                <svg
+                    class="waves"
+                    xmlns="http://www.w3.org/2000/svg"
+                    xmlns:xlink="http://www.w3.org/1999/xlink"
+                    viewBox="0 20 150 32"
+                    preserveAspectRatio="none"
+                    shape-rendering="auto"
+                    style="transform: translateZ(0); backface-visibility: hidden;"
+                >
+                    <defs>
+                        <path
+                            id="gentle-wave"
+                            d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v48h-352z"
+                        ></path>
+                    </defs>
+                    <g class="parallax" style="transform: translateZ(0);">
+                        <use
+                            xlink:href="#gentle-wave"
+                            x="48"
+                            y="0"
+                            class="opacity-25 fill-(--page-bg)"
+                            style="animation-delay: -2s; animation-duration: 7s; will-change: transform;"
+                        ></use>
+                        <use
+                            xlink:href="#gentle-wave"
+                            x="48"
+                            y="3"
+                            class="opacity-50 fill-(--page-bg)"
+                            style="animation-delay: -3s; animation-duration: 10s; will-change: transform;"
+                        ></use>
+                        <use
+                            xlink:href="#gentle-wave"
+                            x="48"
+                            y="5"
+                            class="opacity-75 fill-(--page-bg)"
+                            style="animation-delay: -4s; animation-duration: 13s; will-change: transform;"
+                        ></use>
+                        <use
+                            xlink:href="#gentle-wave"
+                            x="48"
+                            y="7"
+                            class="fill-(--page-bg)"
+                            style="animation-delay: -5s; animation-duration: 20s; will-change: transform;"
+                        ></use>
+                    </g>
+                </svg>
             </div>
+        )}
+    </div>
 
-            <main id="swup-container" class={`${mainContentClass} transition-main`}>
-                <div id="content-wrapper" class="onload-animation transition-leaving">
-                    <!-- 隐藏的面包屑组件 -->
-                    {showBreadcrumb && (
-                        <div id="breadcrumb-source" class="hidden">
-                            {(isHomePage || isPaginatedHome) && (
-                                <script id="homepage-suggestion-data" type="application/json" is:inline set:html={homepageCandidatesJson}></script>
-                            )}
-                            <Breadcrumb className="" items={resolvedBreadcrumbItems} />
+    <!-- 主内容区域 -->
+    <div
+        class={`absolute w-full z-30 pointer-events-none ${mobileNonHomeBannerClass ? "mobile-main-no-banner" : ""} ${siteConfig.appearance.wallpaperMode.defaultMode === "none" ? "no-banner-layout" : ""} ${transparentClass}`}
+        style={`top: ${finalMainPanelTop}`}
+    >
+        <!-- 主内容区域 -->
+        <div class="relative max-w-(--page-width) mx-auto pointer-events-auto">
+            <div
+                id="main-grid"
+                class={`transition duration-700 w-full left-0 right-0 grid ${gridCols} grid-rows-none md:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4 ${!mobileShowSidebar ? "mobile-no-sidebar" : ""} ${isBothSidebarMode ? "mobile-both-sidebar" : ""}`}
+                data-layout-mode={defaultPostListLayout}
+            >
+                <!-- 图片来源 -->
+                {hasBannerCredit && (
+                    <a
+                        href={siteConfig.banner.credit.url}
+                        id="banner-credit"
+                        target="_blank"
+                        rel="noopener"
+                        class:list={[
+                            "group onload-animation transition-all absolute flex justify-center items-center rounded-full " +
+                                "px-3 right-4 -top-13 bg-black/60 hover:bg-black/70 h-9",
+                            { "hover:pr-9 active:bg-black/80": hasBannerLink },
+                        ]}
+                    >
+                        <Icon
+                            class="text-white/75 text-[1.25rem] mr-1"
+                            name="material-symbols:copyright-outline-rounded"
+                        />
+                        <div class="text-white/75 text-xs">
+                            {siteConfig.banner.credit.text}
+                        </div>
+                        <Icon
+                            class:list={[
+                                "transition absolute text-[oklch(0.75_0.14_var(--hue))] right-4 text-[0.75rem] opacity-0",
+                                { "group-hover:opacity-100": hasBannerLink },
+                            ]}
+                            name="material-symbols:open-in-new"
+                        />
+                    </a>
+                )}
+
+                {/* 侧边栏和主内容区域容器 */}
+                <div class="contents md:flex md:flex-col md:col-start-1 md:row-start-1 md:gap-0 lg:contents">
+                    {(mobileShowSidebar ||
+                        tabletShowSidebar ||
+                        desktopShowSidebar) && (
+                        <SideBar
+                            class={`${sidebarClass} ${transparentClass}`}
+                            headings={headings}
+                            isBothSidebarMode={isBothSidebarMode}
+                        />
+                    )}
+
+                    {isBothSidebarMode && hasRightSidebarComponents && (
+                        <div
+                            class={`right-sidebar-container ${rightSidebarClass} ${transparentClass}`}
+                        >
+                            <RightSideBar headings={headings} />
                         </div>
                     )}
-                    <slot></slot>
-                    <div class="footer col-span-full onload-animation hidden lg:block">
-                        <Footer></Footer>
-                    </div>
                 </div>
-            </main>
 
-            <div class="footer col-span-full onload-animation block lg:hidden">
-                <Footer></Footer>
+                <main
+                    id="swup-container"
+                    class={`${mainContentClass} transition-main`}
+                >
+                    <div
+                        id="content-wrapper"
+                        class="onload-animation transition-leaving"
+                    >
+                        <!-- 隐藏的面包屑组件 -->
+                        {showBreadcrumb && (
+                            <div id="breadcrumb-source" class="hidden">
+                                {(isHomePage || isPaginatedHome) && (
+                                    <script
+                                        id="homepage-suggestion-data"
+                                        type="application/json"
+                                        is:inline
+                                        set:html={homepageCandidatesJson}
+                                    ></script>
+                                )}
+                                <Breadcrumb
+                                    className=""
+                                    items={resolvedBreadcrumbItems}
+                                />
+                            </div>
+                        )}
+                        <slot />
+                        <div class="footer col-span-full onload-animation hidden lg:block">
+                            <Footer />
+                        </div>
+                    </div>
+                </main>
+
+                <div class="footer col-span-full onload-animation block lg:hidden">
+                    <Footer />
+                </div>
             </div>
-        </div>
 
-        <BackToTop></BackToTop>
-    </div>
-</div>
-
-<!-- 响应式 TOC 容器 - 仅保留浮动 TOC（移动端/平板端/桌面端float模式） -->
-<div
-    id="responsive-toc-container"
-    class:list={[
-        "toc-container",
-        siteConfig.toc.enable ? "" : "hidden",
-    ]}
-    data-mobile-mode={responsiveTocModes.mobile}
-    data-tablet-mode={responsiveTocModes.tablet}
-    data-desktop-mode={responsiveTocModes.desktop}
->
-    <!-- 浮动 TOC -->
-    <div class="toc-float-mode">
-        <FloatingTOC />
-    </div>
-</div>
-
-<!-- 底部面包屑导航条 -->
-<div id="bottom-breadcrumb-bar" class={`bottom-breadcrumb-bar ${transparentClass}`}>
-    <!-- 短条导航条（收起状态）-->
-    <div id="breadcrumb-pill" class="breadcrumb-pill" title={i18n(I18nKey.breadcrumbExpand)}>
-        <div class="breadcrumb-pill-line"></div>
-    </div>
-    <!-- 完整面包屑（展开状态）-->
-    <div id="breadcrumb-full" class="breadcrumb-full">
-        <div class="breadcrumb-full-inner" id="breadcrumb-full-content">
+            <BackToTop />
         </div>
     </div>
-</div>
 
-<script is:inline define:vars={{ allTranslations, translateToLangMap, localeToLangMap, configLang: siteConfig.lang }}>
-    // i18n 语言解析与取词的唯一客户端入口
-    window.__i18n = {
-        translations: allTranslations,
-        maps: { translateToLangMap, localeToLangMap },
-        configLang: configLang,
-        resolveLang() {
-            const translateTo =
-                window.translationManager?.getTargetLanguage() ||
-                window.translate?.to;
-            if (translateTo) {
-                return this.maps.translateToLangMap[translateTo] || this.configLang;
-            }
-            const docLang = document.documentElement.lang;
-            if (docLang) {
-                const normalized = docLang.replace("-", "_");
+    <!-- 响应式 TOC 容器 - 仅保留浮动 TOC（移动端/平板端/桌面端float模式） -->
+    <div
+        id="responsive-toc-container"
+        class:list={["toc-container", siteConfig.toc.enable ? "" : "hidden"]}
+        data-mobile-mode={responsiveTocModes.mobile}
+        data-tablet-mode={responsiveTocModes.tablet}
+        data-desktop-mode={responsiveTocModes.desktop}
+    >
+        <!-- 浮动 TOC -->
+        <div class="toc-float-mode">
+            <FloatingTOC />
+        </div>
+    </div>
+
+    <!-- 底部面包屑导航条 -->
+    <div
+        id="bottom-breadcrumb-bar"
+        class={`bottom-breadcrumb-bar ${transparentClass}`}
+    >
+        <!-- 短条导航条（收起状态）-->
+        <div
+            id="breadcrumb-pill"
+            class="breadcrumb-pill"
+            title={i18n(I18nKey.breadcrumbExpand)}
+        >
+            <div class="breadcrumb-pill-line"></div>
+        </div>
+        <!-- 完整面包屑（展开状态）-->
+        <div id="breadcrumb-full" class="breadcrumb-full">
+            <div
+                class="breadcrumb-full-inner"
+                id="breadcrumb-full-content"
+            ></div>
+        </div>
+    </div>
+
+    <script
+        is:inline
+        define:vars={{
+            allTranslations,
+            translateToLangMap,
+            localeToLangMap,
+            configLang: siteConfig.lang,
+        }}
+    >
+        // i18n 语言解析与取词的唯一客户端入口
+        window.__i18n = {
+            translations: allTranslations,
+            maps: { translateToLangMap, localeToLangMap },
+            configLang: configLang,
+            resolveLang() {
+                const translateTo =
+                    window.translationManager?.getTargetLanguage() ||
+                    window.translate?.to;
+                if (translateTo) {
+                    return (
+                        this.maps.translateToLangMap[translateTo] ||
+                        this.configLang
+                    );
+                }
+                const docLang = document.documentElement.lang;
+                if (docLang) {
+                    const normalized = docLang.replace("-", "_");
+                    return (
+                        this.maps.translateToLangMap[docLang] ||
+                        this.maps.localeToLangMap[docLang] ||
+                        this.maps.localeToLangMap[normalized] ||
+                        this.maps.translateToLangMap[normalized] ||
+                        this.configLang
+                    );
+                }
+                return this.configLang;
+            },
+            t(key) {
+                const lang = this.resolveLang();
                 return (
-                    this.maps.translateToLangMap[docLang] ||
-                    this.maps.localeToLangMap[docLang] ||
-                    this.maps.localeToLangMap[normalized] ||
-                    this.maps.translateToLangMap[normalized] ||
-                    this.configLang
+                    this.translations[lang]?.[key] ??
+                    this.translations[this.configLang]?.[key] ??
+                    ""
                 );
+            },
+        };
+    </script>
+    <script src="/src/scripts/bottom-breadcrumb.ts"></script>
+
+    <style>
+        /* Grid 模式下隐藏右侧边栏 - 仅桌面端生效，平板和移动端不隐藏 */
+        @media (min-width: 1280px) {
+            .right-sidebar-container.hidden-in-grid-mode {
+                display: none !important;
             }
-            return this.configLang;
-        },
-        t(key) {
-            const lang = this.resolveLang();
-            return (
-                this.translations[lang]?.[key] ??
-                this.translations[this.configLang]?.[key] ??
-                ""
-            );
-        },
-    };
-</script>
-<script src="/src/scripts/bottom-breadcrumb.js"></script>
-
-<style>
-    /* Grid 模式下隐藏右侧边栏 - 仅桌面端生效，平板和移动端不隐藏 */
-    @media (min-width: 1280px) {
-        .right-sidebar-container.hidden-in-grid-mode {
-            display: none !important;
-        }
-    }
-
-    /* 右侧栏容器：对齐方式和盒模型 */
-    .right-sidebar-container {
-        align-self: start;
-        display: contents;
-    }
-    .right-sidebar-container #right-sidebar {
-        height: fit-content;
-        position: sticky;
-        top: 1rem;
-    }
-
-    /* 桌面设备Grid模式：使用双列布局 */
-    @media (min-width: 1280px) {
-        #main-grid[data-layout-mode="grid"] {
-            grid-template-columns: 17.5rem 1fr !important;
         }
 
-        #main-grid[data-layout-mode="grid"] #swup-container {
-            grid-column: 2 / 3;
+        /* 右侧栏容器：对齐方式和盒模型 */
+        .right-sidebar-container {
+            align-self: start;
+            display: contents;
         }
-    }
-</style>
+        .right-sidebar-container #right-sidebar {
+            height: fit-content;
+            position: sticky;
+            top: 1rem;
+        }
 
+        /* 桌面设备Grid模式：使用双列布局 */
+        @media (min-width: 1280px) {
+            #main-grid[data-layout-mode="grid"] {
+                grid-template-columns: 17.5rem 1fr !important;
+            }
+
+            #main-grid[data-layout-mode="grid"] #swup-container {
+                grid-column: 2 / 3;
+            }
+        }
+    </style>
 </Layout>

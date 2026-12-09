@@ -1,20 +1,19 @@
-// 右侧边栏布局管理器
-// 用于在网格模式下隐藏右侧边栏
-
-let _layoutAC = null; // 布局监听器 AbortController
-
 /**
- * 初始化页面布局
+ * 右侧边栏布局管理器
+ * 用于在网格模式下隐藏右侧边栏
  */
-function initPageLayout() {
-	// 清理旧的监听器（Swup导航会重复调用此函数）
+
+let _layoutAC: AbortController | null = null;
+
+// 初始化页面布局
+function initPageLayout(_pageType?: string) {
 	if (_layoutAC) {
 		_layoutAC.abort();
 	}
 	_layoutAC = new AbortController();
 	const { signal } = _layoutAC;
 
-	// 获取布局配置 - 从 main-grid 的 data-layout-mode 属性读取默认布局
+	// 初始化布局
 	const mainGrid = document.getElementById("main-grid");
 	const defaultLayoutMode = mainGrid
 		? mainGrid.getAttribute("data-layout-mode")
@@ -22,19 +21,18 @@ function initPageLayout() {
 	const defaultPostListLayout =
 		localStorage.getItem("postListLayout") || defaultLayoutMode;
 
-	// 如果默认布局是网格模式，则隐藏右侧边栏
 	if (defaultPostListLayout === "grid") {
 		hideRightSidebar();
 	} else {
 		showRightSidebar();
 	}
 
-	// 监听布局切换事件
+	// 监听布局变化事件
 	window.addEventListener(
 		"layoutChange",
-		(event) => {
-			const layout = event.detail.layout;
-			if (layout === "grid") {
+		(event: Event) => {
+			const detail = (event as CustomEvent<{ layout?: string }>).detail;
+			if (detail?.layout === "grid") {
 				hideRightSidebar();
 			} else {
 				showRightSidebar();
@@ -43,10 +41,10 @@ function initPageLayout() {
 		{ signal },
 	);
 
-	// 监听本地存储变化（用于跨标签页同步）
+	// 监听存储变化事件
 	window.addEventListener(
 		"storage",
-		(event) => {
+		(event: StorageEvent) => {
 			if (event.key === "postListLayout") {
 				if (event.newValue === "grid") {
 					hideRightSidebar();
@@ -58,7 +56,7 @@ function initPageLayout() {
 		{ signal },
 	);
 
-	// 监听页面导航事件
+	// 监听 Astro 页面加载事件
 	document.addEventListener(
 		"astro:page-load",
 		() => {
@@ -79,7 +77,7 @@ function initPageLayout() {
 		{ signal },
 	);
 
-	// 监听SWUP导航事件
+	// 监听 Swup 内容替换事件
 	document.addEventListener(
 		"swup:contentReplaced",
 		() => {
@@ -101,28 +99,23 @@ function initPageLayout() {
 	);
 }
 
-/**
- * 判断当前是否为桌面端（>= 1280px）
- */
+// 检查是否为桌面端
 function isDesktop() {
 	return window.innerWidth >= 1280;
 }
 
-/**
- * 隐藏右侧边栏（仅桌面端生效）
- */
+// 隐藏右侧边栏
 function hideRightSidebar() {
-	const rightSidebar = document.querySelector(".right-sidebar-container");
+	const rightSidebar = document.querySelector(
+		".right-sidebar-container",
+	) as HTMLElement | null;
 	if (rightSidebar) {
-		// 添加隐藏类（CSS仅在桌面端生效）
 		rightSidebar.classList.add("hidden-in-grid-mode");
 
-		// 仅桌面端设置 display: none
 		if (isDesktop()) {
 			rightSidebar.style.display = "none";
 		}
 
-		// 调整主网格布局（仅桌面端）
 		if (isDesktop()) {
 			const mainGrid = document.getElementById("main-grid");
 			if (mainGrid) {
@@ -136,19 +129,16 @@ function hideRightSidebar() {
 	}
 }
 
-/**
- * 显示右侧边栏
- */
+// 显示右侧边栏
 function showRightSidebar() {
-	const rightSidebar = document.querySelector(".right-sidebar-container");
+	const rightSidebar = document.querySelector(
+		".right-sidebar-container",
+	) as HTMLElement | null;
 	if (rightSidebar) {
-		// 移除隐藏类
 		rightSidebar.classList.remove("hidden-in-grid-mode");
 
-		// 恢复显示
 		rightSidebar.style.display = "";
 
-		// 恢复主网格布局（仅桌面端需要重置内联样式）
 		if (isDesktop()) {
 			const mainGrid = document.getElementById("main-grid");
 			if (mainGrid) {
@@ -162,7 +152,7 @@ function showRightSidebar() {
 	}
 }
 
-// 页面加载完成后初始化
+// 初始化右侧边栏布局
 function initialize() {
 	const pageType =
 		document.documentElement.getAttribute("data-page-type") || "projects";
@@ -175,16 +165,6 @@ if (document.readyState === "loading") {
 	initialize();
 }
 
-// 导出函数供其他脚本使用
-if (typeof module !== "undefined" && module.exports) {
-	module.exports = {
-		initPageLayout,
-		hideRightSidebar,
-		showRightSidebar,
-	};
-}
-
-// 同时也挂载到 window 对象，以便在浏览器环境中直接调用
 if (typeof window !== "undefined") {
 	window.rightSidebarLayout = {
 		initPageLayout,
@@ -192,3 +172,6 @@ if (typeof window !== "undefined") {
 		showRightSidebar,
 	};
 }
+
+// 导出函数
+export { hideRightSidebar, initPageLayout, showRightSidebar };

@@ -42,6 +42,38 @@ declare global {
 			isLoaded: boolean;
 		};
 		siteConfig: Record<string, unknown>;
+		sakuraInitialized?: boolean;
+		wavesInitialized?: boolean;
+		injectHomepageSuggestion?: () => void;
+		__pendingLayoutMode?: string;
+		rightSidebarLayout?: {
+			initPageLayout: (pageType?: string) => void;
+			hideRightSidebar: () => void;
+			showRightSidebar: () => void;
+		};
+		codeBlockCollapser?: {
+			processedBlocks: WeakSet<Element>;
+			debug: boolean;
+			log: (...args: unknown[]) => void;
+			setupCodeBlocks: () => void;
+			collapseAll: () => void;
+			expandAll: () => void;
+		};
+		CodeBlockCollapser?: unknown;
+		themeOptimizer?: {
+			hideCodeBlocksDuringTransition: boolean;
+		};
+		renderMermaidDiagrams?: () => Promise<void>;
+		mermaidInitialized?: boolean;
+		friendsPageState?: {
+			initialized: boolean;
+			eventListeners: Array<[EventTarget, string, EventListener]>;
+			mutationObserver: MutationObserver | null;
+		};
+		mermaid?: {
+			initialize: (config: Record<string, unknown>) => void;
+			render: (id: string, code: string) => Promise<{ svg: string }>;
+		};
 		CryptoJS?: {
 			AES: {
 				encrypt: (

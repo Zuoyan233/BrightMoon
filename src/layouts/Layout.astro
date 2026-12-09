@@ -12,7 +12,7 @@ import {
 	profileConfig,
 	siteConfig,
 } from "@/config";
-import themeInitRaw from "../scripts/theme-init.js?raw";
+import themeInitRaw from "../scripts/theme-init.ts?raw";
 
 const BANNER_HEIGHT = 35;
 const BANNER_HEIGHT_EXTEND = 30;
@@ -548,6 +548,6 @@ if (siteConfig.font?.fontFamily) {
 </style>
 
 <script>
-	import "../scripts/layout.js";
+	import "../scripts/layout";
 	import "../utils/animation-utils";
 </script>

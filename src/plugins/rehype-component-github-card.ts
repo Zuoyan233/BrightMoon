@@ -3,31 +3,35 @@
  */
 
 /// <reference types="mdast" />
+import type { Properties, RootContent } from "hast";
 import { h } from "hastscript";
 
 /**
  * 创建 GitHub 卡片组件
  *
- * @param {Object} properties - 组件属性
- * @param {string} properties.repo - GitHub 仓库，格式为 "owner/repo"
- * @param {import('mdast').RootContent[]} children - 子元素
- * @returns {import('mdast').Parent} 创建的 GitHub 卡片组件
+ * @param properties - 组件属性
+ * @param children - 子元素
+ * @returns 创建的 GitHub 卡片组件
  */
-export function GithubCardComponent(properties, children) {
+export function GithubCardComponent(
+	properties: Properties,
+	children: RootContent[],
+) {
 	if (Array.isArray(children) && children.length !== 0)
 		return h("div", { class: "hidden" }, [
 			'Invalid directive. ("github" directive must be leaf type "::github{repo="owner/repo"}")',
 		]);
 
-	if (!properties.repo?.includes("/"))
+	const repo = properties.repo ? String(properties.repo) : "";
+
+	if (!repo.includes("/"))
 		return h(
 			"div",
 			{ class: "hidden" },
 			'Invalid repository. ("repo" attributte must be in the format "owner/repo")',
 		);
 
-	const repo = properties.repo;
-	const cardUuid = `GC${Math.random().toString(36).slice(-6)}`; // 碰撞不重要
+	const cardUuid = `GC${Math.random().toString(36).slice(-6)}`;
 
 	const nAvatar = h(`div#${cardUuid}-avatar`, { class: "gc-avatar" });
 	const nLanguage = h(

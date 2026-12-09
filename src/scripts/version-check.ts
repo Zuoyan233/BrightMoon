@@ -2,23 +2,72 @@
  * 版本更新检测模块
  */
 
-// 代码块占位符：用于 simpleMarkdown 中临时替换代码块，避免行内格式干扰
+// 版本更新检测哨兵值
 const SENTINEL = "\uE000";
 
-// 缓存上次检查结果，供页面切换后恢复 UI 状态
-let lastCheckResult = null;
+// 版本更新检测选项类型
+interface VersionCheckOptions {
+	currentVersion: string;
+	versionCheckApiUrl: string;
+	versionPrefixPattern: string;
+	autoCheck: boolean;
+	versionTranslations: Record<string, Record<string, string>>;
+	configLang: string;
+}
 
+// 版本更新检测解析版本类型
+interface ParsedVersion {
+	parts: number[];
+	pre: (number | string)[] | null;
+}
+
+// 版本更新检测资产类型
+interface ReleaseAsset {
+	name: string;
+	browser_download_url: string;
+}
+
+// 版本更新检测结果类型
+interface Release {
+	draft: boolean;
+	prerelease: boolean;
+	tag_name: string;
+	body?: string;
+	html_url?: string;
+	assets?: ReleaseAsset[];
+	zipball_url?: string;
+}
+
+// 版本更新检测结果类型
+type CheckResult =
+	| {
+			status: "newversion";
+			updateTag: string;
+			isBeta: boolean;
+			updateBody: string;
+			updateHtmlUrl: string;
+			updateDownloadUrl: string;
+	  }
+	| { status: "uptodate" }
+	| { status: "error" }
+	| null;
+
+let lastCheckResult: CheckResult = null;
+
+// 版本更新检测小部件接口
+interface VersionCheckWidget extends HTMLElement {
+	_versionCheckFn?: () => void;
+}
+
+// 版本更新检测类
 class VersionChecker {
-	/**
-	 * @param {object} options - 配置项
-	 * @param {string} options.currentVersion - 当前版本号
-	 * @param {string} options.versionCheckApiUrl - GitHub Releases API 地址
-	 * @param {string} options.versionPrefixPattern - 版本号前缀正则（如 "^[vV]" 匹配 v1.0.0）
-	 * @param {boolean} options.autoCheck - 是否自动检查更新
-	 * @param {object} options.versionTranslations - 多语言翻译映射表
-	 * @param {string} options.configLang - 默认语言
-	 */
-	constructor(options) {
+	config: VersionCheckOptions;
+	bodyFailedDialog: HTMLDialogElement | null;
+	bodySuccessDialog: HTMLDialogElement | null;
+	bodyNewDialog: HTMLDialogElement | null;
+
+	// 构造函数
+	constructor(options: Partial<VersionCheckOptions>) {
 		this.config = {
 			currentVersion: options.currentVersion || "",
 			versionCheckApiUrl: options.versionCheckApiUrl || "",
@@ -27,26 +76,20 @@ class VersionChecker {
 			versionTranslations: options.versionTranslations || {},
 			configLang: options.configLang || "en",
 		};
-		// 三个对话框的 DOM 引用（失败、已是最新、发现新版本）
 		this.bodyFailedDialog = null;
 		this.bodySuccessDialog = null;
 		this.bodyNewDialog = null;
 		this.init();
 	}
 
-	/**
-	 * 解析 semver 版本号为结构化对象
-	 * 支持预发布标识，如 "1.2.3-beta.1" → { parts: [1,2,3], pre: ["beta",1] }
-	 * @param {string} v - 版本号字符串
-	 * @returns {{ parts: number[], pre: (number|string)[]|null }|null}
-	 */
-	parseVersion(v) {
+	// 版本更新检测解析版本
+	parseVersion(v: string): ParsedVersion | null {
 		const cleaned = v.replace(
 			new RegExp(this.config.versionPrefixPattern, "i"),
 			"",
 		);
 		const dashIdx = cleaned.indexOf("-");
-		let preParts = null;
+		let preParts: (number | string)[] | null = null;
 		let numericPart = cleaned;
 		if (dashIdx > 0) {
 			const preStr = cleaned.substring(dashIdx + 1);
@@ -64,12 +107,8 @@ class VersionChecker {
 		return { parts: parts, pre: preParts };
 	}
 
-	/**
-	 * 比较两个解析后的版本号
-	 * @returns {number} 1 表示 a>b，-1 表示 a<b，0 表示相等
-	 * 预发布版本优先级低于同数字版本（1.0.0 > 1.0.0-beta）
-	 */
-	compareVersion(a, b) {
+	// 版本更新检测比较版本
+	compareVersion(a: ParsedVersion | null, b: ParsedVersion | null): number {
 		if (!a || !b) return 0;
 		for (let i = 0; i < Math.max(a.parts.length, b.parts.length); i++) {
 			const av = a.parts[i] || 0;
@@ -103,16 +142,11 @@ class VersionChecker {
 		return 0;
 	}
 
-	/**
-	 * 简易 Markdown → HTML 渲染器
-	 * 支持：代码块、标题、无序/有序列表（含嵌套）、段落、行内格式（加粗/斜体/删除线/行内代码/链接）
-	 * @param {string} md - Markdown 文本
-	 * @returns {string} HTML 字符串
-	 */
-	simpleMarkdown(md) {
+	// 简单 Markdown 解析
+	simpleMarkdown(md: string): string {
 		if (!md) return "";
 		let html = "";
-		const codeBlocks = [];
+		const codeBlocks: string[] = [];
 		const processedMd = md.replace(/```[\s\S]*?```/g, (m) => {
 			const idx = codeBlocks.length;
 			let content = m.slice(3, -3);
@@ -166,7 +200,7 @@ class VersionChecker {
 			const listMatch = line.match(/^(\s*)[-*]\s/);
 			if (listMatch) {
 				const baseIndent = listMatch[1].length;
-				const items = [];
+				const items: Array<{ text: string; indent: number }> = [];
 				while (i < lines.length) {
 					const m = lines[i].match(/^(\s*)[-*]\s/);
 					if (!m) break;
@@ -179,13 +213,13 @@ class VersionChecker {
 				continue;
 			}
 			if (/^\d+\.\s/.test(line)) {
-				const items = [];
+				const items: string[] = [];
 				while (i < lines.length && /^\d+\.\s/.test(lines[i])) {
 					items.push(lines[i].replace(/^\d+\.\s+/, ""));
 					i++;
 				}
 				html +=
-					'<ol class="list-decimal pl-5 my-1 text-[#374151] dark:text-[#D1D5DB] marker:text-(--primary) dark:marker:text-(--primary)">' +
+					'<ol class="list-decimal pl-5 my-1 text-75 marker:text-(--primary) dark:marker:text-(--primary)">' +
 					items.map((it) => `<li>${this.inlineFormat(it)}</li>`).join("") +
 					"</ol>";
 				continue;
@@ -194,7 +228,7 @@ class VersionChecker {
 				i++;
 				continue;
 			}
-			const paraLines = [];
+			const paraLines: string[] = [];
 			while (
 				i < lines.length &&
 				lines[i].trim() !== "" &&
@@ -215,8 +249,8 @@ class VersionChecker {
 		return html;
 	}
 
-	/** 行内格式化：转义 HTML + 渲染行内代码、加粗、斜体、删除线、链接 */
-	inlineFormat(text) {
+	// 内联格式化文本
+	inlineFormat(text: string): string {
 		return text
 			.replace(/&/g, "&amp;")
 			.replace(/</g, "&lt;")
@@ -229,10 +263,7 @@ class VersionChecker {
 				/\*\*(.+?)\*\*/g,
 				'<strong class="text-[#111827] dark:text-[#FFFFFF]">$1</strong>',
 			)
-			.replace(
-				/__(.+?)__/g,
-				'<strong class="text-[#111827] dark:text-[#FFFFFF]">$1</strong>',
-			)
+			.replace(/__(.+?)__/g, '<strong class="text-[#111827] dark:text-[#FFFFFF]">$1</strong>')
 			.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, "<em>$1</em>")
 			.replace(/(?<!_)_([^_]+?)_(?!_)/g, "<em>$1</em>")
 			.replace(/~~(.+?)~~/g, '<del class="opacity-50">$1</del>')
@@ -242,13 +273,16 @@ class VersionChecker {
 			);
 	}
 
-	/** 递归构建嵌套列表 HTML（根据缩进层级） */
-	buildNestedList(items, tag) {
+	// 构建嵌套列表
+	buildNestedList(
+		items: Array<{ text: string; indent: number }>,
+		tag: string,
+	): string {
 		let html = `<${tag} class="list-disc pl-5 my-1 text-[#374151] dark:text-[#D1D5DB] marker:text-(--primary) dark:marker:text-(--primary)">`;
 		let idx = 0;
 		while (idx < items.length) {
 			const item = items[idx];
-			const nextItems = [];
+			const nextItems: Array<{ text: string; indent: number }> = [];
 			let j = idx + 1;
 			while (j < items.length && items[j].indent > item.indent) {
 				nextItems.push(items[j]);
@@ -266,10 +300,10 @@ class VersionChecker {
 		return html;
 	}
 
-	/** 从 Release 对象中提取下载链接：优先 .zip，否则取首个 asset，最后回退 zipball_url */
-	getDownloadUrl(r) {
+	// 获取下载 URL
+	getDownloadUrl(r: Release): string {
 		if (r.assets && r.assets.length > 0) {
-			let zipAsset = null;
+			let zipAsset: ReleaseAsset | null = null;
 			for (let i = 0; i < r.assets.length; i++) {
 				if (r.assets[i].name.endsWith(".zip")) {
 					zipAsset = r.assets[i];
@@ -280,18 +314,13 @@ class VersionChecker {
 				? zipAsset.browser_download_url
 				: r.assets[0].browser_download_url;
 		}
-		return r.zipball_url;
+		return r.zipball_url ?? "";
 	}
 
-	/**
-	 * 处理 GitHub Releases 数据，判断是否有可用更新
-	 * 优先选择稳定版更新；若预发布版版本号更高则选预发布版
-	 * @param {object[]} releases - GitHub Releases 数组
-	 * @returns {{ status: string, updateTag?: string, isBeta?: boolean, updateBody?: string, updateHtmlUrl?: string, updateDownloadUrl?: string }}
-	 */
-	processReleaseData(releases) {
-		let stable = null;
-		let pre = null;
+	// 处理发布数据
+	processReleaseData(releases: Release[]): Exclude<CheckResult, null> {
+		let stable: Release | null = null;
+		let pre: Release | null = null;
 		for (let i = 0; i < releases.length; i++) {
 			if (!releases[i].draft && !releases[i].prerelease && !stable)
 				stable = releases[i];
@@ -299,8 +328,8 @@ class VersionChecker {
 				pre = releases[i];
 		}
 		const curVer = this.parseVersion(this.config.currentVersion);
-		let stableUpdate = null;
-		let preUpdate = null;
+		let stableUpdate: { release: Release; ver: ParsedVersion } | null = null;
+		let preUpdate: { release: Release; ver: ParsedVersion } | null = null;
 
 		if (stable) {
 			const stableVer = this.parseVersion(stable.tag_name);
@@ -316,7 +345,7 @@ class VersionChecker {
 			}
 		}
 
-		let best = null;
+		let best: { rel: Release; isBeta: boolean } | null = null;
 		if (stableUpdate && preUpdate) {
 			best =
 				this.compareVersion(preUpdate.ver, stableUpdate.ver) > 0
@@ -342,13 +371,13 @@ class VersionChecker {
 		return { status: "uptodate" };
 	}
 
-	/** 获取当前语言：优先使用 i18n 系统解析，否则回退到配置语言 */
-	getLang() {
+	// 获取当前语言
+	getLang(): string {
 		return window.__i18n ? window.__i18n.resolveLang() : this.config.configLang;
 	}
 
-	/** 获取翻译文本：按当前语言查找，回退到配置语言 */
-	getTr(key) {
+	// 获取翻译
+	getTr(key: string): string {
 		const lang = this.getLang();
 		return (
 			this.config.versionTranslations[lang]?.[key] ||
@@ -357,8 +386,8 @@ class VersionChecker {
 		);
 	}
 
-	/** 显示对话框：调用 showModal 并添加动画类 */
-	showDialog(dialog) {
+	// 显示对话框
+	showDialog(dialog: HTMLDialogElement | null) {
 		if (!dialog) return;
 		dialog.showModal();
 		requestAnimationFrame(() => {
@@ -366,8 +395,8 @@ class VersionChecker {
 		});
 	}
 
-	/** 隐藏对话框：移除动画类，250ms 后关闭 */
-	hideDialog(dialog) {
+	// 隐藏对话框
+	hideDialog(dialog: HTMLDialogElement | null) {
 		if (!dialog) return;
 		dialog.classList.remove("dialog-show");
 		setTimeout(() => {
@@ -375,12 +404,9 @@ class VersionChecker {
 		}, 250);
 	}
 
-	/**
-	 * 初始化对话框 DOM：将页面中的对话框移到 body 下（避免 Swup 替换内容时丢失），
-	 * 多个同类对话框只保留第一个
-	 */
+	// 设置对话框
 	setupDialogs() {
-		const allFailedDialogs = document.querySelectorAll(
+		const allFailedDialogs = document.querySelectorAll<HTMLDialogElement>(
 			".version-check-failed-dialog",
 		);
 		for (let d = 0; d < allFailedDialogs.length; d++) {
@@ -393,7 +419,8 @@ class VersionChecker {
 			}
 		}
 
-		const allSuccessDialogs = document.querySelectorAll(
+		// 设置成功对话框
+		const allSuccessDialogs = document.querySelectorAll<HTMLDialogElement>(
 			".version-check-success-dialog",
 		);
 		for (let d = 0; d < allSuccessDialogs.length; d++) {
@@ -406,7 +433,8 @@ class VersionChecker {
 			}
 		}
 
-		const allNewDialogs = document.querySelectorAll(
+		// 设置新版本对话框
+		const allNewDialogs = document.querySelectorAll<HTMLDialogElement>(
 			".version-check-new-dialog",
 		);
 		for (let d = 0; d < allNewDialogs.length; d++) {
@@ -420,12 +448,12 @@ class VersionChecker {
 		}
 	}
 
-	/** 为三个对话框绑定关闭事件：关闭按钮、点击 backdrop、关闭后重置状态 */
+	// 设置对话框事件监听器
 	setupDialogEventListeners() {
 		if (this.bodyFailedDialog) {
 			const failedClose = this.bodyFailedDialog.querySelector(
 				".version-check-failed-close",
-			);
+			) as HTMLElement | null;
 			const closeFailed = () => {
 				this.hideDialog(this.bodyFailedDialog);
 				lastCheckResult = null;
@@ -439,10 +467,11 @@ class VersionChecker {
 			};
 		}
 
+		// 设置成功对话框事件监听器
 		if (this.bodySuccessDialog) {
 			const successClose = this.bodySuccessDialog.querySelector(
 				".version-check-success-close",
-			);
+			) as HTMLElement | null;
 			const closeSuccess = () => {
 				this.hideDialog(this.bodySuccessDialog);
 				lastCheckResult = null;
@@ -456,10 +485,11 @@ class VersionChecker {
 			};
 		}
 
+		// 设置新版本对话框事件监听器
 		if (this.bodyNewDialog) {
 			const newClose = this.bodyNewDialog.querySelector(
 				".version-check-new-close",
-			);
+			) as HTMLElement | null;
 			if (newClose) {
 				newClose.onclick = () => {
 					this.hideDialog(this.bodyNewDialog);
@@ -477,18 +507,28 @@ class VersionChecker {
 		}
 	}
 
-	/** 重置所有版本检查小部件到初始状态（默认图标 + "检查更新"文案） */
+	// 重置所有小部件
 	resetAllWidgets() {
 		const widgets = document.querySelectorAll(".version-check-widget");
 		for (let w = 0; w < widgets.length; w++) {
 			const widget = widgets[w];
-			const textEl = widget.querySelector(".version-check-text");
-			const btn = widget.querySelector(".version-check-btn");
-			const iconDefault = widget.querySelector(".icon-default");
-			const iconUpToDate = widget.querySelector(".icon-uptodate");
-			const iconNew = widget.querySelector(".icon-new");
-			const iconError = widget.querySelector(".icon-error");
-			const dot = widget.querySelector(".version-dot");
+			const textEl = widget.querySelector(
+				".version-check-text",
+			) as HTMLElement | null;
+			const btn = widget.querySelector(
+				".version-check-btn",
+			) as HTMLElement | null;
+			const iconDefault = widget.querySelector(
+				".icon-default",
+			) as HTMLElement | null;
+			const iconUpToDate = widget.querySelector(
+				".icon-uptodate",
+			) as HTMLElement | null;
+			const iconNew = widget.querySelector(".icon-new") as HTMLElement | null;
+			const iconError = widget.querySelector(
+				".icon-error",
+			) as HTMLElement | null;
+			const dot = widget.querySelector(".version-dot") as HTMLElement | null;
 
 			[iconDefault, iconUpToDate, iconNew, iconError].forEach((el) => {
 				if (el) el.classList.add("hidden");
@@ -501,32 +541,40 @@ class VersionChecker {
 			}
 			if (btn) {
 				btn.title = this.getTr("versionCheck");
-				if (widget._versionCheckFn) {
-					btn.onclick = widget._versionCheckFn;
+				const widgetCast = widget as VersionCheckWidget;
+				if (widgetCast._versionCheckFn) {
+					btn.onclick = widgetCast._versionCheckFn;
 				}
 			}
 			if (dot) dot.classList.add("hidden");
 		}
 	}
 
-	/**
-	 * 初始化所有版本检查小部件：绑定点击事件、恢复上次检查结果、自动检查
-	 * 每个小部件包含按钮、文案、状态图标和更新提示点
-	 */
+	// 设置所有小部件
 	setupWidgets() {
 		const self = this;
 		const widgets = document.querySelectorAll(".version-check-widget");
 		for (let w = 0; w < widgets.length; w++) {
 			((widget) => {
-				const btn = widget.querySelector(".version-check-btn");
-				const textEl = widget.querySelector(".version-check-text");
-				const iconDefault = widget.querySelector(".icon-default");
-				const iconUpToDate = widget.querySelector(".icon-uptodate");
-				const iconNew = widget.querySelector(".icon-new");
-				const iconError = widget.querySelector(".icon-error");
-				const dot = widget.querySelector(".version-dot");
+				const btn = widget.querySelector(
+					".version-check-btn",
+				) as HTMLElement | null;
+				const textEl = widget.querySelector(
+					".version-check-text",
+				) as HTMLElement | null;
+				const iconDefault = widget.querySelector(
+					".icon-default",
+				) as HTMLElement | null;
+				const iconUpToDate = widget.querySelector(
+					".icon-uptodate",
+				) as HTMLElement | null;
+				const iconNew = widget.querySelector(".icon-new") as HTMLElement | null;
+				const iconError = widget.querySelector(
+					".icon-error",
+				) as HTMLElement | null;
+				const dot = widget.querySelector(".version-dot") as HTMLElement | null;
 
-				function showIcon(iconEl) {
+				function showIcon(iconEl: HTMLElement | null) {
 					[iconDefault, iconUpToDate, iconNew, iconError].forEach((el) => {
 						if (el) el.classList.add("hidden");
 					});
@@ -536,78 +584,93 @@ class VersionChecker {
 				function restoreLastCheckResult() {
 					if (!lastCheckResult) return;
 					if (lastCheckResult.status === "newversion") {
-						textEl.setAttribute("data-i18n-key", "versionNewVersion");
-						textEl.textContent = self.getTr("versionNewVersion");
-						btn.title = self.getTr("versionNewVersion");
+						textElEl.setAttribute("data-i18n-key", "versionNewVersion");
+						textElEl.textContent = self.getTr("versionNewVersion");
+						btnEl.title = self.getTr("versionNewVersion");
 						showIcon(iconNew);
 						if (dot) dot.classList.remove("hidden");
-						btn.onclick = () => {
+						btnEl.onclick = () => {
 							if (!self.bodyNewDialog) return;
 							const titleEl = self.bodyNewDialog.querySelector(
 								".version-new-dialog-title",
-							);
+							) as HTMLElement | null;
 							const bodyEl = self.bodyNewDialog.querySelector(
 								".version-new-dialog-body",
-							);
+							) as HTMLElement | null;
 							const downloadLink = self.bodyNewDialog.querySelector(
 								".version-check-new-download",
-							);
+							) as HTMLElement | null;
 							const githubLink = self.bodyNewDialog.querySelector(
 								".version-check-new-github",
-							);
-							const newTagEl =
-								self.bodyNewDialog.querySelector(".version-new-tag");
-							const preBadgeEl =
-								self.bodyNewDialog.querySelector(".version-pre-badge");
+							) as HTMLElement | null;
+							const newTagEl = self.bodyNewDialog.querySelector(
+								".version-new-tag",
+							) as HTMLElement | null;
+							const preBadgeEl = self.bodyNewDialog.querySelector(
+								".version-pre-badge",
+							) as HTMLElement | null;
 							if (titleEl)
 								titleEl.textContent = self.getTr("versionNewVersion");
 							if (newTagEl)
-								newTagEl.textContent = `BrightMoon ${lastCheckResult.updateTag}`;
+								newTagEl.textContent = `BrightMoon ${(lastCheckResult as Extract<CheckResult, { status: "newversion" }>).updateTag}`;
 							if (preBadgeEl) {
-								if (lastCheckResult.isBeta) {
+								if (
+									(
+										lastCheckResult as Extract<
+											CheckResult,
+											{ status: "newversion" }
+										>
+									).isBeta
+								) {
 									preBadgeEl.classList.remove("hidden");
 								} else {
 									preBadgeEl.classList.add("hidden");
 								}
 							}
+							const nc = lastCheckResult as Extract<
+								CheckResult,
+								{ status: "newversion" }
+							>;
 							if (bodyEl)
 								bodyEl.innerHTML =
-									self.simpleMarkdown(lastCheckResult.updateBody) ||
+									self.simpleMarkdown(nc.updateBody) ||
 									`<p>${self.getTr("versionNewVersion")}</p>`;
 							if (downloadLink)
 								downloadLink.onclick = () => {
 									window.open(
-										lastCheckResult.updateDownloadUrl ||
-											lastCheckResult.updateHtmlUrl,
+										nc.updateDownloadUrl || nc.updateHtmlUrl,
 										"_blank",
 										"noopener,noreferrer",
 									);
 								};
-							if (githubLink) githubLink.href = lastCheckResult.updateHtmlUrl;
+							if (githubLink) {
+								(githubLink as HTMLAnchorElement).href = nc.updateHtmlUrl;
+							}
 							self.showDialog(self.bodyNewDialog);
 							if (window.translationManager?.isActive()) {
 								setTimeout(() => {
 									const t = window.translate;
-									if (t?.execute) {
-										t.execute([self.bodyNewDialog]);
+									const el = self.bodyNewDialog;
+									if (t?.execute && el) {
+										t.execute([el]);
 									}
 								}, 300);
 							}
 						};
 					} else if (lastCheckResult.status === "uptodate") {
-						textEl.setAttribute("data-i18n-key", "versionLatest");
-						textEl.textContent = self.getTr("versionLatest");
-						btn.title = self.getTr("versionLatest");
+						textElEl.setAttribute("data-i18n-key", "versionLatest");
+						textElEl.textContent = self.getTr("versionLatest");
+						btnEl.title = self.getTr("versionLatest");
 						showIcon(iconUpToDate);
-						btn.onclick = () => {
+						btnEl.onclick = () => {
 							self.showDialog(self.bodySuccessDialog);
 						};
 					} else if (lastCheckResult.status === "error") {
-						textEl.setAttribute("data-i18n-key", "versionCheckError");
-						textEl.textContent = self.getTr("versionCheckError");
-						btn.title = self.getTr("versionCheckFailedTitle");
+						textElEl.setAttribute("data-i18n-key", "versionCheckError");
+						textElEl.textContent = self.getTr("versionCheckError");
+						btnEl.title = self.getTr("versionCheckFailedTitle");
 						showIcon(iconError);
-						btn.onclick = () => {
+						btnEl.onclick = () => {
 							self.showDialog(self.bodyFailedDialog);
 						};
 					}
@@ -615,24 +678,25 @@ class VersionChecker {
 
 				let checking = false;
 
+				// 检查更新
 				function checkForUpdates() {
 					if (checking) return;
 					checking = true;
 
 					if (!self.config.versionCheckApiUrl) {
-						textEl.setAttribute("data-i18n-key", "versionCheckError");
-						textEl.textContent = self.getTr("versionCheckError");
-						btn.title = self.getTr("versionCheckFailedTitle");
+						textElEl.setAttribute("data-i18n-key", "versionCheckError");
+						textElEl.textContent = self.getTr("versionCheckError");
+						btnEl.title = self.getTr("versionCheckFailedTitle");
 						showIcon(iconError);
-						btn.onclick = () => {
+						btnEl.onclick = () => {
 							self.showDialog(self.bodyFailedDialog);
 						};
 						checking = false;
 						return;
 					}
 
-					textEl.setAttribute("data-i18n-key", "versionChecking");
-					textEl.textContent = self.getTr("versionChecking");
+					textElEl.setAttribute("data-i18n-key", "versionChecking");
+					textElEl.textContent = self.getTr("versionChecking");
 					showIcon(iconDefault);
 
 					fetch(self.config.versionCheckApiUrl, {
@@ -645,39 +709,42 @@ class VersionChecker {
 						.then((releases) => {
 							if (!Array.isArray(releases) || releases.length === 0)
 								throw new Error("No releases");
-							const result = self.processReleaseData(releases);
+							const result = self.processReleaseData(releases as Release[]);
 							lastCheckResult = result;
 
 							if (result.status === "newversion") {
-								textEl.setAttribute("data-i18n-key", "versionNewVersion");
-								textEl.textContent = self.getTr("versionNewVersion");
-								btn.title = self.getTr("versionNewVersion");
+								const newResult = result;
+								textElEl.setAttribute("data-i18n-key", "versionNewVersion");
+								textElEl.textContent = self.getTr("versionNewVersion");
+								btnEl.title = self.getTr("versionNewVersion");
 								showIcon(iconNew);
 								if (dot) dot.classList.remove("hidden");
 
-								btn.onclick = () => {
+								btnEl.onclick = () => {
 									if (!self.bodyNewDialog) return;
 									const titleEl = self.bodyNewDialog.querySelector(
 										".version-new-dialog-title",
-									);
+									) as HTMLElement | null;
 									const bodyEl = self.bodyNewDialog.querySelector(
 										".version-new-dialog-body",
-									);
+									) as HTMLElement | null;
 									const downloadLink = self.bodyNewDialog.querySelector(
 										".version-check-new-download",
-									);
+									) as HTMLElement | null;
 									const githubLink = self.bodyNewDialog.querySelector(
 										".version-check-new-github",
-									);
-									const newTagEl =
-										self.bodyNewDialog.querySelector(".version-new-tag");
-									const preBadgeEl =
-										self.bodyNewDialog.querySelector(".version-pre-badge");
+									) as HTMLElement | null;
+									const newTagEl = self.bodyNewDialog.querySelector(
+										".version-new-tag",
+									) as HTMLElement | null;
+									const preBadgeEl = self.bodyNewDialog.querySelector(
+										".version-pre-badge",
+									) as HTMLElement | null;
 									if (titleEl)
 										titleEl.textContent = self.getTr("versionNewVersion");
-									if (newTagEl) newTagEl.textContent = result.updateTag;
+									if (newTagEl) newTagEl.textContent = newResult.updateTag;
 									if (preBadgeEl) {
-										if (result.isBeta) {
+										if (newResult.isBeta) {
 											preBadgeEl.classList.remove("hidden");
 										} else {
 											preBadgeEl.classList.add("hidden");
@@ -685,46 +752,50 @@ class VersionChecker {
 									}
 									if (bodyEl)
 										bodyEl.innerHTML =
-											self.simpleMarkdown(result.updateBody) ||
+											self.simpleMarkdown(newResult.updateBody) ||
 											`<p>${self.getTr("versionNewVersion")}</p>`;
 									if (downloadLink)
 										downloadLink.onclick = () => {
 											window.open(
-												result.updateDownloadUrl || result.updateHtmlUrl,
+												newResult.updateDownloadUrl || newResult.updateHtmlUrl,
 												"_blank",
 												"noopener,noreferrer",
 											);
 										};
-									if (githubLink) githubLink.href = result.updateHtmlUrl;
+									if (githubLink) {
+										(githubLink as HTMLAnchorElement).href =
+											newResult.updateHtmlUrl;
+									}
 									self.showDialog(self.bodyNewDialog);
 									if (window.translationManager?.isActive()) {
 										setTimeout(() => {
 											const t = window.translate;
-											if (t?.execute) {
-												t.execute([self.bodyNewDialog]);
+											const el = self.bodyNewDialog;
+											if (t?.execute && el) {
+												t.execute([el]);
 											}
 										}, 300);
 									}
 								};
 							} else {
-								textEl.setAttribute("data-i18n-key", "versionLatest");
-								textEl.textContent = self.getTr("versionLatest");
-								btn.title = self.getTr("versionLatest");
+								textElEl.setAttribute("data-i18n-key", "versionLatest");
+								textElEl.textContent = self.getTr("versionLatest");
+								btnEl.title = self.getTr("versionLatest");
 								showIcon(iconUpToDate);
 
-								btn.onclick = () => {
+								btnEl.onclick = () => {
 									self.showDialog(self.bodySuccessDialog);
 								};
 							}
 						})
 						.catch(() => {
 							lastCheckResult = { status: "error" };
-							textEl.setAttribute("data-i18n-key", "versionCheckError");
-							textEl.textContent = self.getTr("versionCheckError");
-							btn.title = self.getTr("versionCheckFailedTitle");
+							textElEl.setAttribute("data-i18n-key", "versionCheckError");
+							textElEl.textContent = self.getTr("versionCheckError");
+							btnEl.title = self.getTr("versionCheckFailedTitle");
 							showIcon(iconError);
 
-							btn.onclick = () => {
+							btnEl.onclick = () => {
 								self.showDialog(self.bodyFailedDialog);
 							};
 						})
@@ -735,7 +806,11 @@ class VersionChecker {
 
 				if (!btn || !textEl) return;
 
-				widget._versionCheckFn = checkForUpdates;
+				const btnEl = btn;
+				const textElEl = textEl;
+
+				const widgetCast = widget as VersionCheckWidget;
+				widgetCast._versionCheckFn = checkForUpdates;
 				btn.onclick = checkForUpdates;
 				restoreLastCheckResult();
 
@@ -748,14 +823,18 @@ class VersionChecker {
 		}
 	}
 
-	/** 注册翻译刷新回调：语言切换时更新所有小部件文案 */
+	// 注册版本检查渲染器
 	registerVersionCheckRenderer() {
 		const self = this;
 		function renderer() {
 			const allWidgets = document.querySelectorAll(".version-check-widget");
 			for (let i = 0; i < allWidgets.length; i++) {
-				const textEl = allWidgets[i].querySelector(".version-check-text");
-				const btn = allWidgets[i].querySelector(".version-check-btn");
+				const textEl = allWidgets[i].querySelector(
+					".version-check-text",
+				) as HTMLElement | null;
+				const btn = allWidgets[i].querySelector(
+					".version-check-btn",
+				) as HTMLElement | null;
 				if (textEl) {
 					const key = textEl.getAttribute("data-i18n-key");
 					if (key === "versionCheckError" && btn) {
@@ -773,7 +852,7 @@ class VersionChecker {
 		window.translationManager.onRefresh("versionCheck", renderer);
 	}
 
-	/** 入口：DOM 就绪后初始化对话框、事件、小部件、翻译渲染和 Swup 集成 */
+	// 初始化版本检查器
 	init() {
 		if (document.readyState === "loading") {
 			document.addEventListener("DOMContentLoaded", () => {
@@ -799,11 +878,13 @@ class VersionChecker {
 		);
 	}
 
-	/** 手动触发自动检查（延迟 500ms 模拟点击） */
+	// 尝试自动检查更新
 	tryAutoCheck() {
 		if (!this.config.autoCheck) return;
 		if (!this.config.versionCheckApiUrl) return;
-		const btn = document.querySelector(".version-check-btn");
+		const btn = document.querySelector(
+			".version-check-btn",
+		) as HTMLElement | null;
 		if (btn) {
 			setTimeout(() => {
 				btn.click();
@@ -811,7 +892,7 @@ class VersionChecker {
 		}
 	}
 
-	/** Swup / Astro 页面切换后重新初始化所有组件 */
+	// 在 Swup 内容替换时重新初始化版本检查器
 	reinitializeOnSwupContentReplace() {
 		if (typeof window !== "undefined" && window.swup && window.swup.hooks) {
 			window.swup.hooks.on("content:replace", () => {
@@ -832,4 +913,5 @@ class VersionChecker {
 	}
 }
 
+// 导出 VersionChecker 类
 export default VersionChecker;

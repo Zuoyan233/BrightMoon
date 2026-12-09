@@ -2,25 +2,41 @@
  * 底部面包屑导航条脚本
  */
 
-// 防止重复初始化标志
+export {};
+
+// 底部面包屑导航条建议候选项
+interface SuggestionCandidate {
+	href: string;
+	label: string;
+	iconSvg?: string;
+	suggestionLabel?: string;
+}
+
+// 底部面包屑导航条导航栈
+interface NavStack {
+	paths: string[];
+	index: number;
+}
+
+// 底部面包屑导航条是否初始化
 let breadcrumbInitialized = false;
 
-// 当前配置语言（语言切换时更新）
+// 当前配置的语言
 let currentConfigLang = "";
 
-/** 获取 i18n 翻译文本：按当前语言查找，回退到配置语言 */
-function getI18nText(key) {
+// 获取国际化文本
+function getI18nText(key: string): string {
 	const translations = window.__i18n?.translations || {};
 	const configLang =
 		currentConfigLang || (window.__i18n ? window.__i18n.resolveLang() : "en");
 	return (
 		translations[configLang]?.[key] ||
-		translations[window.__i18n?.configLang]?.[key] ||
+		translations[window.__i18n?.configLang ?? ""]?.[key] ||
 		""
 	);
 }
 
-/** 更新展开/折叠按钮的 title 提示文本（根据当前展开状态） */
+// 更新面包屑导航条标题
 function updateBreadcrumbTitle() {
 	const pill = document.getElementById("breadcrumb-pill");
 	const bar = document.getElementById("bottom-breadcrumb-bar");
@@ -34,23 +50,19 @@ function updateBreadcrumbTitle() {
 	}
 }
 
-// 事件处理器引用（用于清理旧绑定，避免重复）
-let outsideClickHandler = null;
-let pillClickHandler = null;
-let linkClickHandler = null;
-let currentBar = null;
+// 底部面包屑导航条点击事件处理函数
+let outsideClickHandler: ((e: MouseEvent) => void) | null = null;
+let pillClickHandler: ((e: MouseEvent) => void) | null = null;
+let linkClickHandler: ((e: MouseEvent) => void) | null = null;
+let currentBar: HTMLElement | null = null;
 
-/**
- * 绑定底部面包屑交互事件：
- * - pill 点击：展开/折叠
- * - 外部点击：折叠
- * - 链接点击：导航后折叠
- */
+// 绑定底部面包屑导航条点击事件处理函数
 function bindBottomBreadcrumbEvents() {
+	// 获取底部面包屑导航条元素
 	const bar = document.getElementById("bottom-breadcrumb-bar");
 	if (!bar) return;
 
-	// 如果 bar 变了，清理旧 bar 上的事件
+	// 移除旧的点击事件处理函数
 	if (currentBar && currentBar !== bar) {
 		if (pillClickHandler)
 			currentBar.removeEventListener("click", pillClickHandler);
@@ -59,14 +71,16 @@ function bindBottomBreadcrumbEvents() {
 	}
 	currentBar = bar;
 
-	// 清理当前 bar 上旧的事件（避免重复绑定）
+	// 绑定新的点击事件处理函数
 	if (pillClickHandler) bar.removeEventListener("click", pillClickHandler);
 	if (linkClickHandler) bar.removeEventListener("click", linkClickHandler);
 	if (outsideClickHandler)
 		document.removeEventListener("click", outsideClickHandler);
 
-	pillClickHandler = (e) => {
-		const pill = e.target.closest("#breadcrumb-pill");
+	// 点击面包屑导航条时的处理函数
+	pillClickHandler = (e: MouseEvent) => {
+		const target = e.target as HTMLElement;
+		const pill = target.closest("#breadcrumb-pill");
 		if (pill) {
 			e.stopPropagation();
 			bar.classList.toggle("expanded");
@@ -75,8 +89,10 @@ function bindBottomBreadcrumbEvents() {
 	};
 	bar.addEventListener("click", pillClickHandler);
 
-	outsideClickHandler = (e) => {
-		if (!bar.contains(e.target)) {
+	// 点击面包屑导航条外部时的处理函数
+	outsideClickHandler = (e: MouseEvent) => {
+		const target = e.target as Node;
+		if (!bar.contains(target)) {
 			if (bar.classList.contains("expanded")) {
 				bar.classList.remove("expanded");
 				updateBreadcrumbTitle();
@@ -85,8 +101,9 @@ function bindBottomBreadcrumbEvents() {
 	};
 	document.addEventListener("click", outsideClickHandler);
 
-	linkClickHandler = (e) => {
-		const target = e.target;
+	// 点击面包屑导航条链接时的处理函数
+	linkClickHandler = (e: MouseEvent) => {
+		const target = e.target as HTMLElement;
 		if (target.closest("a")) {
 			setTimeout(() => {
 				bar.classList.remove("expanded");
@@ -97,26 +114,28 @@ function bindBottomBreadcrumbEvents() {
 	bar.addEventListener("click", linkClickHandler);
 }
 
-/** 初始化底部面包屑：监听语言切换事件，更新文案 */
+// 初始化底部面包屑导航条
 function initBottomBreadcrumb() {
 	if (breadcrumbInitialized) return;
 	breadcrumbInitialized = true;
 
+	// 绑定底部面包屑导航条点击事件处理函数
 	document.addEventListener("translate:applied", () => {
 		currentConfigLang = window.__i18n ? window.__i18n.resolveLang() : "en";
 		updateBreadcrumbTitle();
 	});
 
+	// 初始化面包屑导航条标题
 	currentConfigLang = window.__i18n ? window.__i18n.resolveLang() : "en";
 	updateBreadcrumbTitle();
 }
 
-// sessionStorage 键名：导航栈和待跳转索引
+// 导航栈键名
 const SITE_NAV_STACK = "siteNavStack";
 const SITE_NAV_PENDING = "siteNavPendingIdx";
 
-/** 使用 Swup 或原生导航跳转到指定 URL，并记录目标索引 */
-function navigateTo(url, targetIndex) {
+// 导航到指定索引的页面
+function navigateTo(url: string, targetIndex: number) {
 	sessionStorage.setItem(SITE_NAV_PENDING, String(targetIndex));
 	if (window.swup) {
 		try {
@@ -127,34 +146,43 @@ function navigateTo(url, targetIndex) {
 	window.location.href = url;
 }
 
-/**
- * 为克隆的面包屑中的前进/后退按钮绑定事件
- * 维护 sessionStorage 中的导航栈，处理前进/后退/新页面等场景
- */
-function bindNavButtons(container) {
-	const backBtn = container.querySelector("#nav-back");
-	const forwardBtn = container.querySelector("#nav-forward");
+// 绑定导航按钮点击事件处理函数
+function bindNavButtons(container: HTMLElement) {
+	// 获取导航按钮元素
+	const backBtn = container.querySelector(
+		"#nav-back",
+	) as HTMLButtonElement | null;
+	const forwardBtn = container.querySelector(
+		"#nav-forward",
+	) as HTMLButtonElement | null;
 	if (!backBtn || !forwardBtn) return;
 
+	// 获取当前页面路径
 	const currentPath = window.location.pathname + window.location.search;
 
-	let navStack = null;
+	// 获取导航栈
+	let navStack: NavStack | null = null;
 	try {
-		navStack = JSON.parse(sessionStorage.getItem(SITE_NAV_STACK) || "null");
+		navStack = JSON.parse(
+			sessionStorage.getItem(SITE_NAV_STACK) || "null",
+		) as NavStack | null;
 	} catch (_e) {
 		navStack = null;
 	}
 
-	let pendingIdx = null;
+	// 获取待处理索引
+	let pendingIdx: number | null = null;
 	try {
-		pendingIdx = Number.parseInt(
+		// 解析待处理索引
+		const parsed = Number.parseInt(
 			sessionStorage.getItem(SITE_NAV_PENDING) || "",
 			10,
 		);
-		if (Number.isNaN(pendingIdx)) pendingIdx = null;
+		pendingIdx = Number.isNaN(parsed) ? null : parsed;
 		sessionStorage.removeItem(SITE_NAV_PENDING);
 	} catch (_e) {}
 
+	// 处理待处理索引
 	if (
 		pendingIdx !== null &&
 		navStack &&
@@ -181,15 +209,20 @@ function bindNavButtons(container) {
 		navStack.index = navStack.paths.length - 1;
 	}
 
+	// 更新导航栈
 	sessionStorage.setItem(SITE_NAV_STACK, JSON.stringify(navStack));
 
+	// 更新导航按钮状态
 	backBtn.disabled = navStack.index <= 0;
 	forwardBtn.disabled = navStack.index >= navStack.paths.length - 1;
 
+	// 绑定导航按钮点击事件处理函数
 	backBtn.onclick = () => {
-		let stack = null;
+		let stack: NavStack | null = null;
 		try {
-			stack = JSON.parse(sessionStorage.getItem(SITE_NAV_STACK) || "null");
+			stack = JSON.parse(
+				sessionStorage.getItem(SITE_NAV_STACK) || "null",
+			) as NavStack | null;
 		} catch (_e) {
 			stack = null;
 		}
@@ -198,10 +231,13 @@ function bindNavButtons(container) {
 		}
 	};
 
+	// 绑定导航按钮点击事件处理函数
 	forwardBtn.onclick = () => {
-		let stack = null;
+		let stack: NavStack | null = null;
 		try {
-			stack = JSON.parse(sessionStorage.getItem(SITE_NAV_STACK) || "null");
+			stack = JSON.parse(
+				sessionStorage.getItem(SITE_NAV_STACK) || "null",
+			) as NavStack | null;
 		} catch (_e) {
 			stack = null;
 		}
@@ -211,9 +247,7 @@ function bindNavButtons(container) {
 	};
 }
 
-/**
- * 404 页面路径排除
- */
+// 检查当前页面是否为首页或分页首页
 function isHomeOrPaginatedHome() {
 	const p = window.location.pathname;
 	if (p === "/" || p === "") return true;
@@ -222,50 +256,44 @@ function isHomeOrPaginatedHome() {
 	return /^\d+$/.test(cleaned);
 }
 
-/**
- * 同步底部面包屑内容：从隐藏的 breadcrumb-source 克隆 HTML，
- * 绑定导航按钮，并在首页注入随机推荐项
- */
+// 同步底部面包屑导航条
 function syncBottomBreadcrumb() {
+	// 获取面包屑导航条源元素、面包屑导航条元素
 	const source = document.getElementById("breadcrumb-source");
 	const bar = document.getElementById("bottom-breadcrumb-bar");
 	const contentDiv = document.getElementById("breadcrumb-full-content");
 	if (!contentDiv) return;
 
+	// 检查面包屑导航条源元素、面包屑导航条元素是否存在
 	if (!source || !bar) {
-		// 当前页面没有面包屑，隐藏底部导航条
 		if (bar) bar.style.display = "none";
 		return;
 	}
 
-	// 显示底部导航条
+	// 显示面包屑导航条
 	bar.style.display = "flex";
 
-	// 复制隐藏的 Breadcrumb 组件的 HTML
+	// 克隆面包屑导航条内容
 	const breadcrumbEl = source.querySelector(".breadcrumb-container");
 	if (breadcrumbEl) {
-		// 克隆节点以避免修改原始元素
 		const cloned = breadcrumbEl.cloneNode(true);
 		contentDiv.innerHTML = "";
 		contentDiv.appendChild(cloned);
 	} else {
-		// 回退：直接复制内部 HTML
 		contentDiv.innerHTML = source.innerHTML;
 	}
 
-	// 为克隆的前进/后退按钮绑定事件
+	// 绑定导航按钮点击事件处理函数
 	bindNavButtons(contentDiv);
 
-	// 检查是否是首页，如果是则注入推荐项
+	// 注入首页建议链接
 	const dataEl = document.getElementById("homepage-suggestion-data");
 	if (dataEl && isHomeOrPaginatedHome()) {
-		// 先移除克隆面包屑里已有的推荐项，避免重复
 		const existingContainer = contentDiv.querySelector(".breadcrumb-container");
 		if (existingContainer) {
 			const existingLinks = existingContainer.querySelectorAll("a");
 			existingLinks.forEach((link) => {
 				if (link.querySelector(".suggestion-prefix")) {
-					// 移除该推荐链接及其前面的分隔符
 					const prev = link.previousElementSibling;
 					if (prev && prev.tagName === "DIV") prev.remove();
 					link.remove();
@@ -276,38 +304,42 @@ function syncBottomBreadcrumb() {
 	}
 }
 
-/**
- * 注入首页推荐项到底部面包屑
- * 从 homepage-suggestion-data 中随机选取一个候选项，生成分隔符 + 推荐链接
- */
-function injectHomepageSuggestion(dataEl) {
+// 注入首页建议链接
+function injectHomepageSuggestion(dataEl: HTMLElement) {
+	// 获取面包屑导航条容器
 	const container = document.getElementById("breadcrumb-full-content");
 	if (!container) return;
 
-	let candidates = [];
+	// 从数据元素中解析建议候选列表
+	let candidates: SuggestionCandidate[] = [];
 	try {
-		candidates = JSON.parse(dataEl.textContent || "[]");
+		candidates = JSON.parse(
+			dataEl.textContent || "[]",
+		) as SuggestionCandidate[];
 	} catch {
 		return;
 	}
 
+	// 检查建议候选列表是否为空
 	if (candidates.length === 0) return;
 
+	// 随机选取建议候选
 	const randomCandidate =
-		candidates[Math.floor(Math.random() * candidates.length)];
+	candidates[Math.floor(Math.random() * candidates.length)];
 	if (!randomCandidate) return;
 
+	// 生成建议链接
 	const suggestionText = getI18nText("suggestion");
 
-	// 创建推荐项链接
+	// 创建建议链接元素
 	const suggestionLink = document.createElement("a");
 	suggestionLink.href = randomCandidate.href;
 	suggestionLink.title = randomCandidate.label;
 	suggestionLink.className =
 		"group flex items-center gap-1 rounded-lg transition-all duration-300 ease-out whitespace-nowrap shrink-0 px-2 py-2 cursor-pointer border-none bg-transparent text-sm text-75 no-underline hover:bg-(--btn-plain-bg-hover) hover:text-(--primary) dark:hover:text-(--primary)";
 
-	// 使用候选数据中的图标：构建期预渲染的静态 SVG
-	if (randomCandidate.iconSvg) {
+	// 添加建议链接图标
+	if(randomCandidate.iconSvg) {
 		const iconSpan = document.createElement("span");
 		iconSpan.className =
 			"flex items-center justify-center w-8 h-8 mr-2 rounded-lg bg-(--btn-plain-bg-hover) group-hover:bg-(--primary) transition-colors duration-300";
@@ -315,9 +347,9 @@ function injectHomepageSuggestion(dataEl) {
 		suggestionLink.appendChild(iconSpan);
 	}
 
+	// 添加建议链接文本
 	const textSpan = document.createElement("span");
 	textSpan.className = "leading-none inline-flex items-center gap-1";
-	// 使用候选数据中的 suggestionLabel（如果有），否则使用默认文本
 	const itemSuggestionLabel = randomCandidate.suggestionLabel || suggestionText;
 	textSpan.innerHTML =
 		'<span class="suggestion-prefix shrink-0">' +
@@ -328,14 +360,14 @@ function injectHomepageSuggestion(dataEl) {
 
 	suggestionLink.appendChild(textSpan);
 
-	// 创建分隔符
+	// 添加建议链接分隔符
 	const separator = document.createElement("div");
 	separator.className =
 		"flex items-center text-(--primary) opacity-50 shrink-0";
 	separator.innerHTML =
 		document.getElementById("js-icon-chevron-breadcrumb")?.innerHTML ?? "";
 
-	// 获取面包屑容器并追加推荐项
+	// 插入建议链接到面包屑导航条容器
 	const breadcrumbContainer = container.querySelector(".breadcrumb-container");
 	if (breadcrumbContainer) {
 		breadcrumbContainer.appendChild(separator);
@@ -343,7 +375,7 @@ function injectHomepageSuggestion(dataEl) {
 	}
 }
 
-/** 页面切换回调：同步面包屑内容、绑定事件、初始化、更新文案 */
+// 页面加载时同步底部面包屑导航条
 function onPageChange() {
 	syncBottomBreadcrumb();
 	bindBottomBreadcrumbEvents();
@@ -351,9 +383,9 @@ function onPageChange() {
 	updateBreadcrumbTitle();
 }
 
-// 初始化
+// 页面加载时同步底部面包屑导航条
 onPageChange();
 
-// 监听 Swup 页面切换事件
+// 页面内容替换时同步底部面包屑导航条
 document.addEventListener("swup:contentReplaced", onPageChange);
 document.addEventListener("astro:page-load", onPageChange);

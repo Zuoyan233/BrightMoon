@@ -193,10 +193,7 @@ const filterTabs = [
           >
             {tab.icon && (
               <span class="inline-flex items-center justify-center">
-                <Icon
-                  name={tab.icon}
-                  class="w-4 h-4"
-                />
+                <Icon name={tab.icon} class="w-4 h-4" />
               </span>
             )}
             <span>{tab.label}</span>
@@ -234,9 +231,7 @@ const filterTabs = [
               <div class="flex-1 min-w-0">
                 <div class="group/card relative rounded-xl border border-black/10 dark:border-white/10 p-4 md:p-5 hover:shadow-lg dark:hover:shadow-white/10 hover:-translate-y-1 transition-all duration-300 bg-transparent">
                   <!-- 悬停装饰效果：主题色渐变染色 -->
-                  <div
-                    class="absolute inset-0 rounded-xl bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none"
-                  ></div>
+                  <div class="absolute inset-0 rounded-xl bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                   <!-- 标题行 -->
                   <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
                     <div class="flex items-center gap-2 flex-wrap">
@@ -282,9 +277,7 @@ const filterTabs = [
                   {item.skills && item.skills.length > 0 && (
                     <div class="ignore flex flex-wrap gap-2 mb-3">
                       {item.skills.map((skill) => (
-                        <span
-                          class="btn-regular px-3 py-1.5 text-xs rounded-lg"
-                        >
+                        <span class="btn-regular px-3 py-1.5 text-xs rounded-lg">
                           {skill}
                         </span>
                       ))}
@@ -368,10 +361,7 @@ const filterTabs = [
       <!-- 空状态提示 -->
       <div id="timeline-empty" class="hidden text-center py-12">
         <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) mb-4 mx-auto">
-          <Icon
-            name="material-symbols:search-off-outline"
-            class="text-4xl"
-          />
+          <Icon name="material-symbols:search-off-outline" class="text-4xl" />
         </div>
         <h2 class="text-xl font-bold text-90">
           {i18n(I18nKey.timelineFilterEmpty)}
@@ -380,8 +370,10 @@ const filterTabs = [
     </div>
   </div>
 
-  <!-- 引用全局脚本（Swup 切换后由 ScriptsPlugin 重新执行） -->
-  <script is:inline src="/js/timeline-page-handler.js"></script>
+  <!-- 引用页面筛选脚本（模块化加载，内部监听页面切换事件） -->
+  <script>
+    import("../scripts/timeline-page-handler");
+  </script>
 </MainGridLayout>
 
 <style>
