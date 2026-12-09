@@ -855,31 +855,34 @@ document.addEventListener("click", (e) => {
 	const url = btn.getAttribute("data-url");
 	if (!url) return;
 
-	const originalHTML = btn.dataset.originalHtml || btn.innerHTML;
-	if (!btn.dataset.originalHtml) {
-		btn.dataset.originalHtml = originalHTML;
-	}
+	const copyIcon = btn.querySelector(".copy-icon");
+	const checkIcon = btn.querySelector(".check-icon");
+
+	const showIcon = (target) => {
+		if (copyIcon)
+			copyIcon.style.display = target === "check" ? "none" : "block";
+		if (checkIcon)
+			checkIcon.style.display = target === "check" ? "block" : "none";
+	};
 
 	navigator.clipboard
 		.writeText(url)
 		.then(() => {
-			btn.innerHTML = `<span class="inline-flex items-center justify-center gap-1.5">${getStoredIcon("js-icon-copy-success")}</span>`;
+			showIcon("check");
 			btn.style.cssText =
 				"background-color: var(--success-color, #10b981) !important; color: #ffffff !important; border-color: transparent; box-shadow: none;";
 
 			setTimeout(() => {
-				btn.innerHTML = originalHTML;
+				showIcon("copy");
 				btn.style.cssText = "";
 			}, 2000);
 		})
 		.catch((err) => {
 			console.error("Copy failed:", err);
-			btn.innerHTML = `<span class="inline-flex items-center justify-center gap-1.5">${getStoredIcon("js-icon-copy-error")}</span>`;
 			btn.style.cssText =
 				"background-color: var(--error-color, #ef4444) !important; color: #ffffff !important; border-color: transparent; box-shadow: none;";
 
 			setTimeout(() => {
-				btn.innerHTML = originalHTML;
 				btn.style.cssText = "";
 			}, 2000);
 		});

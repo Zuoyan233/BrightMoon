@@ -137,13 +137,15 @@
 						navigator.clipboard
 							.writeText(url)
 							.then(() => {
-								const originalHTML = button.innerHTML;
-								button.innerHTML =
-									'<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';
+								const copyIcon = button.querySelector(".copy-icon");
+								const checkIcon = button.querySelector(".check-icon");
+								if (copyIcon) copyIcon.style.display = "none";
+								if (checkIcon) checkIcon.style.display = "block";
 								button.style.backgroundColor = "var(--success-color, #10b981)";
 								button.style.color = "#fff";
 								setTimeout(() => {
-									button.innerHTML = originalHTML;
+									if (copyIcon) copyIcon.style.display = "block";
+									if (checkIcon) checkIcon.style.display = "none";
 									button.style.backgroundColor = "";
 									button.style.color = "";
 								}, 2000);
@@ -174,14 +176,16 @@
 					navigator.clipboard
 						.writeText(text)
 						.then(() => {
-							const originalHTML = copyTemplateBtn.innerHTML;
-							copyTemplateBtn.innerHTML =
-								'<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';
+							const copyIcon = copyTemplateBtn.querySelector(".copy-icon");
+							const checkIcon = copyTemplateBtn.querySelector(".check-icon");
+							if (copyIcon) copyIcon.style.display = "none";
+							if (checkIcon) checkIcon.style.display = "block";
 							copyTemplateBtn.style.backgroundColor =
 								"var(--success-color, #10b981)";
 							copyTemplateBtn.style.color = "#fff";
 							setTimeout(() => {
-								copyTemplateBtn.innerHTML = originalHTML;
+								if (copyIcon) copyIcon.style.display = "block";
+								if (checkIcon) checkIcon.style.display = "none";
 								copyTemplateBtn.style.backgroundColor = "";
 								copyTemplateBtn.style.color = "";
 							}, 2000);

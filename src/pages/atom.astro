@@ -18,9 +18,7 @@ const recentPosts = posts.slice(0, 6);
         <!-- Atom 标题和介绍 -->
         <div class="card-base rounded-(--radius-large) p-8 mb-6">
             <div class="text-center">
-                <div
-                    class="inline-flex items-center justify-center w-16 h-16 bg-(--btn-regular-bg) rounded-2xl mb-4"
-                >
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-(--btn-regular-bg) rounded-2xl mb-4">
                     <Icon
                         name="material-symbols:rss-feed"
                         class="text-(--btn-content) text-3xl"
@@ -37,13 +35,9 @@ const recentPosts = posts.slice(0, 6);
 
         <!-- Atom 链接复制区域 -->
         <div class="card-base rounded-(--radius-large) p-6 mb-6">
-            <div
-                class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
-            >
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div class="flex items-center">
-                    <div
-                        class="w-12 h-12 bg-(--btn-regular-bg) rounded-xl flex items-center justify-center mr-4"
-                    >
+                    <div class="w-12 h-12 bg-(--btn-regular-bg) rounded-xl flex items-center justify-center mr-4">
                         <Icon
                             name="material-symbols:link"
                             class="text-(--btn-content) text-xl"
@@ -59,9 +53,7 @@ const recentPosts = posts.slice(0, 6);
                     </div>
                 </div>
                 <div class="flex flex-row items-center gap-3">
-                    <code
-                        class="bg-(--card-bg) px-3 py-2 rounded-lg text-sm font-mono text-75 border border-(--line-divider) break-all flex-1"
-                    >
+                    <code class="bg-(--card-bg) px-3 py-2 rounded-lg text-sm font-mono text-75 border border-(--line-divider) break-all flex-1">
                         {Astro.site}atom.xml
                     </code>
                     <button
@@ -72,7 +64,13 @@ const recentPosts = posts.slice(0, 6);
                     >
                         <Icon
                             name="material-symbols:content-copy-outline"
-                            class="text-base"
+                            class="copy-icon text-base block"
+                            is:inline
+                        />
+                        <Icon
+                            name="material-symbols:check"
+                            class="check-icon text-base hidden"
+                            is:inline
                         />
                     </button>
                 </div>
@@ -82,9 +80,7 @@ const recentPosts = posts.slice(0, 6);
         <!-- 最新文章预览 -->
         <div class="card-base rounded-(--radius-large) p-6 mb-6">
             <h2 class="text-xl font-bold text-90 mb-4 flex items-center">
-                <div
-                    class="w-8 h-8 bg-(--btn-regular-bg) rounded-lg flex items-center justify-center mr-3"
-                >
+                <div class="w-8 h-8 bg-(--btn-regular-bg) rounded-lg flex items-center justify-center mr-3">
                     <Icon
                         name="material-symbols:article-outline"
                         class="text-(--btn-content) text-xl"
@@ -93,42 +89,38 @@ const recentPosts = posts.slice(0, 6);
                 {i18n(I18nKey.atomLatestPosts)}
             </h2>
             <div class="space-y-4">
-                {
-                    recentPosts.map((post) => (
-                        <article class="bg-(--card-bg) rounded-xl p-4 border border-(--line-divider) hover:border-(--primary) transition-all duration-300">
-                            <h3 class="text-lg font-bold text-90 mb-2 hover:text-(--primary) transition-colors">
-                                <a
-                                    href={`/posts/${post.id}/`}
-                                    class="hover:underline"
-                                >
-                                    {post.data.title}
-                                </a>
-                            </h3>
-                            {post.data.description && (
-                                <p class="text-75 mb-3 line-clamp-2">
-                                    {post.data.description}
-                                </p>
-                            )}
-                            <div class="flex items-center gap-4 text-sm text-60">
-                                <time
-                                    datetime={post.data.published.toISOString()}
-                                    class="text-75"
-                                >
-                                    {formatDateToYYYYMMDD(post.data.published)}
-                                </time>
-                            </div>
-                        </article>
-                    ))
-                }
+                {recentPosts.map((post) => (
+                    <article class="bg-(--card-bg) rounded-xl p-4 border border-(--line-divider) hover:border-(--primary) transition-all duration-300">
+                        <h3 class="text-lg font-bold text-90 mb-2 hover:text-(--primary) transition-colors">
+                            <a
+                                href={`/posts/${post.id}/`}
+                                class="hover:underline"
+                            >
+                                {post.data.title}
+                            </a>
+                        </h3>
+                        {post.data.description && (
+                            <p class="text-75 mb-3 line-clamp-2">
+                                {post.data.description}
+                            </p>
+                        )}
+                        <div class="flex items-center gap-4 text-sm text-60">
+                            <time
+                                datetime={post.data.published.toISOString()}
+                                class="text-75"
+                            >
+                                {formatDateToYYYYMMDD(post.data.published)}
+                            </time>
+                        </div>
+                    </article>
+                ))}
             </div>
         </div>
 
         <!-- Atom 说明 -->
         <div class="card-base rounded-(--radius-large) p-6">
             <h2 class="text-xl font-bold text-90 mb-4 flex items-center">
-                <div
-                    class="w-8 h-8 bg-(--btn-regular-bg) rounded-lg flex items-center justify-center mr-3"
-                >
+                <div class="w-8 h-8 bg-(--btn-regular-bg) rounded-lg flex items-center justify-center mr-3">
                     <Icon
                         name="material-symbols:help-outline"
                         class="text-(--btn-content) text-xl"
@@ -137,9 +129,7 @@ const recentPosts = posts.slice(0, 6);
                 {i18n(I18nKey.atomWhatIsAtom)}
             </h2>
             <div class="text-75 space-y-3">
-                <p>
-                    {i18n(I18nKey.atomWhatIsAtomDescription)}
-                </p>
+                <p>{i18n(I18nKey.atomWhatIsAtomDescription)}</p>
                 <ul class="list-disc list-inside space-y-1 ml-4">
                     <li>{i18n(I18nKey.atomBenefit1)}</li>
                     <li>{i18n(I18nKey.atomBenefit2)}</li>

@@ -20,10 +20,7 @@ const methodsToShow = qrCodes
   id="contact-dialog"
   class="dialog fixed inset-0 m-auto rounded-(--radius-large) bg-(--float-panel-bg) p-0 w-[90%] max-w-[480px] shadow-lg overflow-hidden transition-all duration-250 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 scale-95 translate-y-2.5 dialog-show:opacity-100 dialog-show:scale-100 dialog-show:translate-y-0"
 >
-  <div
-    class="absolute inset-0 bg-(image:--dialog-bg-img) bg-auto bg-bottom-right bg-no-repeat opacity-18 z-0 pointer-events-none"
-  >
-  </div>
+  <div class="absolute inset-0 bg-(image:--dialog-bg-img) bg-auto bg-bottom-right bg-no-repeat opacity-18 z-0 pointer-events-none"></div>
 
   <div class="relative z-10 p-8 pb-7 flex flex-col gap-5">
     <!-- 标题 -->
@@ -37,76 +34,78 @@ const methodsToShow = qrCodes
     <!-- 二维码容器 -->
     <div class="flex flex-col gap-5">
       <!-- 标签切换按钮组 -->
-      {
-        methodsToShow.length > 0 && (
-          <div class="flex justify-center gap-3">
-            {methodsToShow.map((method) => (
-              <button
-                data-tab-id={method.method}
-                class="tab-btn bg-transparent border-2 border-(--primary) text-(--primary) flex-1 max-w-[120px] border-none rounded-lg py-2 px-4 text-sm font-medium cursor-pointer transition-all duration-300 hover:bg-(--btn-plain-bg-hover)"
-              >
-                <span class="flex items-center justify-center gap-1.5">
-                  <Icon name={method.icon} class="text-lg" />
-                  {method.label}
-                </span>
-              </button>
-            ))}
-          </div>
-        )
-      }
+      {methodsToShow.length > 0 && (
+        <div class="flex justify-center gap-3">
+          {methodsToShow.map((method) => (
+            <button
+              data-tab-id={method.method}
+              class="tab-btn bg-transparent border-2 border-(--primary) text-(--primary) flex-1 max-w-[120px] border-none rounded-lg py-2 px-4 text-sm font-medium cursor-pointer transition-all duration-300 hover:bg-(--btn-plain-bg-hover)"
+            >
+              <span class="flex items-center justify-center gap-1.5">
+                <Icon name={method.icon} class="text-lg" />
+                {method.label}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <!-- 二维码展示区 -->
       <div class="qr-display relative">
-        {
-          methodsToShow.map((method) => (
-            <div
-              data-panel-id={method.method}
-              data-link={method.link || ""}
-              class="qr-panel hidden flex-col items-center gap-5"
-            >
-              <div class="bg-white p-3 rounded-xl shadow-md">
-                <img
-                  src={method.qrCode}
-                  class="w-56 h-56 object-contain"
-                  loading="lazy"
-                  alt={`${method.method} QR Code`}
-                />
-              </div>
-
-              {method.account && (
-                <div class="flex items-center justify-center gap-2 w-full">
-                  <div class="ignore flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-(--btn-regular-bg)">
-                    <Icon
-                      name="material-symbols:person"
-                      class="text-base text-(--btn-content) dark:text-75 shrink-0"
-                    />
-                    <span class="text-sm text-75 font-mono truncate select-all">
-                      {method.account}
-                    </span>
-                  </div>
-                  <button
-                    class="copy-account-btn btn-regular px-3 py-2.5 shrink-0 flex items-center justify-center rounded-lg transition-all duration-300 text-(--btn-content) dark:text-75 hover:bg-(--btn-regular-bg-hover) active:scale-95"
-                    data-account={method.account}
-                    title={i18n(I18nKey.copyAccount)}
-                  >
-                    <Icon
-                      name="material-symbols:content-copy-outline"
-                      class="text-base"
-                    />
-                  </button>
-                </div>
-              )}
-
-              <p class="m-0 text-sm text-(--content-meta) flex items-center gap-1.5">
-                <Icon
-                  name="material-symbols:camera"
-                  class="text-xl text-(--primary)"
-                />
-                {method.tip}
-              </p>
+        {methodsToShow.map((method) => (
+          <div
+            data-panel-id={method.method}
+            data-link={method.link || ""}
+            class="qr-panel hidden flex-col items-center gap-5"
+          >
+            <div class="bg-white p-3 rounded-xl shadow-md">
+              <img
+                src={method.qrCode}
+                class="w-56 h-56 object-contain"
+                loading="lazy"
+                alt={`${method.method} QR Code`}
+              />
             </div>
-          ))
-        }
+
+            {method.account && (
+              <div class="flex items-center justify-center gap-2 w-full">
+                <div class="ignore flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-(--btn-regular-bg)">
+                  <Icon
+                    name="material-symbols:person"
+                    class="text-base text-(--btn-content) dark:text-75 shrink-0"
+                  />
+                  <span class="text-sm text-75 font-mono truncate select-all">
+                    {method.account}
+                  </span>
+                </div>
+                <button
+                  class="copy-account-btn btn-regular px-3 py-2.5 shrink-0 flex items-center justify-center rounded-lg transition-all duration-300 text-(--btn-content) dark:text-75 hover:bg-(--btn-regular-bg-hover) active:scale-95"
+                  data-account={method.account}
+                  title={i18n(I18nKey.copyAccount)}
+                >
+                  <Icon
+                    name="material-symbols:content-copy-outline"
+                    class="copy-icon text-base block"
+                    is:inline
+                  />
+                  <Icon
+                    name="material-symbols:check"
+                    class="check-icon text-base hidden"
+                    is:inline
+                  />
+                </button>
+              </div>
+            )}
+
+            <p class="m-0 text-sm text-(--content-meta) flex items-center gap-1.5">
+              <Icon
+                name="material-symbols:camera"
+                class="text-xl text-(--primary)"
+              />
+              {method.tip}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
 
@@ -128,9 +127,6 @@ const methodsToShow = qrCodes
     </div>
   </div>
 </dialog>
-
-<!-- 复制成功图标 -->
-<span id="contact-copy-success-icon" class="hidden"><Icon name="material-symbols:check-rounded" class="text-white" width={15} height={15} /></span>
 
 <style>
   @reference "../styles/main.css";
@@ -306,17 +302,20 @@ const methodsToShow = qrCodes
           navigator.clipboard
             .writeText(account)
             .then(() => {
-              const originalHTML = button.innerHTML;
-              const successIcon = document.getElementById(
-                "contact-copy-success-icon",
-              )?.innerHTML;
-              if (successIcon) {
-                button.innerHTML = successIcon;
-              }
+              const copyIcon = button.querySelector(
+                ".copy-icon",
+              ) as HTMLElement | null;
+              const checkIcon = button.querySelector(
+                ".check-icon",
+              ) as HTMLElement | null;
+
+              if (copyIcon) copyIcon.style.display = "none";
+              if (checkIcon) checkIcon.style.display = "block";
               button.style.cssText =
                 "background-color: var(--success-color, #10b981) !important; border-color: transparent; box-shadow: none;";
               setTimeout(() => {
-                button.innerHTML = originalHTML;
+                if (copyIcon) copyIcon.style.display = "block";
+                if (checkIcon) checkIcon.style.display = "none";
                 button.style.cssText = "";
               }, 2000);
             })

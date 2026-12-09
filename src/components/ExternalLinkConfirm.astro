@@ -8,15 +8,10 @@ import { Icon } from "astro-icon/components";
 	id="external-link-dialog"
 	class="dialog fixed inset-0 m-auto rounded-(--radius-large) bg-(--float-panel-bg) p-0 w-[90%] max-w-[440px] shadow-lg overflow-hidden transition-all duration-250 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 scale-95 translate-y-2.5 dialog-show:opacity-100 dialog-show:scale-100 dialog-show:translate-y-0"
 >
-	<div
-		class="absolute inset-0 bg-(image:--dialog-bg-img) bg-auto bg-bottom-right bg-no-repeat opacity-18 z-0 pointer-events-none"
-	>
-	</div>
+	<div class="absolute inset-0 bg-(image:--dialog-bg-img) bg-auto bg-bottom-right bg-no-repeat opacity-18 z-0 pointer-events-none"></div>
 
 	<div class="relative z-10 p-8 pb-7 flex flex-col gap-5">
-		<div
-			class="flex items-center justify-center gap-2.5 text-(--primary)"
-		>
+		<div class="flex items-center justify-center gap-2.5 text-(--primary)">
 			<Icon name="material-symbols:exit-to-app" class="text-3xl" />
 			<h3 class="m-0 text-xl font-bold text-(--btn-plain)">
 				{i18n(I18nKey.leaveSite)}
@@ -28,14 +23,11 @@ import { Icon } from "astro-icon/components";
 				{i18n(I18nKey.goToExternalLink)}
 			</p>
 
-			<div
-				class="flex items-center justify-between gap-3 bg-(--codeblock-bg) rounded-xl py-3 px-4"
-			>
+			<div class="flex items-center justify-between gap-3 bg-(--codeblock-bg) rounded-xl py-3 px-4">
 				<p
 					id="external-link-url"
 					class="text-(--inline-code-color) break-all m-0 font-mono text-sm leading-[1.4] line-clamp-2"
-				>
-				</p>
+				></p>
 				<button
 					id="external-link-copy"
 					class="shrink-0 bg-transparent border-none text-(--primary) cursor-pointer p-1.5 rounded-lg flex items-center justify-center hover:bg-(--btn-plain-bg-hover) transition-colors duration-300"
@@ -44,17 +36,17 @@ import { Icon } from "astro-icon/components";
 					<Icon
 						name="material-symbols:content-copy-outline"
 						class="copy-icon text-2xl block"
+						is:inline
 					/>
 					<Icon
 						name="material-symbols:check"
 						class="check-icon text-2xl hidden"
+						is:inline
 					/>
 				</button>
 			</div>
 
-			<div
-				class="flex items-center justify-center gap-1.5 text-sm text-(--content-meta) m-0"
-			>
+			<div class="flex items-center justify-center gap-1.5 text-sm text-(--content-meta) m-0">
 				<Icon
 					name="material-symbols:info-outline"
 					class="text-xl text-(--primary)"
@@ -67,13 +59,15 @@ import { Icon } from "astro-icon/components";
 			<button
 				id="external-link-confirm"
 				class="border-none rounded-[8px] py-2.5 px-7 text-base font-bold cursor-pointer transition-all duration-300 ease-in-out active:scale-95 bg-(--btn-regular-bg) text-(--btn-content) hover:bg-(--btn-regular-bg-hover)"
-				>{i18n(I18nKey.confirmText)}</button
 			>
+				{i18n(I18nKey.confirmText)}
+			</button>
 			<button
 				id="external-link-cancel"
 				class="border-none rounded-[8px] py-2.5 px-7 text-base font-bold cursor-pointer transition-all duration-300 ease-in-out active:scale-95 bg-transparent border-2 border-(--primary) text-(--primary) hover:bg-(--btn-plain-bg-hover)"
-				>{i18n(I18nKey.cancelText)}</button
 			>
+				{i18n(I18nKey.cancelText)}
+			</button>
 		</div>
 	</div>
 </dialog>

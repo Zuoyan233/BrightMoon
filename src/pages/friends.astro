@@ -168,12 +168,15 @@ const allTags = Array.from(new Set(friendsList.flatMap((item) => item.tags)));
 									target="_blank"
 									rel="noopener noreferrer"
 									class="btn-regular flex-1 flex items-center justify-center gap-2 px-4 py-2
-											 rounded-lg text-(--btn-content) 
+											 rounded-lg text-(--btn-content)
 											 dark:text-75
 											 active:scale-95 transition-all duration-300
 											 font-medium text-sm"
 								>
-									<Icon name="material-symbols:open-in-new" class="w-4 h-4" />
+									<Icon
+										name="material-symbols:open-in-new"
+										class="w-4 h-4"
+									/>
 									{i18n(I18nKey.friendsVisit)}
 								</a>
 								<button
@@ -183,7 +186,16 @@ const allTags = Array.from(new Set(friendsList.flatMap((item) => item.tags)));
 									data-url={item.siteurl}
 									title={i18n(I18nKey.friendsCopyLink)}
 								>
-									<Icon name="material-symbols:content-copy-outline" class="w-4 h-4" />
+									<Icon
+										name="material-symbols:content-copy-outline"
+										class="copy-icon w-4 h-4 block"
+										is:inline
+									/>
+									<Icon
+										name="material-symbols:check"
+										class="check-icon w-4 h-4 hidden"
+										is:inline
+									/>
 								</button>
 							</div>
 						</div>
@@ -226,35 +238,25 @@ const allTags = Array.from(new Set(friendsList.flatMap((item) => item.tags)));
 						class="bg-(--card-bg) rounded-xl p-4 font-mono text-sm text-75 space-y-1 border border-black/10 dark:border-white/10 ignore"
 					>
 						<div>
-							<span class="text-(--btn-content)">
-								title:{" "}
-							</span>
+							<span class="text-(--btn-content)">title: </span>
 							&quot;BrightMoon blog&quot;,
 						</div>
 						<div>
-							<span class="text-(--btn-content)">
-								imgurl:{" "}
-							</span>
+							<span class="text-(--btn-content)">imgurl: </span>
 							&quot;https://your-site.com/avatar.png (site icon /
 							avatar URL)&quot;,
 						</div>
 						<div>
-							<span class="text-(--btn-content)">
-								desc:{" "}
-							</span>
+							<span class="text-(--btn-content)">desc: </span>
 							&quot;Modern, feature-rich static blog&quot;,
 						</div>
 						<div>
-							<span class="text-(--btn-content)">
-								siteurl:{" "}
-							</span>
+							<span class="text-(--btn-content)">siteurl: </span>
 							&quot;https://your-site.com (your site homepage
 							URL)&quot;,
 						</div>
 						<div>
-							<span class="text-(--btn-content)">
-								tags:{" "}
-							</span>
+							<span class="text-(--btn-content)">tags: </span>
 							[&quot;blog&quot;],
 						</div>
 					</div>
@@ -268,7 +270,16 @@ const allTags = Array.from(new Set(friendsList.flatMap((item) => item.tags)));
 							 active:scale-95 transition-all duration-300"
 						title={i18n(I18nKey.friendsCopyLink)}
 					>
-						<Icon name="material-symbols:content-copy-outline" class="w-4 h-4" />
+						<Icon
+							name="material-symbols:content-copy-outline"
+							class="copy-icon w-4 h-4 block"
+							is:inline
+						/>
+						<Icon
+							name="material-symbols:check"
+							class="check-icon w-4 h-4 hidden"
+							is:inline
+						/>
 					</button>
 				</div>
 			</div>
