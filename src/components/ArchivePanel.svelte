@@ -134,7 +134,7 @@ onMount(async () => {
                         <div class="w-[15%] md:w-[10%] relative dash-line flex items-center min-h-6">
                             <div
                                     class="transition-all mx-auto w-1 h-1 rounded group-hover:h-5
-                       bg-[oklch(0.5_0.05_var(--hue))] group-hover:bg-(--primary)
+                       bg-(--content-meta) group-hover:bg-(--primary)
                        outline-4 z-50
                        outline-(--card-bg)
                        group-hover:outline-(--btn-plain-bg-hover)

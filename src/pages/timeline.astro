@@ -8,40 +8,40 @@ import { formatDateI18n } from "../utils/date-utils";
 
 // 检查时间线页面是否启用
 if (!siteConfig.featurePages.timeline) {
-	return Astro.redirect("/404/");
+  return Astro.redirect("/404/");
 }
 
 // 时间线数据工具函数
 const getTimelineStats = () => {
-	const total = timelineDataConfig.items.length;
-	const byType = {
-		education: timelineDataConfig.items.filter(
-			(item) => item.type === "education",
-		).length,
-		work: timelineDataConfig.items.filter((item) => item.type === "work")
-			.length,
-		project: timelineDataConfig.items.filter((item) => item.type === "project")
-			.length,
-		achievement: timelineDataConfig.items.filter(
-			(item) => item.type === "achievement",
-		).length,
-	};
-	return { total, byType };
+  const total = timelineDataConfig.items.length;
+  const byType = {
+    education: timelineDataConfig.items.filter(
+      (item) => item.type === "education",
+    ).length,
+    work: timelineDataConfig.items.filter((item) => item.type === "work")
+      .length,
+    project: timelineDataConfig.items.filter((item) => item.type === "project")
+      .length,
+    achievement: timelineDataConfig.items.filter(
+      (item) => item.type === "achievement",
+    ).length,
+  };
+  return { total, byType };
 };
 
 const getTimelineByType = (type?: string) => {
-	if (!type || type === "all") {
-		return timelineDataConfig.items.sort(
-			(a, b) =>
-				new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
-		);
-	}
-	return timelineDataConfig.items
-		.filter((item) => item.type === type)
-		.sort(
-			(a, b) =>
-				new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
-		);
+  if (!type || type === "all") {
+    return timelineDataConfig.items.sort(
+      (a, b) =>
+        new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+    );
+  }
+  return timelineDataConfig.items
+    .filter((item) => item.type === type)
+    .sort(
+      (a, b) =>
+        new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+    );
 };
 
 // 获取时间线统计信息
@@ -52,80 +52,80 @@ const allTimelineItems = getTimelineByType();
 
 // 类型图标映射
 const getTypeIcon = (type: string) => {
-	switch (type) {
-		case "education":
-			return "material-symbols:school-outline";
-		case "work":
-			return "material-symbols:work-outline";
-		case "project":
-			return "material-symbols:code-outline";
-		case "achievement":
-			return "material-symbols:trophy-outline";
-		default:
-			return "material-symbols:event-outline";
-	}
+  switch (type) {
+    case "education":
+      return "material-symbols:school-outline";
+    case "work":
+      return "material-symbols:work-outline";
+    case "project":
+      return "material-symbols:code-outline";
+    case "achievement":
+      return "material-symbols:trophy-outline";
+    default:
+      return "material-symbols:event-outline";
+  }
 };
 
-// 类型颜色映射
+// 类型颜色映射：图标与链接等元素的分类标识色，色相与徽章保持一致
 const getTypeColor = (type: string) => {
-	switch (type) {
-		case "education":
-			return "#3B82F6";
-		case "work":
-			return "#10B981";
-		case "project":
-			return "#8B5CF6";
-		case "achievement":
-			return "#F59E0B";
-		default:
-			return "#6B7280";
-	}
+  switch (type) {
+    case "education":
+      return "var(--success-color)";
+    case "work":
+      return "var(--danger-color)";
+    case "project":
+      return "var(--badge-purple-text)";
+    case "achievement":
+      return "var(--warning-color)";
+    default:
+      return "var(--badge-gray-text)";
+  }
 };
 
-// 类型徽章配色：与 skills 页徽章保持一致（浅色 600/20 底 + 800 文字，深色 900/30 底 + 400 文字）
+// 类型徽章配色：复用状态色（绿/红/黄）与补充色（紫/灰）区分不同类型
 const getTypeBadgeClass = (type: string) => {
-	switch (type) {
-		case "education":
-			return "bg-green-600/20 text-green-800 dark:bg-green-900/30 dark:text-green-400";
-		case "work":
-			return "bg-red-600/20 text-red-800 dark:bg-red-900/30 dark:text-red-400";
-		case "project":
-			return "bg-purple-600/20 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400";
-		case "achievement":
-			return "bg-yellow-600/20 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
-		default:
-			return "bg-gray-600/20 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400";
-	}
+  switch (type) {
+    case "education":
+      return "bg-(--success-bg) text-(--success-color)";
+    case "work":
+      return "bg-(--danger-bg) text-(--danger-color)";
+    case "project":
+      return "bg-(--badge-purple-bg) text-(--badge-purple-text)";
+    case "achievement":
+      return "bg-(--warning-bg) text-(--warning-color)";
+    default:
+      return "bg-(--badge-gray-bg) text-(--badge-gray-text)";
+  }
 };
 
 // 格式化日期
 const formatDate = (dateString: string) => {
-	return formatDateI18n(dateString, { year: "numeric", month: "long" });
+  return formatDateI18n(dateString, { year: "numeric", month: "long" });
 };
 
 // 计算持续时间
 const getDuration = (startDate: string, endDate?: string) => {
-	const start = new Date(startDate);
-	const end = endDate ? new Date(endDate) : new Date();
-	const diffTime = Math.abs(end.getTime() - start.getTime());
-	const diffMonths = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 30));
+  const start = new Date(startDate);
+  const end = endDate ? new Date(endDate) : new Date();
+  const diffTime = Math.abs(end.getTime() - start.getTime());
+  const diffMonths = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 30));
 
-	if (diffMonths < 12) {
-		return `${diffMonths} ${i18n(I18nKey.timelineMonths)}`;
-	}
-	const years = Math.floor(diffMonths / 12);
-	const months = diffMonths % 12;
-	if (months === 0) {
-		return `${years} ${i18n(I18nKey.timelineYears)}`;
-	}
-	return `${years} ${i18n(I18nKey.timelineYears)} ${months} ${i18n(I18nKey.timelineMonths)}`;
+  if (diffMonths < 12) {
+    return `${diffMonths} ${i18n(I18nKey.timelineMonths)}`;
+  }
+  const years = Math.floor(diffMonths / 12);
+  const months = diffMonths % 12;
+  if (months === 0) {
+    return `${years} ${i18n(I18nKey.timelineYears)}`;
+  }
+  return `${years} ${i18n(I18nKey.timelineYears)} ${months} ${i18n(I18nKey.timelineMonths)}`;
 };
 
 // 获取日期范围显示
 const getDateRange = (startDate: string, endDate?: string) => {
-	const start = formatDate(startDate);
-	const end = endDate ? formatDate(endDate) : i18n(I18nKey.timelinePresent);
-	return `${start} - ${end}`;
+  const start = formatDate(startDate);
+  const end = endDate ? formatDate(endDate) : i18n(I18nKey.timelinePresent);
+  return `${start} - ${end}`;
 };
 
 const title = i18n(I18nKey.timeline);
@@ -133,36 +133,36 @@ const subtitle = i18n(I18nKey.timelineSubtitle);
 
 // 筛选标签数据
 const filterTabs = [
-	{
-		type: "all",
-		label: i18n(I18nKey.timelineTotal),
-		count: stats.total,
-		icon: "material-symbols:apps-outline",
-	},
-	{
-		type: "education",
-		label: i18n(I18nKey.timelineEducation),
-		count: stats.byType.education,
-		icon: "material-symbols:school-outline",
-	},
-	{
-		type: "work",
-		label: i18n(I18nKey.timelineWork),
-		count: stats.byType.work,
-		icon: "material-symbols:work-outline",
-	},
-	{
-		type: "project",
-		label: i18n(I18nKey.timelineProject),
-		count: stats.byType.project,
-		icon: "material-symbols:code-outline",
-	},
-	{
-		type: "achievement",
-		label: i18n(I18nKey.timelineAchievement),
-		count: stats.byType.achievement,
-		icon: "material-symbols:trophy-outline",
-	},
+  {
+    type: "all",
+    label: i18n(I18nKey.timelineTotal),
+    count: stats.total,
+    icon: "material-symbols:apps-outline",
+  },
+  {
+    type: "education",
+    label: i18n(I18nKey.timelineEducation),
+    count: stats.byType.education,
+    icon: "material-symbols:school-outline",
+  },
+  {
+    type: "work",
+    label: i18n(I18nKey.timelineWork),
+    count: stats.byType.work,
+    icon: "material-symbols:work-outline",
+  },
+  {
+    type: "project",
+    label: i18n(I18nKey.timelineProject),
+    count: stats.byType.project,
+    icon: "material-symbols:code-outline",
+  },
+  {
+    type: "achievement",
+    label: i18n(I18nKey.timelineAchievement),
+    count: stats.byType.achievement,
+    icon: "material-symbols:trophy-outline",
+  },
 ];
 ---
 
@@ -205,7 +205,7 @@ const filterTabs = [
       <!-- 时间线内容 -->
       <div class="relative" id="timeline-content">
         <!-- 竖线 -->
-        <div class="absolute left-[19px] md:left-[23px] top-0 bottom-0 w-[2px] bg-black/10 dark:bg-white/10"></div>
+        <div class="absolute left-[19px] md:left-[23px] top-0 bottom-0 w-[2px] bg-(--line-divider)"></div>
 
         <div class="space-y-8">
           {allTimelineItems.map((item, index) => (
@@ -218,7 +218,7 @@ const filterTabs = [
               <div class="relative z-10 shrink-0">
                 <div
                   class="timeline-icon w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center shadow-sm transition-all duration-300 group-hover:scale-110"
-                  style={`background-color: ${item.color || getTypeColor(item.type)}; --icon-color: ${item.color || getTypeColor(item.type)}80;`}
+                  style={`--type-color: ${item.color || getTypeColor(item.type)}; background-color: var(--type-color); --icon-color: color-mix(in srgb, var(--type-color) 50%, transparent);`}
                 >
                   <Icon
                     name={item.icon || getTypeIcon(item.type)}
@@ -229,7 +229,7 @@ const filterTabs = [
 
               <!-- 内容卡片 -->
               <div class="flex-1 min-w-0">
-                <div class="group/card relative rounded-xl border border-black/10 dark:border-white/10 p-4 md:p-5 hover:shadow-lg dark:hover:shadow-white/10 hover:-translate-y-1 transition-all duration-300 bg-transparent">
+                <div class="group/card relative rounded-xl border border-(--line-color) p-4 md:p-5 hover:shadow-lg dark:hover:shadow-white/10 hover:-translate-y-1 transition-all duration-300 bg-transparent">
                   <!-- 悬停装饰效果：主题色渐变染色 -->
                   <div class="absolute inset-0 rounded-xl bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                   <!-- 标题行 -->
@@ -240,7 +240,7 @@ const filterTabs = [
                       </h2>
 
                       {!item.endDate && (
-                        <span class="px-3 py-1.5 text-xs bg-green-600/20 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-lg">
+                        <span class="px-3 py-1.5 text-xs bg-(--success-bg) text-(--success-color) rounded-lg">
                           {i18n(I18nKey.timelineCurrent)}
                         </span>
                       )}
@@ -293,7 +293,9 @@ const filterTabs = [
                       <ul class="space-y-1">
                         {item.achievements.map((achievement) => (
                           <li class="text-sm text-75 flex items-start gap-2">
-                            <span class="text-green-500 mt-1 shrink-0">✓</span>
+                            <span class="text-(--success-color) mt-1 shrink-0">
+                              ✓
+                            </span>
                             <span>{achievement}</span>
                           </li>
                         ))}
@@ -323,7 +325,7 @@ const filterTabs = [
                   )}
 
                   <!-- 底部信息 -->
-                  <div class="flex flex-wrap items-center gap-3 text-xs text-60 pt-2 border-t border-black/5 dark:border-white/5">
+                  <div class="flex flex-wrap items-center gap-3 text-xs text-60 pt-2 border-t border-(--line-divider)">
                     <div class="flex items-center gap-1">
                       <Icon
                         name="material-symbols:calendar-month-outline"
@@ -438,37 +440,38 @@ const filterTabs = [
     align-items: center;
     gap: 0.375rem;
     padding: 0.5rem 1rem;
-    border: 1px solid var(--line-divider);
     border-radius: var(--radius-large);
     background: var(--btn-regular-bg);
     color: var(--btn-content);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
     white-space: nowrap;
   }
 
   /* 筛选标签悬停样式 */
   .filter-tag:hover:not(.active) {
-    background: var(--btn-hover-bg);
-    border-color: var(--primary);
-    transform: translateY(-1px);
+    background: var(--btn-regular-bg-hover);
+  }
+
+  /* 筛选标签按下样式 */
+  .filter-tag:active:not(.active) {
+    background: var(--btn-regular-bg-active);
   }
 
   /* 筛选标签选中样式 */
   .filter-tag.active {
     background: var(--primary);
     color: white;
-    border-color: var(--primary);
   }
 
   /* 筛选标签选中悬停样式 */
   .filter-tag.active:hover {
     background: var(--primary) !important;
     color: white !important;
-    border-color: var(--primary) !important;
-    transform: translateY(-1px);
   }
 
   /* 隐藏的时间线项 */

@@ -11,48 +11,48 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 
 // 检查技能页面是否启用
 if (!siteConfig.featurePages.skills) {
-	return Astro.redirect("/404/");
+  return Astro.redirect("/404/");
 }
 
 // const { lang } = Astro.props;
 
 // 技能数据工具函数
 const getSkillStats = () => {
-	const total = skillsDataConfig.items.length;
-	const byLevel = {
-		beginner: skillsDataConfig.items.filter((s) => s.level === "beginner")
-			.length,
-		intermediate: skillsDataConfig.items.filter(
-			(s) => s.level === "intermediate",
-		).length,
-		advanced: skillsDataConfig.items.filter((s) => s.level === "advanced")
-			.length,
-		expert: skillsDataConfig.items.filter((s) => s.level === "expert").length,
-	};
-	const byCategory = {
-		frontend: skillsDataConfig.items.filter((s) => s.category === "frontend")
-			.length,
-		backend: skillsDataConfig.items.filter((s) => s.category === "backend")
-			.length,
-		database: skillsDataConfig.items.filter((s) => s.category === "database")
-			.length,
-		tools: skillsDataConfig.items.filter((s) => s.category === "tools").length,
-		other: skillsDataConfig.items.filter((s) => s.category === "other").length,
-	};
-	return { total, byLevel, byCategory };
+  const total = skillsDataConfig.items.length;
+  const byLevel = {
+    beginner: skillsDataConfig.items.filter((s) => s.level === "beginner")
+      .length,
+    intermediate: skillsDataConfig.items.filter(
+      (s) => s.level === "intermediate",
+    ).length,
+    advanced: skillsDataConfig.items.filter((s) => s.level === "advanced")
+      .length,
+    expert: skillsDataConfig.items.filter((s) => s.level === "expert").length,
+  };
+  const byCategory = {
+    frontend: skillsDataConfig.items.filter((s) => s.category === "frontend")
+      .length,
+    backend: skillsDataConfig.items.filter((s) => s.category === "backend")
+      .length,
+    database: skillsDataConfig.items.filter((s) => s.category === "database")
+      .length,
+    tools: skillsDataConfig.items.filter((s) => s.category === "tools").length,
+    other: skillsDataConfig.items.filter((s) => s.category === "other").length,
+  };
+  return { total, byLevel, byCategory };
 };
 
 const getSkillsByCategory = (category?: string) => {
-	if (!category || category === "all") {
-		return skillsDataConfig.items;
-	}
-	return skillsDataConfig.items.filter((s) => s.category === category);
+  if (!category || category === "all") {
+    return skillsDataConfig.items;
+  }
+  return skillsDataConfig.items.filter((s) => s.category === category);
 };
 
 const getAdvancedSkills = () => {
-	return skillsDataConfig.items.filter(
-		(s) => s.level === "advanced" || s.level === "expert",
-	);
+  return skillsDataConfig.items.filter(
+    (s) => s.level === "advanced" || s.level === "expert",
+  );
 };
 
 // 获取技能统计信息
@@ -64,81 +64,81 @@ const categories = ["frontend", "backend", "database", "tools", "other"];
 
 // 按分类获取技能
 const skillsByCategory = categories.reduce(
-	(acc, category) => {
-		acc[category] = getSkillsByCategory(category);
-		return acc;
-	},
-	{} as Record<string, typeof skillsDataConfig.items>,
+  (acc, category) => {
+    acc[category] = getSkillsByCategory(category);
+    return acc;
+  },
+  {} as Record<string, typeof skillsDataConfig.items>,
 );
 
-// 技能等级颜色映射
+// 技能等级颜色映射：复用状态色（红/黄/绿）与补充分类色（橙/灰）区分能力等级
 const getLevelColor = (level: string) => {
-	switch (level) {
-		case "expert":
-			return "bg-red-600/20 text-red-800 dark:bg-red-900/30 dark:text-red-400";
-		case "advanced":
-			return "bg-orange-600/20 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400";
-		case "intermediate":
-			return "bg-yellow-600/20 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
-		case "beginner":
-			return "bg-green-600/20 text-green-800 dark:bg-green-900/30 dark:text-green-400";
-		default:
-			return "bg-gray-600/20 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400";
-	}
+  switch (level) {
+    case "expert":
+      return "bg-(--danger-bg) text-(--danger-color)";
+    case "advanced":
+      return "bg-(--badge-orange-bg) text-(--badge-orange-text)";
+    case "intermediate":
+      return "bg-(--warning-bg) text-(--warning-color)";
+    case "beginner":
+      return "bg-(--success-bg) text-(--success-color)";
+    default:
+      return "bg-(--badge-gray-bg) text-(--badge-gray-text)";
+  }
 };
 
 // 技能等级进度条宽度
 const getLevelWidth = (level: string) => {
-	switch (level) {
-		case "expert":
-			return "100%";
-		case "advanced":
-			return "80%";
-		case "intermediate":
-			return "60%";
-		case "beginner":
-			return "40%";
-		default:
-			return "20%";
-	}
+  switch (level) {
+    case "expert":
+      return "100%";
+    case "advanced":
+      return "80%";
+    case "intermediate":
+      return "60%";
+    case "beginner":
+      return "40%";
+    default:
+      return "20%";
+  }
 };
 
 // 获取分类的显示文本
 const getCategoryText = (category: string) => {
-	switch (category) {
-		case "frontend":
-			return i18n(I18nKey.skillsFrontend);
-		case "backend":
-			return i18n(I18nKey.skillsBackend);
-		case "database":
-			return i18n(I18nKey.skillsDatabase);
-		case "tools":
-			return i18n(I18nKey.skillsTools);
-		case "other":
-			return i18n(I18nKey.skillsOther);
-		case UNCATEGORIZED:
-			return i18n(I18nKey.uncategorized);
-		default:
-			return category;
-	}
+  switch (category) {
+    case "frontend":
+      return i18n(I18nKey.skillsFrontend);
+    case "backend":
+      return i18n(I18nKey.skillsBackend);
+    case "database":
+      return i18n(I18nKey.skillsDatabase);
+    case "tools":
+      return i18n(I18nKey.skillsTools);
+    case "other":
+      return i18n(I18nKey.skillsOther);
+    case UNCATEGORIZED:
+      return i18n(I18nKey.uncategorized);
+    default:
+      return category;
+  }
 };
 
 // 分类图标映射
 const getCategoryIcon = (category: string) => {
-	switch (category) {
-		case "frontend":
-			return "material-symbols:computer-outline";
-		case "backend":
-			return "material-symbols:dns-outline";
-		case "database":
-			return "material-symbols:database-outline";
-		case "tools":
-			return "material-symbols:construction-outline";
-		case "other":
-			return "material-symbols:more-horiz-outline";
-		default:
-			return "material-symbols:category-outline";
-	}
+  switch (category) {
+    case "frontend":
+      return "material-symbols:computer-outline";
+    case "backend":
+      return "material-symbols:dns-outline";
+    case "database":
+      return "material-symbols:database-outline";
+    case "tools":
+      return "material-symbols:construction-outline";
+    case "other":
+      return "material-symbols:more-horiz-outline";
+    default:
+      return "material-symbols:category-outline";
+  }
 };
 
 const title = i18n(I18nKey.skills);
@@ -146,34 +146,34 @@ const subtitle = i18n(I18nKey.skillsSubtitle);
 
 // 筛选标签数据
 const filterTabs = [
-	{
-		type: "all",
-		label: i18n(I18nKey.skillsTotal),
-		count: stats.total,
-		icon: "material-symbols:apps-outline",
-	},
-	...(advancedSkills.length > 0
-		? [
-				{
-					type: "advanced",
-					label: i18n(I18nKey.skillsAdvancedTitle),
-					count: advancedSkills.length,
-					icon: "material-symbols:stars-outline",
-				},
-			]
-		: []),
-	...categories.map((cat) => ({
-		type: cat,
-		label: getCategoryText(cat),
-		count: stats.byCategory[cat as keyof typeof stats.byCategory] || 0,
-		icon: getCategoryIcon(cat),
-	})),
+  {
+    type: "all",
+    label: i18n(I18nKey.skillsTotal),
+    count: stats.total,
+    icon: "material-symbols:apps-outline",
+  },
+  ...(advancedSkills.length > 0
+    ? [
+        {
+          type: "advanced",
+          label: i18n(I18nKey.skillsAdvancedTitle),
+          count: advancedSkills.length,
+          icon: "material-symbols:stars-outline",
+        },
+      ]
+    : []),
+  ...categories.map((cat) => ({
+    type: cat,
+    label: getCategoryText(cat),
+    count: stats.byCategory[cat as keyof typeof stats.byCategory] || 0,
+    icon: getCategoryIcon(cat),
+  })),
 ];
 
 // 收集所有技能图标用于预加载
 const allIcons = skillsDataConfig.items
-	.map((skill) => skill.icon)
-	.filter(Boolean);
+  .map((skill) => skill.icon)
+  .filter(Boolean);
 ---
 
 <MainGridLayout title={title} description={subtitle}>
@@ -236,7 +236,7 @@ const allIcons = skillsDataConfig.items
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             {advancedSkills.map((skill) => (
               <div
-                class="skill-item group relative bg-transparent rounded-lg border border-black/10 dark:border-white/10 p-6 overflow-hidden transition-all duration-300 hover:shadow-lg dark:hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1"
+                class="skill-item group relative bg-transparent rounded-lg border border-(--line-color) p-6 overflow-hidden transition-all duration-300 hover:shadow-lg dark:hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1"
                 data-category="advanced"
               >
                 <!-- 悬停装饰效果：主题色渐变染色 -->
@@ -245,7 +245,7 @@ const allIcons = skillsDataConfig.items
                   {skill.icon && (
                     <div
                       class="w-12 h-12 rounded-lg flex items-center justify-center overflow-hidden ring-2 ring-transparent transition-all duration-300"
-                      style={`background-color: ${skill.color || "rgb(99 102 241)"}20`}
+                      style={`background-color: color-mix(in srgb, ${skill.color || "var(--primary)"} 12%, transparent)`}
                     >
                       <Icon
                         icon={skill.icon}
@@ -253,7 +253,7 @@ const allIcons = skillsDataConfig.items
                         color={
                           skill.color && skill.color !== "#000000"
                             ? skill.color
-                            : "rgb(99 102 241)"
+                            : "var(--primary)"
                         }
                         fallback={skill.name.charAt(0)}
                         loading="eager"
@@ -292,10 +292,10 @@ const allIcons = skillsDataConfig.items
                             : ""}
                         </span>
                       </div>
-                      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div class="w-full bg-(--btn-regular-bg) rounded-full h-2">
                         <div
                           class="h-2 rounded-full transition-all duration-300"
-                          style={`width: ${getLevelWidth(skill.level)}; background-color: ${skill.color || "rgb(99 102 241)"};`}
+                          style={`width: ${getLevelWidth(skill.level)}; background-color: ${skill.color || "var(--primary)"};`}
                         />
                       </div>
                     </div>
@@ -303,7 +303,7 @@ const allIcons = skillsDataConfig.items
                       skill.certifications.length > 0 && (
                         <div class="flex flex-wrap gap-1">
                           {skill.certifications.map((cert) => (
-                            <span class="px-2 py-1 text-xs bg-green-600/20 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded">
+                            <span class="px-2 py-1 text-xs bg-(--success-bg) text-(--success-color) rounded">
                               {cert}
                             </span>
                           ))}
@@ -336,7 +336,7 @@ const allIcons = skillsDataConfig.items
                 <div class="skills-grid-container grid grid-cols-1 gap-4">
                   {categorySkills.map((skill) => (
                     <div
-                      class="skill-item group relative bg-transparent rounded-lg border border-black/10 dark:border-white/10 p-4 overflow-hidden transition-all duration-300 hover:shadow-lg dark:hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1"
+                      class="skill-item group relative bg-transparent rounded-lg border border-(--line-color) p-4 overflow-hidden transition-all duration-300 hover:shadow-lg dark:hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1"
                       data-category={category}
                     >
                       <!-- 悬停装饰效果：主题色渐变染色 -->
@@ -345,7 +345,7 @@ const allIcons = skillsDataConfig.items
                         {skill.icon && (
                           <div
                             class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 overflow-hidden ring-2 ring-transparent transition-all duration-300"
-                            style={`background-color: ${skill.color || "rgb(99 102 241)"}20`}
+                            style={`background-color: color-mix(in srgb, ${skill.color || "var(--primary)"} 12%, transparent)`}
                           >
                             <Icon
                               icon={skill.icon}
@@ -353,7 +353,7 @@ const allIcons = skillsDataConfig.items
                               color={
                                 skill.color && skill.color !== "#000000"
                                   ? skill.color
-                                  : "rgb(99 102 241)"
+                                  : "var(--primary)"
                               }
                               fallback={skill.name.charAt(0)}
                               loading="eager"
@@ -392,10 +392,10 @@ const allIcons = skillsDataConfig.items
                                 : ""}
                             </span>
                           </div>
-                          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-2">
+                          <div class="w-full bg-(--btn-regular-bg) rounded-full h-2 mt-2">
                             <div
                               class="h-2 rounded-full transition-all duration-300"
-                              style={`width: ${getLevelWidth(skill.level)}; background-color: ${skill.color || "rgb(99 102 241)"};`}
+                              style={`width: ${getLevelWidth(skill.level)}; background-color: ${skill.color || "var(--primary)"};`}
                             />
                           </div>
                         </div>
@@ -444,34 +444,34 @@ const allIcons = skillsDataConfig.items
     align-items: center;
     gap: 0.375rem;
     padding: 0.5rem 1rem;
-    border: 1px solid var(--line-divider);
     border-radius: var(--radius-large);
     background: var(--btn-regular-bg);
     color: var(--btn-content);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
     white-space: nowrap;
   }
 
   .filter-tag:hover:not(.active) {
-    background: var(--btn-hover-bg);
-    border-color: var(--primary);
-    transform: translateY(-1px);
+    background: var(--btn-regular-bg-hover);
+  }
+
+  .filter-tag:active:not(.active) {
+    background: var(--btn-regular-bg-active);
   }
 
   .filter-tag.active {
     background: var(--primary);
     color: white;
-    border-color: var(--primary);
   }
 
   .filter-tag.active:hover {
     background: var(--primary) !important;
     color: white !important;
-    border-color: var(--primary) !important;
-    transform: translateY(-1px);
   }
 
   .filter-count {

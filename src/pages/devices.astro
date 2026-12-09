@@ -8,7 +8,7 @@ export const prerender = true;
 
 // 检查设备页面是否启用
 if (!siteConfig.featurePages.devices) {
-	return Astro.redirect("/404/");
+  return Astro.redirect("/404/");
 }
 
 // 设备数据
@@ -62,9 +62,7 @@ const brands = Object.keys(devices);
             style={`animation-delay: ${index * 100}ms`}
           >
             <!-- 悬停装饰效果：主题色渐变染色 -->
-            <div
-              class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-            ></div>
+            <div class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
             <!-- 设备图片区域 -->
             <div class="relative sm:w-56 sm:min-w-56 sm:shrink-0 p-4 sm:p-6 sm:pb-6 pb-0">
               <div class="flex justify-center items-center h-48 sm:h-full bg-linear-to-br from-(--card-bg) to-(--btn-regular-bg) rounded-lg overflow-hidden relative">
@@ -157,10 +155,21 @@ const brands = Object.keys(devices);
 
   <!-- 构建期内联的图标模板，供客户端 JS 拼接卡片 HTML 时复用 -->
   <div id="device-icon-templates" class="hidden" aria-hidden="true">
-    <span data-icon="open-in-new"><Icon name="material-symbols:open-in-new" class="w-5 h-5" /></span>
-    <span data-icon="settings"><Icon name="material-symbols:settings-outline" class="w-4 h-4" /></span>
-    <span data-icon="arrow-forward"><Icon name="material-symbols:arrow-forward-rounded" class="w-5 h-5 text-(--primary)" /></span>
-    <span data-icon="more-horiz"><Icon name="material-symbols:more-horiz" class="mx-1 w-6 h-6" /></span>
+    <span data-icon="open-in-new">
+      <Icon name="material-symbols:open-in-new" class="w-5 h-5" />
+    </span>
+    <span data-icon="settings">
+      <Icon name="material-symbols:settings-outline" class="w-4 h-4" />
+    </span>
+    <span data-icon="arrow-forward">
+      <Icon
+        name="material-symbols:arrow-forward-rounded"
+        class="w-5 h-5 text-(--primary)"
+      />
+    </span>
+    <span data-icon="more-horiz">
+      <Icon name="material-symbols:more-horiz" class="mx-1 w-6 h-6" />
+    </span>
   </div>
 
   <script
@@ -421,50 +430,34 @@ const brands = Object.keys(devices);
 
     .filter-tag {
       padding: 0.625rem 1.25rem;
-      border: 1px solid var(--line-divider);
       border-radius: var(--radius-large);
       background: var(--btn-regular-bg);
       color: var(--btn-content);
       font-size: 0.875rem;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
       white-space: nowrap;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .filter-tag::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: var(--primary);
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      z-index: -1;
     }
 
     .filter-tag:hover:not(.active) {
-      background: var(--btn-hover-bg);
-      border-color: var(--primary);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      background: var(--btn-regular-bg-hover);
+    }
+
+    .filter-tag:active:not(.active) {
+      background: var(--btn-regular-bg-active);
     }
 
     .filter-tag.active {
       background: var(--primary);
       color: white;
-      border-color: var(--primary);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(var(--color-primary-rgb), 0.3);
     }
 
     .filter-tag.active:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(var(--color-primary-rgb), 0.4);
+      background: var(--primary) !important;
+      color: white !important;
     }
 
     /* 设备卡片动画效果 */
@@ -500,7 +493,7 @@ const brands = Object.keys(devices);
       border-radius: 0.75rem;
       background: linear-gradient(
         135deg,
-        rgba(var(--color-primary-rgb), 0.05),
+        color-mix(in oklch, var(--primary) 5%, transparent),
         transparent
       );
       opacity: 0;

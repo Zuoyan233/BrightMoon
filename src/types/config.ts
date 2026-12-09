@@ -75,7 +75,7 @@ export type SiteConfig = {
 		// 导航栏透明模式
 		navbar?: {
 			transparentMode?: "semi" | "full" | "semifull"; // 导航栏透明模式："semi" 半透明加圆角，"full" 完全透明，"semifull" 动态透明
-			frostedBlur?: number; // 导航栏及弹出面板的毛玻璃模糊强度
+			frostedBlur?: number; // 导航栏及弹出面板的毛玻璃模糊强度，有效值：0-40
 		};
 	};
 

@@ -248,7 +248,7 @@ onDestroy(() => {
 <div
     id="search-bar"
     class="hidden lg:flex transition-all items-center h-11 rounded-lg relative shrink-0
-        {isDesktopSearchExpanded ? 'bg-black/4 hover:bg-black/6 focus-within:bg-black/6 dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10' : 'btn-plain active:scale-90'}
+        {isDesktopSearchExpanded ? 'bg-(--btn-regular-bg) hover:bg-(--btn-regular-bg-hover) focus-within:bg-(--btn-regular-bg-hover)' : 'btn-plain active:scale-90'}
         {isDesktopSearchExpanded ? 'w-48' : 'w-11'}"
     role="button"
     tabindex="0"
@@ -267,7 +267,7 @@ onDestroy(() => {
         }
     }}
 >
-    <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none {isDesktopSearchExpanded ? 'left-3' : 'left-1/2 -translate-x-1/2'} transition top-1/2 -translate-y-1/2 {isDesktopSearchExpanded ? 'text-40' : ''}"></Icon>
+    <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none transition top-1/2 -translate-y-1/2 {isDesktopSearchExpanded ? 'left-3 text-60' : 'left-1/2 -translate-x-1/2'}"></Icon>
     <input id="search-input-desktop" placeholder={i18n(I18nKey.search)} bind:value={keywordDesktop}
         onfocus={() => {
             clearTimeout(blurTimer);
@@ -276,7 +276,7 @@ onDestroy(() => {
         }}
         onblur={handleBlur}
         class="transition-all pl-10 text-sm bg-transparent outline-0 pointer-events-none
-            h-full {isDesktopSearchExpanded ? 'w-36' : 'w-0'} text-60"
+            h-full {isDesktopSearchExpanded ? 'w-36' : 'w-0'} text-90 placeholder-60"
     >
 </div>
 
@@ -290,17 +290,16 @@ onDestroy(() => {
 <div id="search-panel" class="float-panel float-panel-closed absolute md:w-120 top-20 left-4 md:left-[unset] right-4 z-50 search-panel shadow-2xl rounded-2xl p-2 flex flex-col">
     <!-- search bar inside panel for phone/tablet -->
     <div id="search-bar-inside" class="flex relative lg:hidden transition-all items-center h-11 rounded-xl shrink-0
-      bg-black/4 hover:bg-black/6 focus-within:bg-black/6
-      dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
+      bg-(--btn-regular-bg) hover:bg-(--btn-regular-bg-hover) focus-within:bg-(--btn-regular-bg-hover)
   ">
-        <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-40"></Icon>
+        <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-60"></Icon>
         <input placeholder={i18n(I18nKey.search)} bind:value={keywordMobile}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
-               focus:w-60 text-60"
+               focus:w-60 text-90 placeholder-60"
         >
     </div>
     <!-- search results -->
-    <div class="search-results overflow-y-auto">
+    <div class="search-results overflow-y-auto {result.length > 0 ? 'mt-2 lg:mt-0' : ''}">
         {#each result as item}
             <a href={item.url}
                onclick={(e) => handleResultClick(e, item.url)}

@@ -178,7 +178,7 @@ const weatherIconNames = [
 			</span>
 			<button
 				id="weather-retry-btn"
-				class="px-4 py-1.5 text-base rounded-lg bg-(--primary) text-white hover:opacity-80 transition-opacity"
+				class="btn-regular px-4 py-1.5 text-base rounded-lg hover:opacity-80 transition-opacity"
 			>
 				<span class="ignore" data-weather-retry-text>
 					{i18n(I18nKey.weatherRetry)}
@@ -278,7 +278,7 @@ const weatherIconNames = [
 			</span>
 			<button
 				id="weather-default-location-confirm"
-				class="px-4 py-1.5 rounded-lg text-sm font-medium bg-(--primary) text-white hover:opacity-80 transition-opacity"
+				class="btn-regular px-4 py-1.5 rounded-lg text-sm font-medium hover:opacity-80 transition-opacity"
 			>
 				{i18n(I18nKey.weatherDefaultLocationConfirm)}
 			</button>
@@ -446,12 +446,20 @@ const weatherIconNames = [
 	<div id="weather-icon-store" class="hidden" aria-hidden="true">
 		{weatherIconNames.map((name) => (
 			<span id={`weather-icon-${name}-lg`}>
-				<Icon name={`material-symbols:${name}`} width={48} height={48} />
+				<Icon
+					name={`material-symbols:${name}`}
+					width={48}
+					height={48}
+				/>
 			</span>
 		))}
 		{weatherIconNames.map((name) => (
 			<span id={`weather-icon-${name}-sm`}>
-				<Icon name={`material-symbols:${name}`} width={16} height={16} />
+				<Icon
+					name={`material-symbols:${name}`}
+					width={16}
+					height={16}
+				/>
 			</span>
 		))}
 	</div>
@@ -728,7 +736,10 @@ const weatherIconNames = [
 		var iconName = getWeatherIcon(code, isDay);
 		element.innerHTML =
 			document.getElementById(
-				"weather-icon-" + iconName + "-" + (size && size <= 16 ? "sm" : "lg"),
+				"weather-icon-" +
+					iconName +
+					"-" +
+					(size && size <= 16 ? "sm" : "lg"),
 			)?.innerHTML ?? "";
 	}
 
@@ -1182,7 +1193,7 @@ const weatherIconNames = [
 	}
 
 	.weather-spinner-track {
-		stroke: rgba(156, 163, 175, 0.2);
+		stroke: var(--line-divider);
 	}
 
 	.weather-spinner-arc {

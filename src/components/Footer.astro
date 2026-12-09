@@ -49,8 +49,8 @@ for (const [lang, tr] of Object.entries(allTranslations)) {
 }
 ---
 
-<div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
-<div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6">
+<div class="transition border-t border-(--line-color) my-10 border-dashed mx-32"></div>
+<div class="transition border-dashed border-(--line-divider) rounded-2xl mb-12 flex flex-col items-center justify-center px-6">
 	<div class="transition text-60 text-sm text-center">
 		{customFooterHtml && <div class="mb-2" set:html={customFooterHtml} />}
 
@@ -130,7 +130,7 @@ for (const [lang, tr] of Object.entries(allTranslations)) {
 					<span class="version-check-text text-(--btn-content)">
 						{versionCheckText}
 					</span>
-					<span class="version-dot hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-(--card-bg)"></span>
+					<span class="version-dot hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-(--danger-color) rounded-full border-2 border-(--card-bg)"></span>
 				</button>
 
 				<!-- 版本检查失败对话框 -->
@@ -213,14 +213,14 @@ for (const [lang, tr] of Object.entries(allTranslations)) {
 							<span class="ignore inline-flex items-center gap-1 text-base text-(--primary) font-bold">
 								BrightMoon
 							</span>
-							<span class="version-new-tag ignore inline-flex items-center px-1 rounded-lg bg-(--primary)/10 text-(--primary) font-bold"></span>
+							<span class="version-new-tag ignore inline-flex items-center px-1 rounded-lg text-(--primary) font-bold"></span>
 						</div>
 						<div class="version-pre-badge hidden text-center">
 							<span class="inline-block text-sm px-2 py-1.5 rounded-xl bg-(--primary) text-white/90 font-medium leading-none">
 								{versionPreReleaseText}
 							</span>
 						</div>
-						<div class="version-new-dialog-body text-sm text-[#374151] dark:text-[#D1D5DB] leading-relaxed max-h-48 overflow-y-auto rounded-xl bg-(--codeblock-bg) border border-(--line-color) py-3 px-4 wrap-break-word"></div>
+						<div class="version-new-dialog-body text-sm text-75 leading-relaxed max-h-48 overflow-y-auto rounded-xl bg-(--codeblock-bg) border border-(--line-color) py-3 px-4 wrap-break-word"></div>
 					</div>
 					<div class="flex items-center justify-center gap-1.5 text-sm text-(--content-meta) m-0">
 						<Icon

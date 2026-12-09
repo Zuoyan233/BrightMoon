@@ -5,15 +5,15 @@ import { Icon } from "astro-icon/components";
 import { contactMethods } from "@/config";
 
 export interface Props {
-	qrCodes?: string[]; // 改为接收数组
+  qrCodes?: string[]; // 改为接收数组
 }
 
 const { qrCodes } = Astro.props;
 
 // 如果有传入 qrCodes 则使用，否则使用配置中的所有
 const methodsToShow = qrCodes
-	? contactMethods.filter((method) => qrCodes.includes(method.qrCode))
-	: contactMethods.filter((method) => method.qrCode);
+  ? contactMethods.filter((method) => qrCodes.includes(method.qrCode))
+  : contactMethods.filter((method) => method.qrCode);
 ---
 
 <dialog
@@ -312,7 +312,7 @@ const methodsToShow = qrCodes
               if (copyIcon) copyIcon.style.display = "none";
               if (checkIcon) checkIcon.style.display = "block";
               button.style.cssText =
-                "background-color: var(--success-color, #10b981) !important; border-color: transparent; box-shadow: none;";
+                "background-color: var(--success-color) !important; color: white !important; border-color: transparent; box-shadow: none;";
               setTimeout(() => {
                 if (copyIcon) copyIcon.style.display = "block";
                 if (checkIcon) checkIcon.style.display = "none";

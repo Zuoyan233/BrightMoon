@@ -28,7 +28,7 @@ const FONT_FAMILY = "'Roboto', sans-serif";
 // 状态变量
 let showModal = false;
 let posterImage: string | null = null;
-let themeColor = "#558e88";
+let themeColor = "";
 let copied = false;
 let modalElement: HTMLElement;
 let shareRootEl: HTMLElement;
@@ -554,10 +554,10 @@ function portal(node: HTMLElement) {
   <!-- 分享海报弹窗内容 -->
   <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
     <div 
-      class="bg-white dark:bg-gray-800 rounded-2xl max-w-sm w-full max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 scale-95 translate-y-2.5 modal-show:opacity-100 modal-show:scale-100 modal-show:translate-y-0"
+      class="bg-(--float-panel-bg) rounded-2xl max-w-sm w-full max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 scale-95 translate-y-2.5 modal-show:opacity-100 modal-show:scale-100 modal-show:translate-y-0"
       on:click|stopPropagation
     >
-      <div class="p-6 flex justify-center bg-gray-50 dark:bg-[oklch(0.23_0.015_var(--hue))] min-h-[200px] items-center">
+      <div class="p-6 flex justify-center bg-(--btn-regular-bg) min-h-[200px] items-center">
         {#if posterImage}
           <img src={posterImage} alt="Poster" class="max-w-full h-auto shadow-lg rounded-lg" />
         {:else}
@@ -568,14 +568,14 @@ function portal(node: HTMLElement) {
                  <circle class="poster-spinner-arc" cx="24" cy="24" r="20" fill="none" stroke-width="4" stroke-linecap="round"></circle>
                </svg>
              </div>
-             <span class="text-sm text-gray-500">{i18n(I18nKey.generatingPoster)}</span>
+             <span class="text-sm text-60">{i18n(I18nKey.generatingPoster)}</span>
            </div>
         {/if}
       </div>
       
-      <div class="p-4 border-t border-black/5 dark:border-white/10 dark:bg-[oklch(0.23_0.015_var(--hue))] grid grid-cols-2 gap-3">
+      <div class="p-4 border-t border-(--line-divider) bg-(--float-panel-bg) grid grid-cols-2 gap-3">
         <button 
-          class="py-3 btn-regular text-(--btn-content) dark:text-white/75 rounded-xl font-mediumactive:scale-[0.98] transition-all flex items-center justify-center gap-2"
+          class="py-3 btn-regular text-(--btn-content) rounded-xl font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2"
           on:click={copyLink}
         >
           {#if copied}
@@ -587,7 +587,7 @@ function portal(node: HTMLElement) {
           {/if}
         </button>
         <button 
-          class="py-3 btn-regular text-(--btn-content) dark:text-white/75 rounded-xl font-mediumactive:scale-[0.98] transition-all flex items-center justify-center gap-2"
+          class="py-3 btn-regular text-(--btn-content) rounded-xl font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2"
           on:click={downloadPoster}
           disabled={!posterImage}
         >
@@ -623,7 +623,7 @@ function portal(node: HTMLElement) {
   }
 
   .poster-spinner-track {
-    stroke: rgba(156, 163, 175, 0.2);
+    stroke: var(--line-divider);
   }
 
   .poster-spinner-arc {

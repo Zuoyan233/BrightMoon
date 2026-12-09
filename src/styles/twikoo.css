@@ -4,19 +4,8 @@
 @reference "./main.css";
 
 /* 评论标题 */
-:root {
-	--tk-text: black;
-	--code-block-text: #333; /* 调整为深色但在浅色背景下仍然舒适的值 */
-}
-
-html.dark {
-	--tk-text: #d1d5db;
-	--code-block-text: #d1d5db; /* 在暗色模式下使用更亮的颜色 */
-}
-
-/* 评论标题 */
 .tk-comments {
-	@apply text-(--tk-text);
+	@apply text-90;
 }
 
 /* 提交按钮 */
@@ -43,19 +32,18 @@ html.dark {
 		@apply min-h-10;
 		.el-input-group__prepend,
 		.tk-input-group__prepend {
-			@apply rounded-l-lg;
+			@apply rounded-l-lg text-90!;
 			min-height: inherit;
 			background-color: var(--card-bg) !important;
 			border-color: var(--line-divider) !important;
-			color: var(--tk-text) !important;
 			border-radius: 0.5rem 0 0 0.5rem !important;
 		}
 		input,
 		.tk-input__inner {
+			@apply text-90!;
 			min-height: inherit;
 			background-color: var(--card-bg) !important;
 			border-color: var(--line-divider) !important;
-			color: var(--tk-text) !important;
 			border-radius: 0 0.5rem 0.5rem 0 !important;
 
 			&:focus {
@@ -74,7 +62,7 @@ html.dark {
 	.tk-preview,
 	.tk-send,
 	.tk-cancel {
-		@apply border-none rounded-lg px-3 py-0 h-8 bg-(--btn-regular-bg-active) disabled:bg-(--btn-regular-bg)! text-(--btn-content)! disabled:text-[#ffffffa1]!;
+		@apply border-none rounded-lg px-3 py-0 h-8 bg-(--btn-regular-bg-active) disabled:bg-(--btn-regular-bg)! text-(--btn-content)! disabled:text-(--btn-content)/50;
 		&:focus:not(:disabled) {
 			background-color: var(--btn-regular-bg-active) !important;
 			color: var(--btn-content) !important;
@@ -105,7 +93,7 @@ html.dark {
 
 /* 评论 */
 .tk-comment {
-	@apply border border-[rgba(144,147,153,0.31)] p-4 rounded-2xl hover:shadow-lg dark:hover:shadow-white/30 transition-all duration-300;
+	@apply border border-(--line-divider) p-4 rounded-2xl hover:shadow-lg dark:hover:shadow-white/30 transition-all duration-300;
 	.tk-action-icon svg path {
 		@apply fill-(--primary);
 	}
@@ -176,7 +164,7 @@ html.dark {
 
 	/* 代码块 - 回退 */
 	pre:not([class]) {
-		@apply bg-(--codeblock-bg) overflow-auto p-2 text-(--code-block-text);
+		@apply bg-(--codeblock-bg) overflow-auto p-2 text-75;
 	}
 
 	.copy-btn-icon.copy-btn-icon {
@@ -227,7 +215,7 @@ html:root:root .tk-edit {
 .twikoo .tk-sort-item:hover,
 .twikoo .tk-sort-item:focus,
 .twikoo .tk-sort-item.__active {
-	@apply font-normal text-(--btn-content)! dark:text-[oklch(0.75_0.1_var(--hue))]!;
+	@apply font-normal text-(--btn-content)! dark:text-(--toc-item-active)!;
 }
 
 .twikoo .tk-sort-item.__active {
@@ -235,7 +223,7 @@ html:root:root .tk-edit {
 }
 
 html.dark .twikoo .tk-sort-item.__active {
-	@apply bg-[oklch(0.43_0.045_var(--hue))];
+	@apply bg-(--btn-regular-bg-active);
 }
 
 /* 搜索容器 */
@@ -253,11 +241,11 @@ html:root:root .twikoo .tk-comments-search > .tk-input {
 	.tk-input__inner {
 		@apply w-full px-2 py-1.5 text-sm rounded-lg border border-solid focus:outline-none transition-colors;
 		background-color: var(--card-bg);
-		color: #374151; /* neutral-700 */
+		color: var(--deep-text);
 		border-color: var(--line-divider);
 
 		&::placeholder {
-			@apply text-[#9ca3af]; /* neutral-400 */
+			@apply text-(--content-meta);
 		}
 
 		&:focus {
@@ -269,7 +257,7 @@ html:root:root .twikoo .tk-comments-search > .tk-input {
 /* 暗色模式搜索输入框 */
 html.dark:root:root .twikoo .tk-comments-search > .el-input .el-input__inner,
 html.dark:root:root .twikoo .tk-comments-search > .tk-input .tk-input__inner {
-	color: #d1d5db; /* neutral-300 */
+	color: var(--btn-content);
 }
 
 html.dark:root:root
@@ -282,7 +270,7 @@ html.dark:root:root
 	.tk-comments-search
 	> .tk-input
 	.tk-input__inner::placeholder {
-	color: #6b7280; /* neutral-500 */
+	color: var(--content-meta);
 }
 
 /* 搜索按钮 */
@@ -304,7 +292,7 @@ html:root:root .twikoo .tk-comments-search > .tk-button--primary {
 
 	&:disabled {
 		background-color: var(--btn-regular-bg) !important;
-		color: #ffffffa1 !important;
+		color: color-mix(in oklch, var(--btn-content) 63%, transparent) !important;
 	}
 
 	span {

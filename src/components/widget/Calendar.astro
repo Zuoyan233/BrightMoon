@@ -116,7 +116,7 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 			<div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
 			<div id="calendar-posts" class="mt-4">
 				<div
-					class="h-px w-full bg-neutral-200 dark:bg-neutral-700 mb-2 hidden"
+					class="h-px w-full bg-(--line-divider) mb-2 hidden"
 					id="calendar-posts-divider"
 				></div>
 				<div
@@ -522,8 +522,7 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 				} else {
 					containerClass +=
 						" text-75 hover:text-(--primary) dark:hover:text-(--primary) hover:bg-(--btn-plain-bg-hover)";
-					dateClass +=
-						" text-60 group-hover:text-(--primary)";
+					dateClass += " text-60 group-hover:text-(--primary)";
 				}
 
 				return `
@@ -561,9 +560,8 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 			let cls =
 				"month-item ignore cursor-pointer rounded-lg flex flex-col items-center justify-center p-2 transition-all hover:bg-(--btn-plain-bg-hover) relative border border-transparent";
 			if (isCurrentMonth)
-				cls +=
-					" border-(--primary) text-(--primary) bg-(--primary)/5";
-			else cls += " text-black/75 dark:text-white/75";
+				cls += " border-(--primary) text-(--primary) bg-(--primary)/5";
+			else cls += " text-75";
 
 			html += `
                 <div class="${cls}" data-month="${index}">
@@ -588,9 +586,8 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 			let cls =
 				"year-item cursor-pointer rounded-lg flex flex-col items-center justify-center py-3 transition-all hover:bg-(--btn-plain-bg-hover) relative border border-transparent";
 			if (isCurrent)
-				cls +=
-					" border-(--primary) text-(--primary) bg-(--primary)/5";
-			else cls += " text-black/75 dark:text-white/75";
+				cls += " border-(--primary) text-(--primary) bg-(--primary)/5";
+			else cls += " text-75";
 
 			html += `
                 <div class="${cls}" data-year="${y}" id="year-${y}">
@@ -627,10 +624,14 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 		background: transparent;
 	}
 	.custom-scrollbar::-webkit-scrollbar-thumb {
-		background-color: rgba(156, 163, 175, 0.5);
+		background-color: color-mix(
+			in oklch,
+			var(--content-meta) 50%,
+			transparent
+		);
 		border-radius: 2px;
 	}
 	.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-		background-color: rgba(156, 163, 175, 0.8);
+		background-color: var(--content-meta);
 	}
 </style>

@@ -208,19 +208,6 @@ body:not(.wallpaper-transparent)
 		max-width: none;
 	}
 
-	/* 搜索框内部颜色处理 */
-	body:has(#navbar[data-dynamic-transparent="none"])
-		#search-panel
-		#search-bar-inside {
-		background: rgba(0, 0, 0, 0.08);
-	}
-	:root.dark
-		body:has(#navbar[data-dynamic-transparent="none"])
-		#search-panel
-		#search-bar-inside {
-		background: rgba(255, 255, 255, 0.15);
-	}
-
 	/* 无壁纸模式时，移动端各个弹出面板不透明跟随主题色 */
 	body:not(.wallpaper-transparent)
 		#navbar[data-dynamic-transparent="none"]

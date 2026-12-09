@@ -10,25 +10,25 @@ import "../../../styles/albums.css";
 
 // 检查相册页面是否启用
 if (!siteConfig.featurePages.albums) {
-	return Astro.redirect("/404/");
+  return Astro.redirect("/404/");
 }
 
 export const getStaticPaths = async () => {
-	const albumsData = await scanAlbums();
-	return albumsData.map((album) => ({
-		params: { id: album.id },
-		props: { album },
-	}));
+  const albumsData = await scanAlbums();
+  return albumsData.map((album) => ({
+    params: { id: album.id },
+    props: { album },
+  }));
 };
 
 interface Props {
-	album: AlbumGroup;
+  album: AlbumGroup;
 }
 
 const { album } = Astro.props;
 
 if (!album) {
-	return Astro.redirect("/404/");
+  return Astro.redirect("/404/");
 }
 ---
 
@@ -53,22 +53,19 @@ if (!album) {
           href="/albums/"
           class="btn-regular inline-flex items-center gap-2 h-9 px-3 text-sm font-medium rounded-lg"
         >
-          <Icon
-            name="material-symbols:arrow-left-alt"
-            class="w-4 h-4"
-          />
+          <Icon name="material-symbols:arrow-left-alt" class="w-4 h-4" />
           {i18n(I18nKey.albumsBackToList)}
         </a>
       </div>
 
       <!-- 隐藏相册提示 -->
       {album.hidden && (
-        <div class="mb-6 p-4 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-lg">
-          <div class="flex items-center gap-2 text-yellow-800 dark:text-yellow-200">
+        <div class="mb-6 p-4 bg-(--warning-bg) border border-(--warning-color)/30 rounded-lg">
+          <div class="flex items-center gap-2 text-(--warning-color)">
             <Icon name="material-symbols:warning" class="w-5 h-5" />
             <span class="font-medium">{i18n(I18nKey.hiddenAlbum)}</span>
           </div>
-          <p class="mt-1 text-sm text-yellow-700 dark:text-yellow-300">
+          <p class="mt-1 text-sm text-(--warning-color)">
             {i18n(I18nKey.hideAlbumTip)}
           </p>
         </div>
@@ -89,13 +86,11 @@ if (!album) {
               : i18n(I18nKey.albumsPhotoCount)}
           </span>
           <span class="flex items-center gap-1">
-              <Icon
-                name="material-symbols:calendar-month-outline"
-                class="w-4 h-4"
-              />
-              <time>
-                {new Date(album.date).toLocaleDateString("zh-CN")}
-              </time>
+            <Icon
+              name="material-symbols:calendar-month-outline"
+              class="w-4 h-4"
+            />
+            <time>{new Date(album.date).toLocaleDateString("zh-CN")}</time>
           </span>
           {album.location && (
             <span class="flex items-center gap-1">

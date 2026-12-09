@@ -158,6 +158,46 @@ public/               # Static assets (assets/, favicon/, images/, js/, pio/ Liv
 - Vite `cssMinify: "lightningcss"` (verified 2026-12: current lightningcss handles `&` nesting fine and produces slightly smaller CSS than esbuild; no "Unexpected token" warnings anymore)
 - Biome CSS parser with `tailwindDirectives: true`
 
+#### Theme Color Variables (src/styles/variables.styl)
+
+All theme colors are defined in `src/styles/variables.styl` as CSS custom properties via the Stylus `define()` mixin. Every color is hue-driven (`var(--hue)` from site config) and defined as a `[light, dark]` pair — the second value applies under `:root.dark`. **Always use these variables instead of hardcoding colors**; pick the variable that matches the component type (mapping below), do not substitute one for another.
+
+| Variable | Usage — where it must be used |
+|----------|-------------------------------|
+| `--primary` | Theme accent: link text, active/highlighted text, primary button accents, focus borders, selected tabs/states |
+| `--btn-content` | Text/icon color ON regular buttons and accent-colored interactive elements (inline code text reuses it) |
+| `--btn-regular-bg` (-hover/-active) | Standard buttons (`btn-regular` utility), enter-blog button (`--enter-btn-bg*` aliases it); also inline code background (`--inline-code-bg`) |
+| `--btn-plain-bg-hover/-active` | Plain text buttons (`btn-plain` utility) — default state is transparent, only hover/active get backgrounds |
+| `--btn-card-bg-hover/-active` | Card-style buttons (`btn-card` utility) — default state uses `--card-bg` |
+| `--card-bg` | Opaque card backgrounds (`card-base` utility, sidebar widgets, footer) |
+| `--card-bg-transparent` | Semi-transparent card backgrounds in fullscreen wallpaper mode (`card-base-transparent` utility); falls back to `--card-bg` outside wallpaper mode |
+| `--page-bg` | Page background only |
+| `--float-panel-bg` | Floating panels/popovers (nav menu panel, dropdowns, settings panels — `float-panel` utility) |
+| `--deep-text` | Strong/dark body text (light mode; dark mode shares it) |
+| `--title-active` | Hovered/active titles (e.g. post card titles) |
+| `--line-divider` | Inner card dividers / subtle borders / secondary borders (lowest contrast line color) |
+| `--line-color` | General border lines |
+| `--meta-divider` | Metadata separators (e.g. dots/dividers between post meta items) |
+| `--content-meta` | Secondary/muted meta text (dates, categories, counts) |
+| `--inline-code-bg` / `--inline-code-color` | Inline code in markdown (aliased to btn-regular bg / btn-content) |
+| `--selection-bg` | Text selection background; `--codeblock-selection` aliases it for selected code lines |
+| `--codeblock-bg` / `--codeblock-topbar-bg` | Code block body and its filename toolbar; `--license-block-bg` reuses codeblock bg for the license block |
+| `--link-underline` / `--link-hover` / `--link-active` | Dashed link underline decoration in the `link-underline` utility — use for links, not `--primary` |
+| `--scrollbar-bg` (-hover/-active) | Scrollbars (auto light/dark pairs) |
+| `--color-selection-bar` | Rainbow gradient bar for the color-selection UI only (DisplaySettings); not a general decoration |
+| `--display-light-icon` / `--display-dark-icon` | Show/hide light/dark theme icon variants (opacity 1/0 switch) |
+| `--admonitions-color-tip/note/important/warning/caution` | GitHub admonition blocks only — fixed hues (green/blue/purple/yellow/red), NOT hue-driven; do not reuse for other accents |
+| `--toc-badge-bg` / `--toc-btn-hover/-active` / `--toc-item-active` | TOC badge, floating TOC button states, and active TOC item |
+| `--radius-large` | Corner radius for large cards/panels (`card-base`, `float-panel`) |
+| `--content-delay` | Unified page content entrance animation delay |
+| `--card-backdrop-blur` | Backdrop blur strength for transparent cards in wallpaper mode |
+
+Rules of thumb:
+- Backgrounds on interactive elements use `--btn-*-bg*`; text ON those elements uses `--btn-content`; accent text/borders use `--primary`
+- Text colors: strong text → `--deep-text`, muted meta text → `--content-meta`, never use `--line-*` variables for text
+- Line/border colors: pick the opacity level by purpose (divider < line < meta-divider), never use them for backgrounds
+- Fixed-hue variables (admonitions) must not be repurposed for theme-tinted elements; hue-driven variables must not be used for semantic admonition colors
+
 ### Component Conventions
 
 - Page-level components use `.astro`

@@ -1421,7 +1421,7 @@ onDestroy(() => {
     </div>
     {#if showSettings}
     <div class="mb-2" transition:slide={{ duration: 200, axis: 'y' }}>
-        <div bind:this={settingsPanel} class="rounded-lg p-3 bg-[oklch(0.95_0.025_var(--hue))] dark:bg-[oklch(0.33_0.035_var(--hue))] space-y-3">
+        <div bind:this={settingsPanel} class="rounded-lg p-3 bg-(--btn-regular-bg) space-y-3">
 			<div class="flex items-center gap-2">
 					<label for="mp-settings-mode" class="text-sm text-(--primary) dark:text-75 w-16 shrink-0">{settingsModeLabel}</label>
 					<select id="mp-settings-mode" bind:value={settingsMode}
@@ -1466,10 +1466,10 @@ onDestroy(() => {
         {#if sharedShowError}
         <div class="mb-2 transition-all duration-300"
              transition:slide={{ duration: 300, axis: 'y' }}>
-            <div class="bg-red-500 text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3">
+            <div class="bg-(--danger-bg) text-(--danger-color) px-4 py-3 rounded-lg shadow-lg flex items-center gap-3">
                 <Icon icon="material-symbols:error" class="text-xl shrink-0" />
                 <span class="text-sm flex-1">{errorMessage}</span>
-                <button onclick={hideError} class="text-white/80 hover:text-white transition-colors">
+                <button onclick={hideError} class="text-(--danger-color)/80 hover:text-(--danger-color) transition-colors">
                     <Icon icon="material-symbols:close" class="text-lg" />
                 </button>
             </div>
@@ -1675,7 +1675,7 @@ onDestroy(() => {
             </button>
         </div>
         {#if showPlaylist}
-            <div class="playlist-section relative mt-4 overflow-hidden rounded-lg max-h-[240px] bg-[oklch(0.95_0.025_var(--hue))] dark:bg-[oklch(0.33_0.035_var(--hue))]" transition:slide={{ duration: 300, axis: 'y' }}>
+            <div class="playlist-section relative mt-4 overflow-hidden rounded-lg max-h-[240px] bg-(--btn-regular-bg)" transition:slide={{ duration: 300, axis: 'y' }}>
                 <div class="playlist-inline overflow-y-auto hide-scrollbar py-2" style="max-height: 240px;">
                     {#each sharedPlaylist as song, index}
                         <div class="playlist-item group flex items-center gap-3 px-3 py-2"
@@ -1825,7 +1825,7 @@ onDestroy(() => {
 }
 
 .lyrics-spinner-track {
-    stroke: rgba(156, 163, 175, 0.2);
+    stroke: var(--line-divider);
 }
 
 .lyrics-spinner-arc {

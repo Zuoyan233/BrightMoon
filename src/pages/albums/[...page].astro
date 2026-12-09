@@ -11,16 +11,16 @@ import "../../styles/albums.css";
 
 // 检查是否启用相册页面
 if (!siteConfig.featurePages.albums) {
-	return Astro.redirect("/404/");
+  return Astro.redirect("/404/");
 }
 
 // 生成相册页面的静态路径
 export const getStaticPaths = (async ({ paginate }) => {
-	const albumsData = await scanVisibleAlbums();
-	albumsData.sort(
-		(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-	);
-	return paginate(albumsData, { pageSize: 12 });
+  const albumsData = await scanVisibleAlbums();
+  albumsData.sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+  );
+  return paginate(albumsData, { pageSize: 12 });
 }) satisfies GetStaticPaths;
 
 // 相册页面的动态内容
@@ -58,7 +58,7 @@ const len = page.data.length;
           <article class="album-card group relative rounded-lg overflow-hidden hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1 transition-all duration-300">
             <a href={`/albums/${album.id}/`} class="block">
               <!-- 封面图片：整卡铺满 -->
-              <div class="aspect-4/3 overflow-hidden bg-neutral-100 dark:bg-neutral-700 relative">
+              <div class="aspect-4/3 overflow-hidden bg-(--btn-regular-bg) relative">
                 <img
                   src={album.cover}
                   alt={album.title}
@@ -96,9 +96,9 @@ const len = page.data.length;
                   <div class="flex items-center gap-4 text-xs text-white/60 mb-2.5">
                     <time class="flex items-center gap-1">
                       <Icon
-                          name="material-symbols:calendar-month-outline"
-                          class="w-3 h-3"
-                        />
+                        name="material-symbols:calendar-month-outline"
+                        class="w-3 h-3"
+                      />
                       {new Date(album.date).toLocaleDateString("zh-CN")}
                     </time>
                     {album.location && (

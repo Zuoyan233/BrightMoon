@@ -189,7 +189,7 @@ class VersionChecker {
 				html +=
 					"<h" +
 					lvl +
-					' class="text-[1rem] font-bold mt-3 mb-1 text-[#111827] dark:text-[#FFFFFF]">' +
+					' class="text-[1rem] font-bold mt-3 mb-1 text-90">' +
 					this.inlineFormat(headingMatch[2]) +
 					"</h" +
 					lvl +
@@ -261,9 +261,9 @@ class VersionChecker {
 			)
 			.replace(
 				/\*\*(.+?)\*\*/g,
-				'<strong class="text-[#111827] dark:text-[#FFFFFF]">$1</strong>',
+				'<strong class="text-90">$1</strong>',
 			)
-			.replace(/__(.+?)__/g, '<strong class="text-[#111827] dark:text-[#FFFFFF]">$1</strong>')
+			.replace(/__(.+?)__/g, '<strong class="text-90">$1</strong>')
 			.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, "<em>$1</em>")
 			.replace(/(?<!_)_([^_]+?)_(?!_)/g, "<em>$1</em>")
 			.replace(/~~(.+?)~~/g, '<del class="opacity-50">$1</del>')
@@ -278,7 +278,7 @@ class VersionChecker {
 		items: Array<{ text: string; indent: number }>,
 		tag: string,
 	): string {
-		let html = `<${tag} class="list-disc pl-5 my-1 text-[#374151] dark:text-[#D1D5DB] marker:text-(--primary) dark:marker:text-(--primary)">`;
+		let html = `<${tag} class="list-disc pl-5 my-1 dark:text-75 marker:text-(--primary) dark:marker:text-(--primary)">`;
 		let idx = 0;
 		while (idx < items.length) {
 			const item = items[idx];

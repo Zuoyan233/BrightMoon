@@ -8,8 +8,8 @@ import WidgetLayout from "./WidgetLayout.astro";
 const config = announcementConfig;
 
 interface Props {
-	class?: string;
-	style?: string;
+    class?: string;
+    style?: string;
 }
 const className = Astro.props.class;
 const style = Astro.props.style;
@@ -24,44 +24,36 @@ const style = Astro.props.style;
 >
     <div>
         <!-- 公告栏内容 -->
-        <div
-            class="text-75 leading-relaxed mb-3"
-        >
-            {config.content}
-        </div>
+        <div class="text-75 leading-relaxed mb-3">{config.content}</div>
 
         <!-- 可选链接和关闭按钮 -->
         <div class="flex items-center justify-between gap-3">
             <div>
-                {
-                    config.link && config.link.enable !== false && (
-                        <a
-                            href={config.link.url}
-                            target={config.link.external ? "_blank" : "_self"}
-                            rel={
-                                config.link.external
-                                    ? "noopener noreferrer"
-                                    : undefined
-                            }
-                            class="btn-regular rounded-lg px-3 py-1.5 text-sm font-medium active:scale-95 transition-transform"
-                        >
-                            {config.link.text}
-                        </a>
-                    )
-                }
+                {config.link && config.link.enable !== false && (
+                    <a
+                        href={config.link.url}
+                        target={config.link.external ? "_blank" : "_self"}
+                        rel={
+                            config.link.external
+                                ? "noopener noreferrer"
+                                : undefined
+                        }
+                        class="btn-regular rounded-lg px-3 py-1.5 text-sm font-medium active:scale-95 transition-transform"
+                    >
+                        {config.link.text}
+                    </a>
+                )}
             </div>
 
-            {
-                config.closable && (
-                    <button
-                        class="btn-regular rounded-lg h-8 w-8 text-sm hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
-                        onclick="closeAnnouncement()"
-                        aria-label={i18n(I18nKey.announcementClose)}
-                    >
-                        <Icon name="material-symbols:close" class="text-sm" />
-                    </button>
-                )
-            }
+            {config.closable && (
+                <button
+                    class="btn-regular rounded-lg h-8 w-8 text-sm hover:bg-(--danger-bg) hover:text-(--danger-color) transition-colors"
+                    onclick="closeAnnouncement()"
+                    aria-label={i18n(I18nKey.announcementClose)}
+                >
+                    <Icon name="material-symbols:close" class="text-sm" />
+                </button>
+            )}
         </div>
     </div>
 </WidgetLayout>

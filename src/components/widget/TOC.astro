@@ -5,9 +5,9 @@ import { i18n } from "../../i18n/translation";
 import WidgetLayout from "./WidgetLayout.astro";
 
 interface Props {
-	class?: string;
-	style?: string;
-	headings: MarkdownHeading[];
+    class?: string;
+    style?: string;
+    headings: MarkdownHeading[];
 }
 
 const className = Astro.props.class;
@@ -539,7 +539,7 @@ const style = Astro.props.style;
                             '<div class="transition w-2 h-2 rounded-[0.1875rem] bg-(--toc-badge-bg)"></div>';
                     } else {
                         badgeContent =
-                            '<div class="transition w-1.5 h-1.5 rounded-sm bg-black/5 dark:bg-white/10"></div>';
+                            '<div class="transition w-1.5 h-1.5 rounded-sm bg-(--btn-regular-bg)"></div>';
                     }
 
                     return `<a href="#${heading.slug}" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl hover:bg-(--toc-btn-hover) active:bg-(--toc-btn-active) py-2">

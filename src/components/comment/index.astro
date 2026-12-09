@@ -8,7 +8,7 @@ import { removeFileExtension } from "@/utils/url-utils";
 import Twikoo from "./Twikoo.astro";
 
 interface Props {
-	post: CollectionEntry<"posts">;
+  post: CollectionEntry<"posts">;
 }
 
 const { id, data } = Astro.props.post;
@@ -20,87 +20,117 @@ const path = `/posts/${slug}`;
 // 判断当前启用的评论服务
 let commentService = "";
 if (commentConfig?.enable && commentConfig?.twikoo) {
-	commentService = "twikoo";
+  commentService = "twikoo";
 }
 
 // 文章级评论开关：默认开启，可通过 frontmatter 中 comment: false 关闭
 const commentEnabled = data.comment ?? true;
 ---
+
 {commentEnabled && (
   <div class="card-base p-6 mb-4">
-    <div id="twikoo-initializing" class="flex flex-col items-center justify-center py-12 text-center">
+    <div
+      id="twikoo-initializing"
+      class="flex flex-col items-center justify-center py-12 text-center"
+    >
       <div class="twikoo-spinner mb-3">
         <svg class="twikoo-spinner-svg" viewBox="0 0 48 48">
-          <circle class="twikoo-spinner-track" cx="24" cy="24" r="20" fill="none" stroke-width="4" />
-          <circle class="twikoo-spinner-arc" cx="24" cy="24" r="20" fill="none" stroke-width="4" stroke-linecap="round" />
+          <circle
+            class="twikoo-spinner-track"
+            cx="24"
+            cy="24"
+            r="20"
+            fill="none"
+            stroke-width="4"
+          />
+          <circle
+            class="twikoo-spinner-arc"
+            cx="24"
+            cy="24"
+            r="20"
+            fill="none"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
         </svg>
       </div>
       <p class="text-lg font-bold text-90">
         {i18n(I18nKey.twikooInitializing)}
       </p>
     </div>
-    {commentService === 'twikoo' && (
+    {commentService === "twikoo" && (
       <div id="twikoo-comment-container" class="hidden">
         <Twikoo path={path} />
       </div>
     )}
-    <div id="twikoo-not-configured" class="flex flex-col items-center justify-center py-12 text-center">
+    <div
+      id="twikoo-not-configured"
+      class="flex flex-col items-center justify-center py-12 text-center"
+    >
       <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) mb-4">
-        <Icon name="material-symbols:chat-bubble-off-outline" class="text-4xl"></Icon>
+        <Icon
+          name="material-symbols:chat-bubble-off-outline"
+          class="text-4xl"
+        />
       </div>
       <p class="text-lg font-bold text-90">
         {i18n(I18nKey.twikooNotConfigured)}
       </p>
-      <p class="text-sm text-60 mt-1">
-        {i18n(I18nKey.twikooConfigHint)}
-      </p>
+      <p class="text-sm text-60 mt-1">{i18n(I18nKey.twikooConfigHint)}</p>
     </div>
-    <div id="twikoo-privacy-rejected" class="flex flex-col items-center justify-center py-12 text-center">
+    <div
+      id="twikoo-privacy-rejected"
+      class="flex flex-col items-center justify-center py-12 text-center"
+    >
       <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) mb-4">
-        <Icon name="material-symbols:block-outline" class="text-4xl"></Icon>
+        <Icon name="material-symbols:block-outline" class="text-4xl" />
       </div>
       <p class="text-lg font-bold text-90">
         {i18n(I18nKey.twikooPrivacyRejected)}
       </p>
     </div>
     <script is:inline>
-      (function() {
-        var consent = localStorage.getItem('siteNoticeConsent');
-        var initializing = document.getElementById('twikoo-initializing');
-        var twikooContainer = document.getElementById('twikoo-comment-container');
-        var notConfigured = document.getElementById('twikoo-not-configured');
-        var privacyRejected = document.getElementById('twikoo-privacy-rejected');
-        if (notConfigured) notConfigured.classList.add('hidden');
-        if (privacyRejected) privacyRejected.classList.add('hidden');
+      (function () {
+        var consent = localStorage.getItem("siteNoticeConsent");
+        var initializing = document.getElementById("twikoo-initializing");
+        var twikooContainer = document.getElementById(
+          "twikoo-comment-container",
+        );
+        var notConfigured = document.getElementById("twikoo-not-configured");
+        var privacyRejected = document.getElementById(
+          "twikoo-privacy-rejected",
+        );
+        if (notConfigured) notConfigured.classList.add("hidden");
+        if (privacyRejected) privacyRejected.classList.add("hidden");
 
         function updateTwikooState(c) {
           // consent 未设置时保持初始化状态，等待用户选择
-          if (c !== 'accepted' && c !== 'rejected') return;
+          if (c !== "accepted" && c !== "rejected") return;
 
           // 隐藏初始化状态
-          if (initializing) initializing.classList.add('hidden');
+          if (initializing) initializing.classList.add("hidden");
 
-          if (c === 'rejected') {
-            if (twikooContainer) twikooContainer.classList.add('hidden');
-            if (notConfigured) notConfigured.classList.add('hidden');
-            if (privacyRejected) privacyRejected.classList.remove('hidden');
+          if (c === "rejected") {
+            if (twikooContainer) twikooContainer.classList.add("hidden");
+            if (notConfigured) notConfigured.classList.add("hidden");
+            if (privacyRejected) privacyRejected.classList.remove("hidden");
           } else {
             // 用户同意隐私政策
-            if (privacyRejected) privacyRejected.classList.add('hidden');
+            if (privacyRejected) privacyRejected.classList.add("hidden");
             if (twikooContainer) {
               // 显示 twikoo 评论容器
-              twikooContainer.classList.remove('hidden');
-              if (notConfigured) notConfigured.classList.add('hidden');
+              twikooContainer.classList.remove("hidden");
+              if (notConfigured) notConfigured.classList.add("hidden");
             } else {
               // 显示 twikoo 未配置提示
-              if (notConfigured) notConfigured.classList.remove('hidden');
+              if (notConfigured) notConfigured.classList.remove("hidden");
             }
           }
         }
 
         updateTwikooState(consent);
 
-        window.addEventListener('siteNoticeConsentChange', function(e) {
+        window.addEventListener("siteNoticeConsentChange", function (e) {
           updateTwikooState(e.detail);
         });
       })();
@@ -121,7 +151,7 @@ const commentEnabled = data.comment ?? true;
   }
 
   .twikoo-spinner-track {
-    stroke: rgba(156, 163, 175, 0.2);
+    stroke: var(--line-divider);
   }
 
   .twikoo-spinner-arc {
@@ -132,7 +162,9 @@ const commentEnabled = data.comment ?? true;
   }
 
   @keyframes twikoo-spinner-rotate {
-    100% { transform: rotate(360deg); }
+    100% {
+      transform: rotate(360deg);
+    }
   }
 
   @keyframes twikoo-spinner-dash {

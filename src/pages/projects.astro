@@ -8,49 +8,49 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 
 // 检查项目页面是否启用
 if (!siteConfig.featurePages.projects) {
-	return Astro.redirect("/404/");
+  return Astro.redirect("/404/");
 }
 
 // 项目数据工具函数
 const getProjectStats = () => {
-	const total = projectsDataConfig.items.length;
-	const completed = projectsDataConfig.items.filter(
-		(p) => p.status === "completed",
-	).length;
-	const inProgress = projectsDataConfig.items.filter(
-		(p) => p.status === "in-progress",
-	).length;
-	const planned = projectsDataConfig.items.filter(
-		(p) => p.status === "planned",
-	).length;
-	return {
-		total,
-		byStatus: { completed, inProgress, planned },
-	};
+  const total = projectsDataConfig.items.length;
+  const completed = projectsDataConfig.items.filter(
+    (p) => p.status === "completed",
+  ).length;
+  const inProgress = projectsDataConfig.items.filter(
+    (p) => p.status === "in-progress",
+  ).length;
+  const planned = projectsDataConfig.items.filter(
+    (p) => p.status === "planned",
+  ).length;
+  return {
+    total,
+    byStatus: { completed, inProgress, planned },
+  };
 };
 
 // 按分类获取项目
 const getProjectsByCategory = (category?: string) => {
-	if (!category || category === "all") {
-		return projectsDataConfig.items;
-	}
-	return projectsDataConfig.items.filter((p) => p.category === category);
+  if (!category || category === "all") {
+    return projectsDataConfig.items;
+  }
+  return projectsDataConfig.items.filter((p) => p.category === category);
 };
 
 // 获取所有项目
 const getFeaturedProjects = () => {
-	return projectsDataConfig.items.filter((p) => p.featured);
+  return projectsDataConfig.items.filter((p) => p.featured);
 };
 
 // 获取所有技术栈
 const getAllTechStack = () => {
-	const techSet = new Set<string>();
-	projectsDataConfig.items.forEach((project) => {
-		project.techStack.forEach((tech) => {
-			techSet.add(tech);
-		});
-	});
-	return Array.from(techSet).sort();
+  const techSet = new Set<string>();
+  projectsDataConfig.items.forEach((project) => {
+    project.techStack.forEach((tech) => {
+      techSet.add(tech);
+    });
+  });
+  return Array.from(techSet).sort();
 };
 
 // 获取项目统计信息
@@ -60,16 +60,16 @@ const allTechStack = getAllTechStack();
 
 // 获取所有分类
 const categories = [
-	...new Set(projectsDataConfig.items.map((project) => project.category)),
+  ...new Set(projectsDataConfig.items.map((project) => project.category)),
 ];
 
 // 按分类获取项目
 const projectsByCategory = categories.reduce(
-	(acc, category) => {
-		acc[category] = getProjectsByCategory(category);
-		return acc;
-	},
-	{} as Record<string, typeof projectsDataConfig.items>,
+  (acc, category) => {
+    acc[category] = getProjectsByCategory(category);
+    return acc;
+  },
+  {} as Record<string, typeof projectsDataConfig.items>,
 );
 
 const title = i18n(I18nKey.projects);
@@ -77,20 +77,20 @@ const subtitle = i18n(I18nKey.projectsSubtitle);
 
 // 获取分类文本的国际化翻译
 const getCategoryText = (category: string) => {
-	switch (category) {
-		case "web":
-			return i18n(I18nKey.projectsWeb);
-		case "mobile":
-			return i18n(I18nKey.projectsMobile);
-		case "desktop":
-			return i18n(I18nKey.projectsDesktop);
-		case "other":
-			return i18n(I18nKey.projectsOther);
-		case UNCATEGORIZED:
-			return i18n(I18nKey.uncategorized);
-		default:
-			return category;
-	}
+  switch (category) {
+    case "web":
+      return i18n(I18nKey.projectsWeb);
+    case "mobile":
+      return i18n(I18nKey.projectsMobile);
+    case "desktop":
+      return i18n(I18nKey.projectsDesktop);
+    case "other":
+      return i18n(I18nKey.projectsOther);
+    case UNCATEGORIZED:
+      return i18n(I18nKey.uncategorized);
+    default:
+      return category;
+  }
 };
 ---
 
@@ -167,7 +167,7 @@ const getCategoryText = (category: string) => {
           </h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             {featuredProjects.map((project) => (
-              <div class="project-card group bg-transparent rounded-lg border border-black/10 dark:border-white/10 overflow-hidden hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1 transition-all duration-300">
+              <div class="project-card group bg-transparent rounded-lg border border-(--line-color) overflow-hidden hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1 transition-all duration-300">
                 {project.image && (
                   <div class="aspect-video overflow-hidden">
                     <img
@@ -185,10 +185,10 @@ const getCategoryText = (category: string) => {
                     <span
                       class={`px-2 py-1 text-xs rounded-lg ${
                         project.status === "completed"
-                          ? "bg-green-600/20 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                          ? "bg-(--success-bg) text-(--success-color)"
                           : project.status === "in-progress"
-                            ? "bg-yellow-600/20 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-                            : "bg-gray-600/20 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
+                            ? "bg-(--warning-bg) text-(--warning-color)"
+                            : "bg-(--badge-gray-bg) text-(--badge-gray-text)"
                       }`}
                     >
                       {i18n(
@@ -252,9 +252,7 @@ const getCategoryText = (category: string) => {
                   </div>
                 </div>
                 <!-- 悬停装饰效果：主题色渐变染色 -->
-                <div
-                  class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                ></div>
+                <div class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
               </div>
             ))}
           </div>
@@ -278,7 +276,7 @@ const getCategoryText = (category: string) => {
               </h2>
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {categoryProjects.map((project) => (
-                  <div class="project-card group bg-transparent rounded-lg border border-black/10 dark:border-white/10 overflow-hidden hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1 transition-all duration-300">
+                  <div class="project-card group bg-transparent rounded-lg border border-(--line-color) overflow-hidden hover:shadow-lg dark:hover:shadow-white/30 hover:-translate-y-1 transition-all duration-300">
                     {project.image && (
                       <div class="aspect-video overflow-hidden">
                         <img
@@ -296,10 +294,10 @@ const getCategoryText = (category: string) => {
                         <span
                           class={`px-2 py-1 text-xs rounded-lg shrink-0 ml-2 ${
                             project.status === "completed"
-                              ? "bg-green-600/20 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                              ? "bg-(--success-bg) text-(--success-color)"
                               : project.status === "in-progress"
-                                ? "bg-yellow-600/20 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-                                : "bg-gray-600/20 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
+                                ? "bg-(--warning-bg) text-(--warning-color)"
+                                : "bg-(--badge-gray-bg) text-(--badge-gray-text)"
                           }`}
                         >
                           {i18n(
@@ -363,9 +361,7 @@ const getCategoryText = (category: string) => {
                       </div>
                     </div>
                     <!-- 悬停装饰效果：主题色渐变染色 -->
-                    <div
-                      class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                    ></div>
+                    <div class="absolute inset-0 bg-linear-to-br from-(--primary)/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                   </div>
                 ))}
               </div>
@@ -375,7 +371,7 @@ const getCategoryText = (category: string) => {
       </div>
 
       <!-- 技术栈统计 -->
-      <div class="mt-12 pt-8 border-t border-black/10 dark:border-white/10">
+      <div class="mt-12 pt-8 border-t border-(--line-color)">
         <h2
           class="text-2xl font-bold text-90 mb-4 relative
                 before:w-1 before:h-6 before:rounded-lg before:bg-(--primary)
@@ -385,7 +381,9 @@ const getCategoryText = (category: string) => {
         </h2>
         <div class="ignore flex flex-wrap gap-2">
           {allTechStack.map((tech) => (
-            <span class="btn-regular px-3 py-1.5 text-sm rounded-lg">{tech}</span>
+            <span class="btn-regular px-3 py-1.5 text-sm rounded-lg">
+              {tech}
+            </span>
           ))}
         </div>
       </div>

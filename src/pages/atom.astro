@@ -14,6 +14,40 @@ const recentPosts = posts.slice(0, 6);
     title={i18n(I18nKey.atom)}
     description={i18n(I18nKey.atomDescription)}
 >
+    <script>
+        // 复制订阅链接按钮
+        document
+            .querySelectorAll<HTMLElement>("[data-copy-feed]")
+            .forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const url = btn.getAttribute("data-url");
+                    if (!url || !navigator.clipboard?.writeText) return;
+                    navigator.clipboard
+                        .writeText(url)
+                        .then(() => {
+                            const copyIcon = btn.querySelector(
+                                ".copy-icon",
+                            ) as HTMLElement | null;
+                            const checkIcon = btn.querySelector(
+                                ".check-icon",
+                            ) as HTMLElement | null;
+                            if (copyIcon) copyIcon.style.display = "none";
+                            if (checkIcon) checkIcon.style.display = "block";
+                            btn.style.backgroundColor = "var(--success-color)";
+                            btn.style.color = "#fff";
+                            setTimeout(() => {
+                                if (copyIcon) copyIcon.style.display = "block";
+                                if (checkIcon) checkIcon.style.display = "none";
+                                btn.style.backgroundColor = "";
+                                btn.style.color = "";
+                            }, 2000);
+                        })
+                        .catch((err) => {
+                            console.error("[Atom] Copy failed:", err);
+                        });
+                });
+            });
+    </script>
     <div class="onload-animation">
         <!-- Atom 标题和介绍 -->
         <div class="card-base rounded-(--radius-large) p-8 mb-6">

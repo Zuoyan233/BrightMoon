@@ -33,78 +33,163 @@ let links: NavBarLink[] = navBarConfig.links.map(
 	},
 );
 ---
-<div id="navbar" class="z-50 onload-animation" data-transparent-mode={navbarTransparentMode} data-is-home={isHomePage}>
-    <div class="absolute h-8 left-0 right-0 -top-8 bg-(--card-bg) transition"></div> <!-- used for onload animation -->
-    <div class:list={[className, "overflow-visible! max-w-(--page-width) h-18 mx-auto flex items-center justify-between px-4"]}>
-        <a href={url('/')} id="navbar-logo" class="btn-plain scale-animation rounded-lg h-13 px-5 font-bold active:scale-95">
-            <div class="flex flex-row items-center text-md">
+
+<div
+	id="navbar"
+	class="z-50 onload-animation"
+	data-transparent-mode={navbarTransparentMode}
+	data-is-home={isHomePage}
+>
+	<div class="absolute h-8 left-0 right-0 -top-8 bg-(--card-bg) transition"></div>
+	<!-- used for onload animation -->
+	<div
+		class:list={[
+			className,
+			"overflow-visible! max-w-(--page-width) h-18 mx-auto flex items-center justify-between px-4",
+		]}
+	>
+		<a
+			href={url("/")}
+			id="navbar-logo"
+			class="btn-plain scale-animation rounded-lg h-13 px-5 font-bold active:scale-95"
+		>
+			<div class="flex flex-row items-center text-md">
 				{/* 使用navbarTitle配置或默认配置 */}
-                {siteConfig.navbarTitle ? (
-                    siteConfig.navbarTitle.mode === "logo" ? (
-                        <img src={url(siteConfig.navbarTitle.logo || "/assets/home/default-logo.png")} alt={siteConfig.navbarTitle.text} class="h-10 max-w-full object-contain" loading="lazy" />
-                    ) : (
-                        <>
-                            <img src={url(siteConfig.navbarTitle.icon || "/assets/home/home.png")} alt={siteConfig.navbarTitle.text} class="h-7 w-7 mb-1 mr-2 object-contain" loading="lazy" />
-                            <span class="ignore dark:text-white text-90">{siteConfig.navbarTitle.text}</span>
-                        </>
-                    )
-                ) : (
-                    <>
-                        <Icon name="material-symbols:home-pin-outline" class="text-[1.75rem] mb-1 mr-2" />
-                        <span class="dark:text-white text-90">{siteConfig.title}</span>
-                    </>
-                )}
-            </div>
-        </a>
-        <div id="navbar-links-container" class="hidden md:flex items-center space-x-1 transition-opacity duration-300">
-            {links.map((l) => {
-                return <DropdownMenu link={l} />;
-            })}
-        </div>
-        <div id="navbar-actions" class="flex items-center gap-1">
-            <div id="search-container">
-                <Search client:only="svelte"></Search>
-            </div>
-            {musicPlayerConfig.enable && (
-                <button aria-label="Music Player" title={i18n(I18nKey.musicPlayer)} class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="music-player-switch">
-                    <Icon name="material-symbols:music-note" class="text-[1.25rem]"></Icon>
-                </button>
-            )}
-            {!siteConfig.appearance.fixed && (
-                    <button aria-label="Display Settings" title={i18n(I18nKey.appearance)} class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
-                        <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
-                    </button>
-            )}
-            <TranslateButton client:only="svelte" title={i18n(I18nKey.translateHeader)}></TranslateButton>
-            <LightDarkSwitch client:only="svelte" title={i18n(I18nKey.themeSwitch)}></LightDarkSwitch>
-            <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:hidden!" id="nav-menu-switch">
-                <Icon name="material-symbols:menu" class="text-[1.25rem]"></Icon>
-            </button>
-        </div>
-        <NavMenuPanel links={links}></NavMenuPanel>
-        {musicPlayerConfig.enable && (
-            <div id="music-player-panel" class="float-panel float-panel-closed absolute transition-all right-4 max-h-[80vh] overflow-y-auto w-[300px]">
-                <MusicPlayer client:idle />
-            </div>
-        )}
-        <DisplaySettings client:only="svelte"></DisplaySettings>
-    </div>
+				{siteConfig.navbarTitle ? (
+					siteConfig.navbarTitle.mode === "logo" ? (
+						<img
+							src={url(
+								siteConfig.navbarTitle.logo ||
+									"/assets/home/default-logo.png",
+							)}
+							alt={siteConfig.navbarTitle.text}
+							class="h-10 max-w-full object-contain"
+							loading="lazy"
+						/>
+					) : (
+						<>
+							<img
+								src={url(
+									siteConfig.navbarTitle.icon ||
+										"/assets/home/home.png",
+								)}
+								alt={siteConfig.navbarTitle.text}
+								class="h-7 w-7 mb-1 mr-2 object-contain"
+								loading="lazy"
+							/>
+							<span class="ignore text-90">
+								{siteConfig.navbarTitle.text}
+							</span>
+						</>
+					)
+				) : (
+					<>
+						<Icon
+							name="material-symbols:home-pin-outline"
+							class="text-[1.75rem] mb-1 mr-2"
+						/>
+						<span class="text-90">{siteConfig.title}</span>
+					</>
+				)}
+			</div>
+		</a>
+		<div
+			id="navbar-links-container"
+			class="hidden md:flex items-center space-x-1 transition-opacity duration-300"
+		>
+			{links.map((l) => {
+				return <DropdownMenu link={l} />;
+			})}
+		</div>
+		<div id="navbar-actions" class="flex items-center gap-1">
+			<div id="search-container">
+				<Search client:only="svelte" />
+			</div>
+			{musicPlayerConfig.enable && (
+				<button
+					aria-label="Music Player"
+					title={i18n(I18nKey.musicPlayer)}
+					class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90"
+					id="music-player-switch"
+				>
+					<Icon
+						name="material-symbols:music-note"
+						class="text-[1.25rem]"
+					/>
+				</button>
+			)}
+			{!siteConfig.appearance.fixed && (
+				<button
+					aria-label="Display Settings"
+					title={i18n(I18nKey.appearance)}
+					class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90"
+					id="display-settings-switch"
+				>
+					<Icon
+						name="material-symbols:palette-outline"
+						class="text-[1.25rem]"
+					/>
+				</button>
+			)}
+			<TranslateButton
+				client:only="svelte"
+				title={i18n(I18nKey.translateHeader)}
+			/>
+			<LightDarkSwitch
+				client:only="svelte"
+				title={i18n(I18nKey.themeSwitch)}
+			/>
+			<button
+				aria-label="Menu"
+				name="Nav Menu"
+				class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:hidden!"
+				id="nav-menu-switch"
+			>
+				<Icon name="material-symbols:menu" class="text-[1.25rem]" />
+			</button>
+		</div>
+		<NavMenuPanel links={links} />
+		{musicPlayerConfig.enable && (
+			<div
+				id="music-player-panel"
+				class="float-panel float-panel-closed absolute transition-all right-4 max-h-[80vh] overflow-y-auto w-[300px]"
+			>
+				<MusicPlayer client:idle />
+			</div>
+		)}
+		<DisplaySettings client:only="svelte" />
+	</div>
 </div>
 
 <!-- 移动端更多按钮的展开/收起箭头 -->
-<span id="navbar-more-icon-collapsed" class="hidden"><Icon name="material-symbols:chevron-left-rounded" class="navbar-more-icon navbar-more-icon-collapsed w-5 h-5 shrink-0 text-[1.25rem] leading-none" /></span>
-<span id="navbar-more-icon-expanded" class="hidden"><Icon name="material-symbols:chevron-right-rounded" class="navbar-more-icon navbar-more-icon-expanded w-5 h-5 shrink-0 text-[1.25rem] leading-none" /></span>
+<span id="navbar-more-icon-collapsed" class="hidden">
+	<Icon
+		name="material-symbols:chevron-left-rounded"
+		class="navbar-more-icon navbar-more-icon-collapsed w-5 h-5 shrink-0 text-[1.25rem] leading-none"
+	/>
+</span>
+<span id="navbar-more-icon-expanded" class="hidden">
+	<Icon
+		name="material-symbols:chevron-right-rounded"
+		class="navbar-more-icon navbar-more-icon-expanded w-5 h-5 shrink-0 text-[1.25rem] leading-none"
+	/>
+</span>
 
 <script>
 	import { NAVBAR_TRANSPARENT_SEMIFULL } from "../constants/constants";
 
 	const searchContainer = document.getElementById("search-container");
-	const navbarLinksContainer = document.getElementById("navbar-links-container");
+	const navbarLinksContainer = document.getElementById(
+		"navbar-links-container",
+	);
 
 	if (searchContainer && navbarLinksContainer) {
 		// 鼠标移入/触摸开始时隐藏导航链接
 		const hideLinks = () => {
-			if (window.matchMedia("(min-width: 1280px)").matches && window.matchMedia("(hover: hover)").matches) {
+			if (
+				window.matchMedia("(min-width: 1280px)").matches &&
+				window.matchMedia("(hover: hover)").matches
+			) {
 				navbarLinksContainer.style.opacity = "0";
 			}
 		};
@@ -121,7 +206,9 @@ let links: NavBarLink[] = navBarConfig.links.map(
 		searchContainer.addEventListener("mouseleave", showLinks);
 
 		// 移动端/触摸屏支持
-		searchContainer.addEventListener("touchstart", hideLinks, { passive: true });
+		searchContainer.addEventListener("touchstart", hideLinks, {
+			passive: true,
+		});
 		searchContainer.addEventListener("touchend", showLinks);
 
 		// 监听 navbar 的 class 变化，当搜索框折叠时确保链接显示
@@ -129,10 +216,13 @@ let links: NavBarLink[] = navBarConfig.links.map(
 		if (navbar) {
 			const observer = new MutationObserver((mutations) => {
 				mutations.forEach((mutation) => {
-					if (mutation.type === "attributes" && mutation.attributeName === "class") {
+					if (
+						mutation.type === "attributes" &&
+						mutation.attributeName === "class"
+					) {
 						if (!navbar.classList.contains("is-searching")) {
 							// 搜索框已折叠，如果此时鼠标不在搜索容器内，强制显示链接
-							if (!searchContainer.matches(':hover')) {
+							if (!searchContainer.matches(":hover")) {
 								showLinks();
 							}
 						}
@@ -143,351 +233,380 @@ let links: NavBarLink[] = navBarConfig.links.map(
 		}
 	}
 
-async function loadButtonScript() {
-    try {
-        // 导入面板管理器
-        const { panelManager } = await import('../utils/panel-manager.js');
-        
-        let settingBtn = document.getElementById("display-settings-switch");
-        if (settingBtn) {
-            settingBtn.onclick = async function () {
-                await panelManager.togglePanel('display-setting');
-            };
-        }
+	async function loadButtonScript() {
+		try {
+			// 导入面板管理器
+			const { panelManager } = await import("../utils/panel-manager.js");
 
-        let menuBtn = document.getElementById("nav-menu-switch");
-        if (menuBtn) {
-            menuBtn.onclick = async function () {
-                await panelManager.togglePanel('nav-menu-panel');
-            };
-        }
+			let settingBtn = document.getElementById("display-settings-switch");
+			if (settingBtn) {
+				settingBtn.onclick = async function () {
+					await panelManager.togglePanel("display-setting");
+				};
+			}
 
-        let musicBtn = document.getElementById("music-player-switch");
-        if (musicBtn) {
-            musicBtn.onclick = async function () {
-                await panelManager.togglePanel('music-player-panel');
-            };
-        }
-    } catch (error) {
-        console.error('Failed to load panel manager:', error);
-        // 备用逻辑
-        let settingBtn = document.getElementById("display-settings-switch");
-        if (settingBtn) {
-            settingBtn.onclick = function () {
-                let settingPanel = document.getElementById("display-setting");
-                if (settingPanel) {
-                    settingPanel.classList.toggle("float-panel-closed");
-                }
-            };
-        }
+			let menuBtn = document.getElementById("nav-menu-switch");
+			if (menuBtn) {
+				menuBtn.onclick = async function () {
+					await panelManager.togglePanel("nav-menu-panel");
+				};
+			}
 
-        let menuBtn = document.getElementById("nav-menu-switch");
-        if (menuBtn) {
-            menuBtn.onclick = function () {
-                let menuPanel = document.getElementById("nav-menu-panel");
-                if (menuPanel) {
-                    menuPanel.classList.toggle("float-panel-closed");
-                }
-            };
-        }
+			let musicBtn = document.getElementById("music-player-switch");
+			if (musicBtn) {
+				musicBtn.onclick = async function () {
+					await panelManager.togglePanel("music-player-panel");
+				};
+			}
+		} catch (error) {
+			console.error("Failed to load panel manager:", error);
+			// 备用逻辑
+			let settingBtn = document.getElementById("display-settings-switch");
+			if (settingBtn) {
+				settingBtn.onclick = function () {
+					let settingPanel =
+						document.getElementById("display-setting");
+					if (settingPanel) {
+						settingPanel.classList.toggle("float-panel-closed");
+					}
+				};
+			}
 
-        let musicBtn = document.getElementById("music-player-switch");
-        if (musicBtn) {
-            musicBtn.onclick = function () {
-                let musicPanel = document.getElementById("music-player-panel");
-                if (musicPanel) {
-                    musicPanel.classList.toggle("float-panel-closed");
-                }
-            };
-        }
-    }
-}
+			let menuBtn = document.getElementById("nav-menu-switch");
+			if (menuBtn) {
+				menuBtn.onclick = function () {
+					let menuPanel = document.getElementById("nav-menu-panel");
+					if (menuPanel) {
+						menuPanel.classList.toggle("float-panel-closed");
+					}
+				};
+			}
 
-loadButtonScript();
-
-// 移动端导航栏 “更多” 按钮：固定显示最右侧四个按钮，其余按钮收进 “更多”
-// 点击 “更多” 展开全部按钮并隐藏左侧标题 Logo，收回后恢复
-const NAVBAR_MORE_BTN_ID = "navbar-more-switch";
-const NAVBAR_FIXED_BTN_COUNT = 4;
-const NAVBAR_ANIM_STAGGER = 100; // 按钮间错开延迟
-const NAVBAR_ANIM_DURATION = 300; // 单个按钮动画时长
-
-// 展开状态由点击事件维护
-let navActionsExpanded = false;
-let lastAppliedExpanded = false;
-let collapseTimer: ReturnType<typeof setTimeout> | undefined;
-
-function ensureNavbarMoreButton() {
-	let moreBtn = document.getElementById(NAVBAR_MORE_BTN_ID);
-	if (!moreBtn) {
-		moreBtn = document.createElement("button");
-		moreBtn.id = NAVBAR_MORE_BTN_ID;
-		moreBtn.setAttribute("aria-label", "More");
-		moreBtn.className =
-			"btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90";
-		// 折叠时显示左箭头，展开时显示右箭头（从构建期内联的隐藏节点复制 SVG）
-		const collapsedIcon = document.getElementById("navbar-more-icon-collapsed")?.innerHTML;
-		const expandedIcon = document.getElementById("navbar-more-icon-expanded")?.innerHTML;
-		if (collapsedIcon && expandedIcon) {
-			moreBtn.innerHTML = collapsedIcon + expandedIcon;
+			let musicBtn = document.getElementById("music-player-switch");
+			if (musicBtn) {
+				musicBtn.onclick = function () {
+					let musicPanel =
+						document.getElementById("music-player-panel");
+					if (musicPanel) {
+						musicPanel.classList.toggle("float-panel-closed");
+					}
+				};
+			}
 		}
-		moreBtn.addEventListener("click", () => {
-			navActionsExpanded = !navActionsExpanded;
-			applyNavbarMoreState();
-		});
 	}
-	return moreBtn;
-}
 
-function isMobileNavbar() {
-	return !window.matchMedia("(min-width: 745px)").matches;
-}
+	loadButtonScript();
 
-function applyNavbarMoreState() {
-	const navbar = document.getElementById("navbar");
-	const actions = document.getElementById("navbar-actions");
-	if (!navbar || !actions) return;
+	// 移动端导航栏 “更多” 按钮：固定显示最右侧四个按钮，其余按钮收进 “更多”
+	// 点击 “更多” 展开全部按钮并隐藏左侧标题 Logo，收回后恢复
+	const NAVBAR_MORE_BTN_ID = "navbar-more-switch";
+	const NAVBAR_FIXED_BTN_COUNT = 4;
+	const NAVBAR_ANIM_STAGGER = 100; // 按钮间错开延迟
+	const NAVBAR_ANIM_DURATION = 300; // 单个按钮动画时长
 
-	const moreBtn = ensureNavbarMoreButton();
-	const items = Array.from(actions.children).filter(
-		(el) => el.id !== NAVBAR_MORE_BTN_ID,
-	) as HTMLElement[];
+	// 展开状态由点击事件维护
+	let navActionsExpanded = false;
+	let lastAppliedExpanded = false;
+	let collapseTimer: ReturnType<typeof setTimeout> | undefined;
 
-	const needMore = isMobileNavbar() && items.length > NAVBAR_FIXED_BTN_COUNT;
+	function ensureNavbarMoreButton() {
+		let moreBtn = document.getElementById(NAVBAR_MORE_BTN_ID);
+		if (!moreBtn) {
+			moreBtn = document.createElement("button");
+			moreBtn.id = NAVBAR_MORE_BTN_ID;
+			moreBtn.setAttribute("aria-label", "More");
+			moreBtn.className =
+				"btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90";
+			// 折叠时显示左箭头，展开时显示右箭头（从构建期内联的隐藏节点复制 SVG）
+			const collapsedIcon = document.getElementById(
+				"navbar-more-icon-collapsed",
+			)?.innerHTML;
+			const expandedIcon = document.getElementById(
+				"navbar-more-icon-expanded",
+			)?.innerHTML;
+			if (collapsedIcon && expandedIcon) {
+				moreBtn.innerHTML = collapsedIcon + expandedIcon;
+			}
+			moreBtn.addEventListener("click", () => {
+				navActionsExpanded = !navActionsExpanded;
+				applyNavbarMoreState();
+			});
+		}
+		return moreBtn;
+	}
 
-	if (!needMore) {
-		if (collapseTimer) {
+	function isMobileNavbar() {
+		return !window.matchMedia("(min-width: 745px)").matches;
+	}
+
+	function applyNavbarMoreState() {
+		const navbar = document.getElementById("navbar");
+		const actions = document.getElementById("navbar-actions");
+		if (!navbar || !actions) return;
+
+		const moreBtn = ensureNavbarMoreButton();
+		const items = Array.from(actions.children).filter(
+			(el) => el.id !== NAVBAR_MORE_BTN_ID,
+		) as HTMLElement[];
+
+		const needMore =
+			isMobileNavbar() && items.length > NAVBAR_FIXED_BTN_COUNT;
+
+		if (!needMore) {
+			if (collapseTimer) {
+				clearTimeout(collapseTimer);
+				collapseTimer = undefined;
+			}
+			if (moreBtn.parentElement) moreBtn.remove();
+			navbar.classList.remove("actions-expanded");
+			items.forEach((el) => {
+				el.classList.remove(
+					"nav-item-hidden",
+					"nav-item-enter",
+					"nav-item-exit",
+				);
+				el.style.animationDelay = "";
+			});
+			navActionsExpanded = false;
+			lastAppliedExpanded = false;
+			return;
+		}
+
+		const justExpanded = navActionsExpanded && !lastAppliedExpanded;
+		const justCollapsed = !navActionsExpanded && lastAppliedExpanded;
+		lastAppliedExpanded = navActionsExpanded;
+
+		// 收起动画进行中收到无关的重新计算请求（如 Svelte 挂载），保持现状
+		if (collapseTimer && !justExpanded) return;
+		// 收起动画进行中再次展开：取消收起流程
+		if (collapseTimer && justExpanded) {
 			clearTimeout(collapseTimer);
 			collapseTimer = undefined;
 		}
-		if (moreBtn.parentElement) moreBtn.remove();
-		navbar.classList.remove("actions-expanded");
-		items.forEach((el) => {
-			el.classList.remove(
-				"nav-item-hidden",
-				"nav-item-enter",
-				"nav-item-exit",
-			);
-			el.style.animationDelay = "";
-		});
-		navActionsExpanded = false;
-		lastAppliedExpanded = false;
-		return;
-	}
 
-	const justExpanded = navActionsExpanded && !lastAppliedExpanded;
-	const justCollapsed = !navActionsExpanded && lastAppliedExpanded;
-	lastAppliedExpanded = navActionsExpanded;
+		const collapsibleCount = items.length - NAVBAR_FIXED_BTN_COUNT;
+		const collapsibleItems = items.slice(0, collapsibleCount);
 
-	// 收起动画进行中收到无关的重新计算请求（如 Svelte 挂载），保持现状
-	if (collapseTimer && !justExpanded) return;
-	// 收起动画进行中再次展开：取消收起流程
-	if (collapseTimer && justExpanded) {
-		clearTimeout(collapseTimer);
-		collapseTimer = undefined;
-	}
-
-	const collapsibleCount = items.length - NAVBAR_FIXED_BTN_COUNT;
-	const collapsibleItems = items.slice(0, collapsibleCount);
-
-	// 固定显示右侧四个按钮；折叠时 “更多” 插在第五个位置，展开时移到最前面便于收回
-	const insertBefore = navActionsExpanded
-		? items[0]
-		: items[items.length - NAVBAR_FIXED_BTN_COUNT];
-	const wasAttached = moreBtn.parentElement !== null;
-	if (!justCollapsed && insertBefore && moreBtn.nextElementSibling !== insertBefore) {
-		actions.insertBefore(moreBtn, insertBefore);
-	}
-
-	if (navActionsExpanded) {
-		navbar.classList.add("actions-expanded");
-		// 展开瞬间：所有按钮立即可见，收起的按钮从右到左错开滑入
-		items.forEach((el, i) => {
-			const isCollapsible = i < collapsibleCount;
-			el.classList.remove("nav-item-hidden");
-			if (justExpanded && isCollapsible) {
-				el.classList.remove("nav-item-enter", "nav-item-exit");
-				void el.offsetWidth; // 强制重排以重启动画
-				el.style.animationDelay = `${(collapsibleCount - 1 - i) * NAVBAR_ANIM_STAGGER}ms`;
-				el.classList.add("nav-item-enter");
-			}
-		});
-		// “更多” 按钮作为滑入序列最后一位，首次插入时立即滑入
-		if (justExpanded || (!wasAttached && moreBtn.parentElement)) {
-			moreBtn.classList.remove("nav-item-enter", "nav-item-exit");
-			void moreBtn.offsetWidth;
-			moreBtn.style.animationDelay = `${justExpanded ? collapsibleCount * NAVBAR_ANIM_STAGGER : 0}ms`;
-			moreBtn.classList.add("nav-item-enter");
+		// 固定显示右侧四个按钮；折叠时 “更多” 插在第五个位置，展开时移到最前面便于收回
+		const insertBefore = navActionsExpanded
+			? items[0]
+			: items[items.length - NAVBAR_FIXED_BTN_COUNT];
+		const wasAttached = moreBtn.parentElement !== null;
+		if (
+			!justCollapsed &&
+			insertBefore &&
+			moreBtn.nextElementSibling !== insertBefore
+		) {
+			actions.insertBefore(moreBtn, insertBefore);
 		}
-	} else if (justCollapsed) {
-		// 先播放退出动画（从左到右错开滑出），结束后再隐藏按钮并恢复 Logo
-		navbar.classList.add("actions-expanded"); // 退出期间暂不恢复 Logo
-		collapsibleItems.forEach((el, i) => {
-			el.classList.remove("nav-item-hidden", "nav-item-enter");
-			el.style.animationDelay = `${(collapsibleCount - 1 - i) * NAVBAR_ANIM_STAGGER}ms`;
-			el.classList.add("nav-item-exit");
-		});
-		moreBtn.classList.remove("nav-item-enter");
-		moreBtn.style.animationDelay = `${collapsibleCount * NAVBAR_ANIM_STAGGER}ms`;
-		moreBtn.classList.add("nav-item-exit");
-		collapseTimer = setTimeout(() => {
-			collapseTimer = undefined;
-			navbar.classList.remove("actions-expanded");
-			collapsibleItems.forEach((el) => {
-				el.classList.remove("nav-item-exit");
-				el.classList.add("nav-item-hidden");
+
+		if (navActionsExpanded) {
+			navbar.classList.add("actions-expanded");
+			// 展开瞬间：所有按钮立即可见，收起的按钮从右到左错开滑入
+			items.forEach((el, i) => {
+				const isCollapsible = i < collapsibleCount;
+				el.classList.remove("nav-item-hidden");
+				if (justExpanded && isCollapsible) {
+					el.classList.remove("nav-item-enter", "nav-item-exit");
+					void el.offsetWidth; // 强制重排以重启动画
+					el.style.animationDelay = `${(collapsibleCount - 1 - i) * NAVBAR_ANIM_STAGGER}ms`;
+					el.classList.add("nav-item-enter");
+				}
+			});
+			// “更多” 按钮作为滑入序列最后一位，首次插入时立即滑入
+			if (justExpanded || (!wasAttached && moreBtn.parentElement)) {
+				moreBtn.classList.remove("nav-item-enter", "nav-item-exit");
+				void moreBtn.offsetWidth;
+				moreBtn.style.animationDelay = `${justExpanded ? collapsibleCount * NAVBAR_ANIM_STAGGER : 0}ms`;
+				moreBtn.classList.add("nav-item-enter");
+			}
+		} else if (justCollapsed) {
+			// 先播放退出动画（从左到右错开滑出），结束后再隐藏按钮并恢复 Logo
+			navbar.classList.add("actions-expanded"); // 退出期间暂不恢复 Logo
+			collapsibleItems.forEach((el, i) => {
+				el.classList.remove("nav-item-hidden", "nav-item-enter");
+				el.style.animationDelay = `${(collapsibleCount - 1 - i) * NAVBAR_ANIM_STAGGER}ms`;
+				el.classList.add("nav-item-exit");
+			});
+			moreBtn.classList.remove("nav-item-enter");
+			moreBtn.style.animationDelay = `${collapsibleCount * NAVBAR_ANIM_STAGGER}ms`;
+			moreBtn.classList.add("nav-item-exit");
+			collapseTimer = setTimeout(
+				() => {
+					collapseTimer = undefined;
+					navbar.classList.remove("actions-expanded");
+					collapsibleItems.forEach((el) => {
+						el.classList.remove("nav-item-exit");
+						el.classList.add("nav-item-hidden");
+						el.style.animationDelay = "";
+					});
+					moreBtn.classList.remove("nav-item-exit");
+					moreBtn.style.animationDelay = "";
+					// “更多” 按钮在动画结束后才移回第五个位置
+					const collapsedInsert =
+						items[items.length - NAVBAR_FIXED_BTN_COUNT];
+					if (collapsedInsert)
+						actions.insertBefore(moreBtn, collapsedInsert);
+				},
+				collapsibleCount * NAVBAR_ANIM_STAGGER +
+					NAVBAR_ANIM_DURATION +
+					50,
+			);
+		} else {
+			// 稳定折叠状态：确保按钮隐藏、清理动画残留
+			items.forEach((el, i) => {
+				const isCollapsible = i < collapsibleCount;
+				el.classList.toggle("nav-item-hidden", isCollapsible);
+				el.classList.remove("nav-item-enter", "nav-item-exit");
 				el.style.animationDelay = "";
 			});
-			moreBtn.classList.remove("nav-item-exit");
+			moreBtn.classList.remove("nav-item-enter", "nav-item-exit");
 			moreBtn.style.animationDelay = "";
-			// “更多” 按钮在动画结束后才移回第五个位置
-			const collapsedInsert = items[items.length - NAVBAR_FIXED_BTN_COUNT];
-			if (collapsedInsert) actions.insertBefore(moreBtn, collapsedInsert);
-		}, collapsibleCount * NAVBAR_ANIM_STAGGER + NAVBAR_ANIM_DURATION + 50);
-	} else {
-		// 稳定折叠状态：确保按钮隐藏、清理动画残留
-		items.forEach((el, i) => {
-			const isCollapsible = i < collapsibleCount;
-			el.classList.toggle("nav-item-hidden", isCollapsible);
-			el.classList.remove("nav-item-enter", "nav-item-exit");
-			el.style.animationDelay = "";
-		});
-		moreBtn.classList.remove("nav-item-enter", "nav-item-exit");
-		moreBtn.style.animationDelay = "";
+		}
 	}
-}
 
-function initNavbarMoreButton() {
-	const actions = document.getElementById("navbar-actions");
-	if (!actions || actions.dataset.moreInit === "true") return;
-	actions.dataset.moreInit = "true";
+	function initNavbarMoreButton() {
+		const actions = document.getElementById("navbar-actions");
+		if (!actions || actions.dataset.moreInit === "true") return;
+		actions.dataset.moreInit = "true";
 
-	applyNavbarMoreState();
+		applyNavbarMoreState();
 
-	// Svelte 组件（client:only）异步挂载后会改变子元素，需要重新计算
-	const observer = new MutationObserver(() => applyNavbarMoreState());
-	observer.observe(actions, { childList: true });
+		// Svelte 组件（client:only）异步挂载后会改变子元素，需要重新计算
+		const observer = new MutationObserver(() => applyNavbarMoreState());
+		observer.observe(actions, { childList: true });
 
-	// 响应移动端/桌面端切换
-	window
-		.matchMedia("(min-width: 745px)")
-		.addEventListener("change", applyNavbarMoreState);
-}
+		// 响应移动端/桌面端切换
+		window
+			.matchMedia("(min-width: 745px)")
+			.addEventListener("change", applyNavbarMoreState);
+	}
 
-initNavbarMoreButton();
+	initNavbarMoreButton();
 
-// 为semifull模式添加滚动检测逻辑
-function initSemifullScrollDetection() {
-    const navbar = document.getElementById('navbar');
-    if (!navbar) return;
-    
-    const transparentMode = navbar.getAttribute('data-transparent-mode');
-    if (transparentMode !== NAVBAR_TRANSPARENT_SEMIFULL) return;
-    
-    const isHomePage = navbar.getAttribute('data-is-home') === 'true';
-    
-    // 如果不是首页，移除滚动事件监听器并设置为半透明状态
-    if (!isHomePage) {
-        // 移除之前的滚动事件监听器（如果存在）
-        // @ts-ignore
-        if (window.semifullScrollHandler) {
-            // @ts-ignore
-            window.removeEventListener('scroll', window.semifullScrollHandler);
-            // @ts-ignore
-            window.semifullScrollHandler = null;
-        }
-        // 设置为半透明状态
-        navbar.classList.add('scrolled');
-        return;
-    }
-    
-    // 移除现有的scrolled类，重置状态
-    navbar.classList.remove('scrolled');
-    
-    let ticking = false;
-    
-    function updateNavbarState() {
-        const scrollTop = window.scrollY || document.documentElement.scrollTop;
-        const threshold = 50; // 滚动阈值，可以根据需要调整
-        
-        if (navbar && scrollTop > threshold) {
-            navbar.classList.add('scrolled');
-        } else if (navbar) {
-            navbar.classList.remove('scrolled');
-        }
-        
-        ticking = false;
-    }
-    
-    function requestTick() {
-        if (!ticking) {
-            requestAnimationFrame(updateNavbarState);
-            ticking = true;
-        }
-    }
-    
-    // 移除之前的滚动事件监听器（如果存在）
-    // @ts-ignore
-    if (window.semifullScrollHandler) {
-        // @ts-ignore
-        window.removeEventListener('scroll', window.semifullScrollHandler);
-    }
-    
-    // 保存新的事件处理器引用
-    // @ts-ignore
-    window.semifullScrollHandler = requestTick;
-    
-    // 监听滚动事件
-    window.addEventListener('scroll', requestTick, { passive: true });
-    
-    // 初始化状态
-    updateNavbarState();
-}
+	// 为semifull模式添加滚动检测逻辑
+	function initSemifullScrollDetection() {
+		const navbar = document.getElementById("navbar");
+		if (!navbar) return;
 
-// 将函数暴露到全局对象，供页面切换时调用
-// @ts-ignore
-window.initSemifullScrollDetection = initSemifullScrollDetection;
+		const transparentMode = navbar.getAttribute("data-transparent-mode");
+		if (transparentMode !== NAVBAR_TRANSPARENT_SEMIFULL) return;
 
-// 页面加载完成后初始化滚动检测
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSemifullScrollDetection);
-} else {
-    initSemifullScrollDetection();
-}
+		const isHomePage = navbar.getAttribute("data-is-home") === "true";
+
+		// 如果不是首页，移除滚动事件监听器并设置为半透明状态
+		if (!isHomePage) {
+			// 移除之前的滚动事件监听器（如果存在）
+			if (window.semifullScrollHandler) {
+				window.removeEventListener(
+					"scroll",
+					window.semifullScrollHandler,
+				);
+				window.semifullScrollHandler = null;
+			}
+			// 设置为半透明状态
+			navbar.classList.add("scrolled");
+			return;
+		}
+
+		// 移除现有的scrolled类，重置状态
+		navbar.classList.remove("scrolled");
+
+		let ticking = false;
+
+		function updateNavbarState() {
+			const scrollTop =
+				window.scrollY || document.documentElement.scrollTop;
+			const threshold = 50; // 滚动阈值，可以根据需要调整
+
+			if (navbar && scrollTop > threshold) {
+				navbar.classList.add("scrolled");
+			} else if (navbar) {
+				navbar.classList.remove("scrolled");
+			}
+
+			ticking = false;
+		}
+
+		function requestTick() {
+			if (!ticking) {
+				requestAnimationFrame(updateNavbarState);
+				ticking = true;
+			}
+		}
+
+		// 移除之前的滚动事件监听器（如果存在）
+		if (window.semifullScrollHandler) {
+			window.removeEventListener("scroll", window.semifullScrollHandler);
+		}
+
+		// 保存新的事件处理器引用
+		window.semifullScrollHandler = requestTick;
+
+		// 监听滚动事件
+		window.addEventListener("scroll", requestTick, { passive: true });
+
+		// 初始化状态
+		updateNavbarState();
+	}
+
+	// 将函数暴露到全局对象，供页面切换时调用
+	// @ts-ignore
+	window.initSemifullScrollDetection = initSemifullScrollDetection;
+
+	// 页面加载完成后初始化滚动检测
+	if (document.readyState === "loading") {
+		document.addEventListener(
+			"DOMContentLoaded",
+			initSemifullScrollDetection,
+		);
+	} else {
+		initSemifullScrollDetection();
+	}
 </script>
 
 <!-- Pagefind 脚本加载 -->
-{import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>
-async function loadPagefind() {
-    if (window.pagefind && typeof window.pagefind.search === 'function') return;
-    try {
-        const response = await fetch(scriptUrl, { method: 'HEAD' });
-        if (!response.ok) {
-            throw new Error(`Pagefind script not found: ${response.status}`);
-        }
+{import.meta.env.PROD && <script
+	is:inline
+	define:vars={{ scriptUrl: url("/pagefind/pagefind.js") }}
+>
+	async function loadPagefind() {
+		if (window.pagefind && typeof window.pagefind.search === "function")
+			return;
+		try {
+			const response = await fetch(scriptUrl, { method: "HEAD" });
+			if (!response.ok) {
+				throw new Error(
+					`Pagefind script not found: ${response.status}`,
+				);
+			}
 
-        const pagefind = await import(scriptUrl);
+			const pagefind = await import(scriptUrl);
 
-        await pagefind.options({
-            excerptLength: 20
-        });
+			await pagefind.options({
+				excerptLength: 20,
+			});
 
-        window.pagefind = pagefind;
+			window.pagefind = pagefind;
 
-        document.dispatchEvent(new CustomEvent('pagefindready'));
-    } catch (error) {
-        console.error('Failed to load Pagefind:', error);
-        window.pagefind = {
-            search: () => Promise.resolve({ results: [] }),
-            options: () => Promise.resolve(),
-        };
-        document.dispatchEvent(new CustomEvent('pagefindloaderror'));
-    }
-}
+			document.dispatchEvent(new CustomEvent("pagefindready"));
+		} catch (error) {
+			console.error("Failed to load Pagefind:", error);
+			window.pagefind = {
+				search: () => Promise.resolve({ results: [] }),
+				options: () => Promise.resolve(),
+			};
+			document.dispatchEvent(new CustomEvent("pagefindloaderror"));
+		}
+	}
 
-window.__loadPagefind = loadPagefind;
+	window.__loadPagefind = loadPagefind;
 
-document.addEventListener('searchpanelopen', () => {
-    loadPagefind();
-}, { once: true });
+	document.addEventListener(
+		"searchpanelopen",
+		() => {
+			loadPagefind();
+		},
+		{ once: true },
+	);
 </script>}

@@ -33,6 +33,7 @@ declare global {
 		};
 
 		initSemifullScrollDetection?: () => void;
+		semifullScrollHandler?: (() => void) | null;
 		__loadPagefind?: () => Promise<void>;
 		iconifyLoaded?: boolean;
 		__iconifyLoader?: {
