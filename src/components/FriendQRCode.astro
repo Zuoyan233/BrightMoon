@@ -5,15 +5,15 @@ import { Icon } from "astro-icon/components";
 import { contactMethods } from "@/config";
 
 export interface Props {
-  qrCodes?: string[]; // 改为接收数组
+	qrCodes?: string[]; // 改为接收数组
 }
 
 const { qrCodes } = Astro.props;
 
 // 如果有传入 qrCodes 则使用，否则使用配置中的所有
 const methodsToShow = qrCodes
-  ? contactMethods.filter((method) => qrCodes.includes(method.qrCode))
-  : contactMethods.filter((method) => method.qrCode);
+	? contactMethods.filter((method) => qrCodes.includes(method.qrCode))
+	: contactMethods.filter((method) => method.qrCode);
 ---
 
 <dialog

@@ -220,7 +220,7 @@ for (const [lang, tr] of Object.entries(allTranslations)) {
 								{versionPreReleaseText}
 							</span>
 						</div>
-						<div class="version-new-dialog-body text-sm text-75 leading-relaxed max-h-48 overflow-y-auto rounded-xl bg-(--codeblock-bg) border border-(--line-color) py-3 px-4 wrap-break-word"></div>
+						<div class="version-new-dialog-body custom-scrollbar text-sm text-75 leading-relaxed max-h-48 overflow-y-auto rounded-xl bg-(--codeblock-bg) py-3 px-4 wrap-break-word"></div>
 					</div>
 					<div class="flex items-center justify-center gap-1.5 text-sm text-(--content-meta) m-0">
 						<Icon
@@ -290,22 +290,7 @@ for (const [lang, tr] of Object.entries(allTranslations)) {
 </script>
 
 <style is:inline>
-	.version-new-dialog-body::-webkit-scrollbar {
-		height: 6px;
-		width: 6px;
-	}
 	.version-new-dialog-body::-webkit-scrollbar-track {
-		background: transparent;
 		margin: 0 calc(var(--radius-large) + 2px);
-	}
-	.version-new-dialog-body::-webkit-scrollbar-thumb {
-		background: var(--scrollbar-bg);
-		border-radius: 4px;
-	}
-	.version-new-dialog-body::-webkit-scrollbar-thumb:hover {
-		background: var(--scrollbar-bg-hover);
-	}
-	.version-new-dialog-body::-webkit-scrollbar-thumb:active {
-		background: var(--scrollbar-bg-active);
 	}
 </style>

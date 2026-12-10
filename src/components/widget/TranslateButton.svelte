@@ -128,7 +128,7 @@ onDestroy(() => {
 			{i18n(I18nKey.translateHeader)}
 		</div>
 	</div>
-        <div class="ignore grid grid-cols-1 gap-2 max-h-64 overflow-y-auto scrollbar-hide">
+        <div class="ignore grid grid-cols-1 gap-2 max-h-64 overflow-y-auto hide-scrollbar">
             {#each languages as lang}
                 <button
                     class="group flex items-center gap-3 p-2 rounded-lg transition-all duration-300 text-left w-full {currentLanguage === lang.code ? 'bg-(--btn-plain-bg-hover)' : 'hover:bg-(--btn-plain-bg-hover)'}"
@@ -136,6 +136,10 @@ onDestroy(() => {
                 >
                     <span class="text-lg transition text-75 group-hover:text-(--primary)" style={currentLanguage === lang.code ? 'color: var(--primary)' : ''}>{lang.icon}</span>
                     <span class="text-sm font-bold transition text-75 group-hover:text-(--primary) {currentLanguage === lang.code ? 'font-bold' : ''}" style={currentLanguage === lang.code ? 'color: var(--primary)' : ''}>{lang.name}</span>
+
+					{#if currentLanguage === lang.code}
+                        <Icon icon="material-symbols:check" class="ml-auto text-(--primary) text-xl" />
+                    {/if}
                 </button>
             {/each}
         </div>
@@ -160,12 +164,6 @@ onDestroy(() => {
     pointer-events: auto;
     transform: scale(1) translateY(0);
     transition: all 0.1s ease-out;
-}
-
-/* 隐藏滚动条 */
-.scrollbar-hide {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
 </style>

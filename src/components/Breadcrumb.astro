@@ -20,9 +20,7 @@ const { items, className } = Astro.props;
 
 <!-- 面包屑导航 -->
 <div class:list={["mb-4", className]}>
-  <div
-    class="breadcrumb-container flex items-center gap-1 px-3 py-2 bg-(--card-bg) rounded-(--radius-large) overflow-x-auto"
-  >
+  <div class="breadcrumb-container hide-scrollbar flex items-center gap-1 px-3 py-2 bg-(--card-bg) rounded-(--radius-large) overflow-x-auto">
     <button
       id="nav-back"
       disabled
@@ -54,87 +52,76 @@ const { items, className } = Astro.props;
       class="group flex items-center gap-1 rounded-lg transition-all duration-300 ease-out whitespace-nowrap shrink-0 px-2 py-2 cursor-pointer border-none bg-transparent text-sm text-90 no-underline hover:bg-(--btn-plain-bg-hover) hover:text-(--primary) dark:hover:text-(--primary)"
       aria-label={i18n(I18nKey.home)}
     >
-      <span
-        class="flex items-center justify-center w-8 h-8 mr-2 rounded-lg btn-regular group-hover:bg-(--primary) transition-colors duration-300"
-      >
+      <span class="flex items-center justify-center w-8 h-8 mr-2 rounded-lg btn-regular group-hover:bg-(--primary) transition-colors duration-300">
         <Icon
           name="material-symbols:home"
           class="text-xl leading-none shrink-0 text-(--btn-content) transition-colors duration-300 group-hover:text-white"
         />
       </span>
-      <span class="leading-none inline-flex items-center"
-        >{i18n(I18nKey.home)}</span
-      >
+      <span class="leading-none inline-flex items-center">
+        {i18n(I18nKey.home)}
+      </span>
     </a>
 
     <!-- 面包屑链接 -->
-    {
-      items.map((item) => (
-        <>
-          <div class="flex items-center text-(--primary) opacity-50 shrink-0">
-            <Icon
-              name="material-symbols:chevron-right-rounded"
-              class="text-xl leading-none"
-            />
-          </div>
-          {item.href ? (
-            <a
-              href={item.href}
-              title={item.label}
-              class="group flex items-center gap-1 rounded-lg transition-all duration-300 ease-out whitespace-nowrap shrink-0 px-2 py-2 cursor-pointer border-none bg-transparent text-sm text-90 no-underline hover:bg-(--btn-plain-bg-hover) hover:text-(--primary) dark:hover:text-(--primary)"
-            >
-              {item.icon ? (
-                <span class="flex items-center justify-center w-8 h-8 mr-2 rounded-lg btn-regular group-hover:bg-(--primary) transition-colors duration-300">
-                  <Icon
-                    name={item.icon}
-                    class="text-xl leading-none shrink-0 text-(--btn-content) transition-colors duration-300 group-hover:text-white"
-                  />
-                </span>
-              ) : null}
-              <span class="leading-none inline-flex items-center gap-1">
-                {item.suggestionLabel ? (
-                  <>
-                    <span class="suggestion-prefix shrink-0">
-                      {item.suggestionLabel}
-                    </span>
-                    <span class="shrink-0">: </span>
-                  </>
-                ) : null}
-                <span>{item.label}</span>
+    {items.map((item) => (
+      <>
+        <div class="flex items-center text-(--primary) opacity-50 shrink-0">
+          <Icon
+            name="material-symbols:chevron-right-rounded"
+            class="text-xl leading-none"
+          />
+        </div>
+        {item.href ? (
+          <a
+            href={item.href}
+            title={item.label}
+            class="group flex items-center gap-1 rounded-lg transition-all duration-300 ease-out whitespace-nowrap shrink-0 px-2 py-2 cursor-pointer border-none bg-transparent text-sm text-90 no-underline hover:bg-(--btn-plain-bg-hover) hover:text-(--primary) dark:hover:text-(--primary)"
+          >
+            {item.icon ? (
+              <span class="flex items-center justify-center w-8 h-8 mr-2 rounded-lg btn-regular group-hover:bg-(--primary) transition-colors duration-300">
+                <Icon
+                  name={item.icon}
+                  class="text-xl leading-none shrink-0 text-(--btn-content) transition-colors duration-300 group-hover:text-white"
+                />
               </span>
-            </a>
-          ) : (
-            <span
-              class="group flex items-center gap-1 rounded-lg whitespace-nowrap shrink-0 px-2 py-2 text-sm font-bold text-(--primary) hover:bg-(--btn-plain-bg-hover)"
-              title={item.label}
-            >
-              {item.icon ? (
-                <span class="flex items-center justify-center w-8 h-8 mr-2 rounded-lg btn-regular group-hover:bg-(--primary) transition-colors duration-300">
-                  <Icon
-                    name={item.icon}
-                    class="text-xl leading-none shrink-0 text-(--btn-content) transition-colors duration-300 group-hover:text-white"
-                  />
-                </span>
+            ) : null}
+            <span class="leading-none inline-flex items-center gap-1">
+              {item.suggestionLabel ? (
+                <>
+                  <span class="suggestion-prefix shrink-0">
+                    {item.suggestionLabel}
+                  </span>
+                  <span class="shrink-0">: </span>
+                </>
               ) : null}
-              <span class="leading-none inline-flex items-center">
-                {item.label}
-              </span>
+              <span>{item.label}</span>
             </span>
-          )}
-        </>
-      ))
-    }
+          </a>
+        ) : (
+          <span
+            class="group flex items-center gap-1 rounded-lg whitespace-nowrap shrink-0 px-2 py-2 text-sm font-bold text-(--primary) hover:bg-(--btn-plain-bg-hover)"
+            title={item.label}
+          >
+            {item.icon ? (
+              <span class="flex items-center justify-center w-8 h-8 mr-2 rounded-lg btn-regular group-hover:bg-(--primary) transition-colors duration-300">
+                <Icon
+                  name={item.icon}
+                  class="text-xl leading-none shrink-0 text-(--btn-content) transition-colors duration-300 group-hover:text-white"
+                />
+              </span>
+            ) : null}
+            <span class="leading-none inline-flex items-center">
+              {item.label}
+            </span>
+          </span>
+        )}
+      </>
+    ))}
   </div>
 </div>
 
 <style is:global>
-  .breadcrumb-container {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .breadcrumb-container::-webkit-scrollbar {
-    display: none;
-  }
   body.wallpaper-transparent .breadcrumb-container {
     background: var(--card-bg-transparent);
     backdrop-filter: blur(var(--card-backdrop-blur));

@@ -119,19 +119,16 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 					class="h-px w-full bg-(--line-divider) mb-2 hidden"
 					id="calendar-posts-divider"
 				></div>
-				<div
-					class="flex flex-col gap-1 max-h-37.5 overflow-y-auto custom-scrollbar"
-					id="calendar-posts-list"
-				></div>
+				<div class="flex flex-col gap-1" id="calendar-posts-list"></div>
 			</div>
 		</div>
 		<div
 			id="selection-panel"
-			class="absolute inset-0 bg-(--card-bg) z-10 flex flex-col pointer-events-none opacity-0 transition-opacity duration-300"
+			class="w-full bg-(--card-bg) pointer-events-none opacity-0 transition-opacity duration-300 hidden"
 		>
 			<div
 				id="selection-content"
-				class="w-full h-full overflow-y-auto custom-scrollbar p-2 grid gap-2 content-start"
+				class="w-full overflow-y-auto custom-scrollbar p-2 grid gap-2 content-start"
 			></div>
 		</div>
 	</div>
@@ -542,16 +539,31 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 		}
 	}
 
-	function showMonthPicker() {
-		currentView = "month";
-		updateHeader();
+	function showSelectionPanel() {
+		dom.calendarView.classList.add("hidden");
 		dom.selectionPanel.classList.remove("hidden", "pointer-events-none");
 		requestAnimationFrame(() => {
 			dom.selectionPanel.classList.remove("opacity-0");
 		});
+	}
+
+	function hideSelectionPanel() {
+		dom.selectionPanel.classList.add("opacity-0", "pointer-events-none");
+		setTimeout(() => {
+			dom.selectionPanel.classList.add("hidden");
+			dom.calendarView.classList.remove("hidden");
+			currentView = "day";
+			renderCalendar();
+		}, 200);
+	}
+
+	function showMonthPicker() {
+		currentView = "month";
+		updateHeader();
+		showSelectionPanel();
 
 		dom.selectionContent.className =
-			"w-full h-full p-4 grid grid-cols-3 gap-3 content-center";
+			"w-full max-h-[300px] p-4 grid grid-cols-3 gap-3 content-center";
 
 		let html = "";
 		calGetMonthNames().forEach((name, index) => {
@@ -576,8 +588,9 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 	function showYearPicker() {
 		currentView = "year";
 		updateHeader();
+		showSelectionPanel();
 		dom.selectionContent.className =
-			"w-full h-full p-2 grid grid-cols-4 gap-2 content-start overflow-y-auto";
+			"w-full max-h-[300px] p-2 grid grid-cols-4 gap-2 content-start overflow-y-auto custom-scrollbar";
 
 		let html = "";
 		for (let y = stats.minYear; y <= stats.maxYear; y++) {
@@ -600,38 +613,22 @@ const allYearSuffixesJSON = JSON.stringify(allYearSuffixes);
 
 		setTimeout(() => {
 			const el = document.getElementById(`year-${currentYear}`);
-			if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+			if (el) {
+				const offset =
+					el.offsetTop -
+					dom.selectionContent.clientHeight / 2 +
+					el.clientHeight / 2;
+				dom.selectionContent.scrollTo({
+					top: Math.max(0, offset),
+					behavior: "smooth",
+				});
+			}
 		}, 50);
 	}
 
 	function closeSelectionPanel() {
-		dom.selectionPanel.classList.add("opacity-0", "pointer-events-none");
-		setTimeout(() => {
-			dom.selectionPanel.classList.add("hidden");
-			currentView = "day";
-			renderCalendar();
-		}, 200);
+		hideSelectionPanel();
 	}
 
 	init();
 </script>
-
-<style>
-	.custom-scrollbar::-webkit-scrollbar {
-		width: 4px;
-	}
-	.custom-scrollbar::-webkit-scrollbar-track {
-		background: transparent;
-	}
-	.custom-scrollbar::-webkit-scrollbar-thumb {
-		background-color: color-mix(
-			in oklch,
-			var(--content-meta) 50%,
-			transparent
-		);
-		border-radius: 2px;
-	}
-	.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-		background-color: var(--content-meta);
-	}
-</style>

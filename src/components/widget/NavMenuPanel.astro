@@ -7,53 +7,53 @@ import { LinkPreset, type NavBarLink } from "../../types/config";
 import { url } from "../../utils/url-utils";
 
 interface Props {
-	links: NavBarLink[];
+    links: NavBarLink[];
 }
 
 // 国际化标题映射
 const navTitleMap: Record<string, string> = {
-	Links: I18nKey.navLinks,
-	My: I18nKey.navMy,
-	About: I18nKey.navAbout,
-	Others: I18nKey.navOthers,
-	Anime: I18nKey.anime,
-	Diary: I18nKey.diary,
-	Gallery: I18nKey.albums,
-	Devices: I18nKey.devices,
-	Projects: I18nKey.projects,
-	Skills: I18nKey.skills,
-	Timeline: I18nKey.timeline,
-	Friends: I18nKey.friends,
-	Sponsors: I18nKey.sponsors,
-	Feedback: I18nKey.feedback,
+    Links: I18nKey.navLinks,
+    My: I18nKey.navMy,
+    About: I18nKey.navAbout,
+    Others: I18nKey.navOthers,
+    Anime: I18nKey.anime,
+    Diary: I18nKey.diary,
+    Gallery: I18nKey.albums,
+    Devices: I18nKey.devices,
+    Projects: I18nKey.projects,
+    Skills: I18nKey.skills,
+    Timeline: I18nKey.timeline,
+    Friends: I18nKey.friends,
+    Sponsors: I18nKey.sponsors,
+    Feedback: I18nKey.feedback,
 };
 
 // 获取国际化的标题
 const getLocalizedName = (name: string): string => {
-	const keyValue = navTitleMap[name];
-	if (keyValue) {
-		return i18n(keyValue as I18nKey);
-	}
-	return name;
+    const keyValue = navTitleMap[name];
+    if (keyValue) {
+        return i18n(keyValue as I18nKey);
+    }
+    return name;
 };
 
 type ProcessedNavBarLink = Omit<NavBarLink, "children"> & {
-	children?: ProcessedNavBarLink[];
+    children?: ProcessedNavBarLink[];
 };
 
 // 处理links中的LinkPreset转换
 const processedLinks: ProcessedNavBarLink[] = Astro.props.links.map(
-	(link: NavBarLink): ProcessedNavBarLink => ({
-		...link,
-		children: link.children?.map(
-			(child: NavBarLink | LinkPreset): ProcessedNavBarLink => {
-				if (typeof child === "number") {
-					return LinkPresets[child] as ProcessedNavBarLink;
-				}
-				return child as ProcessedNavBarLink;
-			},
-		),
-	}),
+    (link: NavBarLink): ProcessedNavBarLink => ({
+        ...link,
+        children: link.children?.map(
+            (child: NavBarLink | LinkPreset): ProcessedNavBarLink => {
+                if (typeof child === "number") {
+                    return LinkPresets[child] as ProcessedNavBarLink;
+                }
+                return child as ProcessedNavBarLink;
+            },
+        ),
+    }),
 );
 ---
 
@@ -63,69 +63,15 @@ const processedLinks: ProcessedNavBarLink[] = Astro.props.links.map(
         "float-panel float-panel-closed absolute transition-all right-4 px-2 py-2 max-h-[80vh] overflow-y-auto",
     ]}
 >
-    {
-        processedLinks.map((link) => (
-            <div class="mobile-menu-item">
-                {link.children && link.children.length > 0 ? (
-                    <div class="mobile-dropdown" data-mobile-dropdown>
-                        <button
-                            class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-4 w-full text-left
+    {processedLinks.map((link) => (
+        <div class="mobile-menu-item">
+            {link.children && link.children.length > 0 ? (
+                <div class="mobile-dropdown" data-mobile-dropdown>
+                    <button
+                        class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-4 w-full text-left
                             hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active) transition"
-                            data-mobile-dropdown-trigger
-                            aria-expanded="false"
-                        >
-                            <div class="flex items-center transition text-75 font-bold group-hover:text-(--primary) group-active:text-(--primary)">
-                                {link.icon && (
-                                    <Icon
-                                        name={link.icon}
-                                        class="text-[1.1rem] mr-2"
-                                    />
-                                )}
-                                {getLocalizedName(link.name)}
-                            </div>
-                            <Icon
-                                name="material-symbols:keyboard-arrow-down-rounded"
-                                class="transition text-[1.25rem] text-(--primary) mobile-dropdown-arrow duration-300"
-                            />
-                        </button>
-                        <div class="mobile-submenu" data-mobile-submenu>
-                            {link.children.map((child) => (
-                                <a
-                                    href={
-                                        child.external
-                                            ? child.url
-                                            : url(child.url)
-                                    }
-                                    class="group flex justify-between items-center py-2 pl-6 pr-1 rounded-lg gap-4
-                                   hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active) transition"
-                                    target={child.external ? "_blank" : null}
-                                >
-                                    <div class="flex items-center transition text-75 font-medium group-hover:text-(--primary) group-active:text-(--primary)">
-                                        {child.icon && (
-                                            <Icon
-                                                name={child.icon}
-                                                class="text-[1.1rem] mr-2"
-                                            />
-                                        )}
-                                        {getLocalizedName(child.name)}
-                                    </div>
-                                    {child.external && (
-                                        <Icon
-                                            name="material-symbols:open-in-new"
-                                            class="transition text-[0.75rem] text-40 -translate-x-1"
-                                        />
-                                    )}
-                                </a>
-                            ))}
-                        </div>
-                    </div>
-                ) : (
-                    <a
-                        href={link.external ? link.url : url(link.url)}
-                        class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-4
-                    hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active) transition
-                "
-                        target={link.external ? "_blank" : null}
+                        data-mobile-dropdown-trigger
+                        aria-expanded="false"
                     >
                         <div class="flex items-center transition text-75 font-bold group-hover:text-(--primary) group-active:text-(--primary)">
                             {link.icon && (
@@ -136,23 +82,69 @@ const processedLinks: ProcessedNavBarLink[] = Astro.props.links.map(
                             )}
                             {getLocalizedName(link.name)}
                         </div>
-                        {!link.external && (
-                            <Icon
-                                name="material-symbols:chevron-right-rounded"
-                                class="transition text-[1.25rem] text-(--primary)"
-                            />
+                        <Icon
+                            name="material-symbols:keyboard-arrow-down-rounded"
+                            class="transition text-[1.25rem] text-(--primary) mobile-dropdown-arrow duration-300"
+                        />
+                    </button>
+                    <div class="mobile-submenu" data-mobile-submenu>
+                        {link.children.map((child) => (
+                            <a
+                                href={
+                                    child.external ? child.url : url(child.url)
+                                }
+                                class="group flex justify-between items-center py-2 pl-6 pr-1 rounded-lg gap-4
+                                   hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active) transition"
+                                target={child.external ? "_blank" : null}
+                            >
+                                <div class="flex items-center transition text-75 font-medium group-hover:text-(--primary) group-active:text-(--primary)">
+                                    {child.icon && (
+                                        <Icon
+                                            name={child.icon}
+                                            class="text-[1.1rem] mr-2"
+                                        />
+                                    )}
+                                    {getLocalizedName(child.name)}
+                                </div>
+                                {child.external && (
+                                    <Icon
+                                        name="material-symbols:open-in-new"
+                                        class="transition text-[0.75rem] text-40 -translate-x-1"
+                                    />
+                                )}
+                            </a>
+                        ))}
+                    </div>
+                </div>
+            ) : (
+                <a
+                    href={link.external ? link.url : url(link.url)}
+                    class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-4
+                    hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active) transition"
+                    target={link.external ? "_blank" : null}
+                >
+                    <div class="flex items-center transition text-75 font-bold group-hover:text-(--primary) group-active:text-(--primary)">
+                        {link.icon && (
+                            <Icon name={link.icon} class="text-[1.1rem] mr-2" />
                         )}
-                        {link.external && (
-                            <Icon
-                                name="material-symbols:open-in-new"
-                                class="transition text-[0.75rem] text-40 -translate-x-1"
-                            />
-                        )}
-                    </a>
-                )}
-            </div>
-        ))
-    }
+                        {getLocalizedName(link.name)}
+                    </div>
+                    {!link.external && (
+                        <Icon
+                            name="material-symbols:chevron-right-rounded"
+                            class="transition text-[1.25rem] text-(--primary)"
+                        />
+                    )}
+                    {link.external && (
+                        <Icon
+                            name="material-symbols:open-in-new"
+                            class="transition text-[0.75rem] text-40 -translate-x-1"
+                        />
+                    )}
+                </a>
+            )}
+        </div>
+    ))}
 </div>
 
 <style>

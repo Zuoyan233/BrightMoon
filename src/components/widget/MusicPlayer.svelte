@@ -1799,19 +1799,6 @@ onDestroy(() => {
     mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
 }
 
-.lyrics-scroll::-webkit-scrollbar {
-    width: 4px;
-}
-
-.lyrics-scroll::-webkit-scrollbar-thumb {
-    background: var(--primary);
-    border-radius: 2px;
-}
-
-.lyrics-scroll::-webkit-scrollbar-track {
-    background: transparent;
-}
-
 .lyrics-spinner {
     width: 18px;
     height: 18px;

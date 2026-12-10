@@ -44,7 +44,10 @@ const useJapaneseBadge = siteConfig.toc.useJapaneseBadge;
 	</button>
 	<div id="floating-toc-panel" class="floating-toc-panel">
 		<div class="floating-toc-panel-title">{i18n(Key.tocTitle)}</div>
-		<div class="floating-toc-panel-content" id="floating-toc-content"></div>
+		<div
+			class="floating-toc-panel-content hide-scrollbar"
+			id="floating-toc-content"
+		></div>
 	</div>
 </div>
 
@@ -146,15 +149,6 @@ const useJapaneseBadge = siteConfig.toc.useJapaneseBadge;
 		max-height: calc(60vh - 3rem);
 		overflow-y: auto;
 		overflow-x: hidden;
-	}
-
-	.floating-toc-panel-content {
-		scrollbar-width: none;
-		-ms-overflow-style: none;
-	}
-
-	.floating-toc-panel-content::-webkit-scrollbar {
-		display: none;
 	}
 
 	@media (max-width: 1560px) {

@@ -8,7 +8,7 @@ import { removeFileExtension } from "@/utils/url-utils";
 import Twikoo from "./Twikoo.astro";
 
 interface Props {
-  post: CollectionEntry<"posts">;
+	post: CollectionEntry<"posts">;
 }
 
 const { id, data } = Astro.props.post;
@@ -20,7 +20,7 @@ const path = `/posts/${slug}`;
 // 判断当前启用的评论服务
 let commentService = "";
 if (commentConfig?.enable && commentConfig?.twikoo) {
-  commentService = "twikoo";
+	commentService = "twikoo";
 }
 
 // 文章级评论开关：默认开启，可通过 frontmatter 中 comment: false 关闭

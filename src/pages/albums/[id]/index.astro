@@ -10,25 +10,25 @@ import "../../../styles/albums.css";
 
 // 检查相册页面是否启用
 if (!siteConfig.featurePages.albums) {
-  return Astro.redirect("/404/");
+	return Astro.redirect("/404/");
 }
 
 export const getStaticPaths = async () => {
-  const albumsData = await scanAlbums();
-  return albumsData.map((album) => ({
-    params: { id: album.id },
-    props: { album },
-  }));
+	const albumsData = await scanAlbums();
+	return albumsData.map((album) => ({
+		params: { id: album.id },
+		props: { album },
+	}));
 };
 
 interface Props {
-  album: AlbumGroup;
+	album: AlbumGroup;
 }
 
 const { album } = Astro.props;
 
 if (!album) {
-  return Astro.redirect("/404/");
+	return Astro.redirect("/404/");
 }
 ---
 

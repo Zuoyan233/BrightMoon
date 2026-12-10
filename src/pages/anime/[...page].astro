@@ -75,13 +75,10 @@ export const getStaticPaths = (() => {
 	} else if (_ANIME_MODE === "bilibili") {
 		// 从 Bilibili 数据文件加载
 		const isDev = import.meta.env.DEV;
-		const shouldFetchOnDev =
-			siteConfig.anime?.bilibili?.fetchOnDev ?? false;
+		const shouldFetchOnDev = siteConfig.anime?.bilibili?.fetchOnDev ?? false;
 		const skipLoad = isDev && !shouldFetchOnDev;
 		if (skipLoad) {
-			console.log(
-				"[Dev] Skipping Bilibili data load (fetchOnDev is off).",
-			);
+			console.log("[Dev] Skipping Bilibili data load (fetchOnDev is off).");
 			animeList = [];
 		} else {
 			try {
@@ -106,9 +103,7 @@ export const getStaticPaths = (() => {
 						genre: Array.isArray(item.genre) ? item.genre : [],
 					}));
 				} else {
-					console.warn(
-						`Bilibili data file not found at ${dataPath}.`,
-					);
+					console.warn(`Bilibili data file not found at ${dataPath}.`);
 					animeList = [];
 				}
 			} catch (error) {
@@ -122,9 +117,7 @@ export const getStaticPaths = (() => {
 		const shouldFetchOnDev = siteConfig.anime?.bangumi?.fetchOnDev ?? false;
 		const skipLoad = isDev && !shouldFetchOnDev;
 		if (skipLoad) {
-			console.log(
-				"[Dev] Skipping Bangumi data load (fetchOnDev is off).",
-			);
+			console.log("[Dev] Skipping Bangumi data load (fetchOnDev is off).");
 			animeList = [];
 		} else {
 			try {

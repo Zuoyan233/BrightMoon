@@ -163,7 +163,7 @@ class VersionChecker {
 				.replace(/</g, "&lt;")
 				.replace(/>/g, "&gt;");
 			codeBlocks.push(
-				'<pre class="overflow-x-auto text-[0.85rem] leading-snug bg-black/5 dark:bg-white/5 rounded-lg p-2 my-1 text-(--btn-plain)"><code' +
+				'<pre class="overflow-x-auto custom-scrollbar text-[0.85rem] leading-snug bg-black/5 dark:bg-white/5 rounded-lg p-2 my-1 text-(--btn-plain)"><code' +
 					(lang ? ` class="language-${lang}"` : "") +
 					">" +
 					escaped +
@@ -259,10 +259,7 @@ class VersionChecker {
 				/`([^`]+)`/g,
 				'<code class="text-[0.85em] bg-(--inline-code-bg) text-(--inline-code-color) px-1 py-0.5 rounded-lg font-mono">$1</code>',
 			)
-			.replace(
-				/\*\*(.+?)\*\*/g,
-				'<strong class="text-90">$1</strong>',
-			)
+			.replace(/\*\*(.+?)\*\*/g, '<strong class="text-90">$1</strong>')
 			.replace(/__(.+?)__/g, '<strong class="text-90">$1</strong>')
 			.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, "<em>$1</em>")
 			.replace(/(?<!_)_([^_]+?)_(?!_)/g, "<em>$1</em>")

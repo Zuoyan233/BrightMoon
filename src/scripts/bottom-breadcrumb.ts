@@ -325,7 +325,7 @@ function injectHomepageSuggestion(dataEl: HTMLElement) {
 
 	// 随机选取建议候选
 	const randomCandidate =
-	candidates[Math.floor(Math.random() * candidates.length)];
+		candidates[Math.floor(Math.random() * candidates.length)];
 	if (!randomCandidate) return;
 
 	// 生成建议链接
@@ -339,7 +339,7 @@ function injectHomepageSuggestion(dataEl: HTMLElement) {
 		"group flex items-center gap-1 rounded-lg transition-all duration-300 ease-out whitespace-nowrap shrink-0 px-2 py-2 cursor-pointer border-none bg-transparent text-sm text-75 no-underline hover:bg-(--btn-plain-bg-hover) hover:text-(--primary) dark:hover:text-(--primary)";
 
 	// 添加建议链接图标
-	if(randomCandidate.iconSvg) {
+	if (randomCandidate.iconSvg) {
 		const iconSpan = document.createElement("span");
 		iconSpan.className =
 			"flex items-center justify-center w-8 h-8 mr-2 rounded-lg bg-(--btn-plain-bg-hover) group-hover:bg-(--primary) transition-colors duration-300";

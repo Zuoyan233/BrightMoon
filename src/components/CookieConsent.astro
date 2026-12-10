@@ -4,7 +4,7 @@ import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 
 interface Props {
-	enable: boolean;
+    enable: boolean;
 }
 
 const { enable } = Astro.props;
@@ -36,7 +36,7 @@ const dialogUid = Math.random().toString(36).slice(2, 10);
 ></div>
 <div
     data-bid={uid}
-    class="fixed bottom-0 left-0 right-0 z-9999 bg-(--card-bg-transparent) shadow-[0_-4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.3)]"
+    class="cookie-consent-bar bg-(--card-bg-transparent) shadow-[0_-4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.3)]"
     style="transform:translateY(100%);opacity:0;pointer-events:none;transition:transform 0.4s cubic-bezier(0.4,0,0.2,1),opacity 0.4s cubic-bezier(0.4,0,0.2,1)"
 >
     <div class="max-w-300 mx-auto px-6 py-4 flex items-center gap-6 max-md:flex-col max-md:gap-4 max-md:p-4">
@@ -171,6 +171,34 @@ const dialogUid = Math.random().toString(36).slice(2, 10);
 
     .dialog.dialog-show::backdrop {
         opacity: 1;
+    }
+</style>
+
+<style is:global>
+    .cookie-consent-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 9999;
+        --cookie-bar-blur: none;
+        background: var(--card-bg-transparent);
+        backdrop-filter: var(--cookie-bar-blur);
+        -webkit-backdrop-filter: var(--cookie-bar-blur);
+        transition:
+            background 0.3s ease,
+            backdrop-filter 0.3s ease,
+            -webkit-backdrop-filter 0.3s ease;
+    }
+
+    body.wallpaper-transparent .cookie-consent-bar {
+        --cookie-bar-blur: blur(var(--card-backdrop-blur, var(--glass-blur)));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .cookie-consent-bar {
+            transition: background 0.3s ease;
+        }
     }
 </style>
 

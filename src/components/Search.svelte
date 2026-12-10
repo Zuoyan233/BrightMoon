@@ -299,7 +299,7 @@ onDestroy(() => {
         >
     </div>
     <!-- search results -->
-    <div class="search-results overflow-y-auto {result.length > 0 ? 'mt-2 lg:mt-0' : ''}">
+    <div class="search-results custom-scrollbar overflow-y-auto {result.length > 0 ? 'mt-2 lg:mt-0' : ''}">
         {#each result as item}
             <a href={item.url}
                onclick={(e) => handleResultClick(e, item.url)}
@@ -327,21 +327,7 @@ onDestroy(() => {
         max-height: calc(50vh - 3rem);
         overflow-y: auto;
     }
-    :global(#search-panel.search-panel .search-results::-webkit-scrollbar) {
-        width: 6px;
-    }
     :global(#search-panel.search-panel .search-results::-webkit-scrollbar-track) {
-        background: transparent;
         margin: 0 2px;
-    }
-    :global(#search-panel.search-panel .search-results::-webkit-scrollbar-thumb) {
-        background: var(--scrollbar-bg);
-        border-radius: 4px;
-    }
-    :global(#search-panel.search-panel .search-results::-webkit-scrollbar-thumb:hover) {
-        background: var(--scrollbar-bg-hover);
-    }
-    :global(#search-panel.search-panel .search-results::-webkit-scrollbar-thumb:active) {
-        background: var(--scrollbar-bg-active);
     }
 </style>

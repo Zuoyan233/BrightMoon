@@ -165,6 +165,10 @@ onDestroy(() => {
 					>
 						{i18n(option.labelKey)}
 					</span>
+
+					{#if currentMode === option.mode}
+						<Icon icon="material-symbols:check" class="ml-auto text-(--primary) text-xl" />
+					{/if}
 				</button>
 			{/each}
 		</div>

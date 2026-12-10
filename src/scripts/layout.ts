@@ -119,39 +119,13 @@ function initCustomScrollbar() {
 
 		// 创建自定义滚动条容器
 		const container = document.createElement("div");
-		container.className = "katex-display-container";
+		container.className = "katex-display-container custom-scrollbar";
 		element.parentNode.insertBefore(container, element);
 		container.appendChild(element);
 
 		container.style.cssText = `
             overflow-x: auto;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(0,0,0,0.3) transparent;
         `;
-
-		// 添加自定义滚动条样式
-		const style = document.createElement("style");
-		style.textContent = `
-            .katex-display-container::-webkit-scrollbar {
-                height: 6px;
-            }
-            .katex-display-container::-webkit-scrollbar-track {
-                background: transparent;
-            }
-            .katex-display-container::-webkit-scrollbar-thumb {
-                background: rgba(0,0,0,0.3);
-                border-radius: 3px;
-            }
-            .katex-display-container::-webkit-scrollbar-thumb:hover {
-                background: rgba(0,0,0,0.5);
-            }
-        `;
-
-		// 检查是否已添加自定义滚动条样式
-		if (!document.head.querySelector("style[data-katex-scrollbar]")) {
-			style.setAttribute("data-katex-scrollbar", "true");
-			document.head.appendChild(style);
-		}
 
 		// 标记元素已初始化自定义滚动条
 		element.setAttribute("data-scrollbar-initialized", "true");
