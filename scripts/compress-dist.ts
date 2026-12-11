@@ -3,17 +3,34 @@ import fs from "node:fs";
 import { extname, join } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 
+type CompressOutput = "both" | "brotli" | "gzip";
+
+interface DistFile {
+	relativePath: string;
+	fullPath: string;
+}
+
+interface DistCompressConfig {
+	enable: boolean;
+	output: CompressOutput;
+	brotliQuality: number;
+	gzipLevel: number;
+	minSize: number;
+	maxSize: number;
+	excludeExtensions: string[];
+}
+
 const CONFIG_DIR = join(import.meta.dirname, "..", "src", "config");
 
 // 移除行注释与块注释，避免被注释掉的配置被误匹配
-function stripComments(code) {
+function stripComments(code: string): string {
 	return code
 		.replace(/\/\*[\s\S]*?\*\//g, "")
 		.replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
 }
 
-function readConfigContents() {
-	const contents = [];
+function readConfigContents(): string[] {
+	const contents: string[] = [];
 	for (const dir of ["user", "defaults"]) {
 		const filePath = join(CONFIG_DIR, dir, "dist-compress.ts");
 		if (fs.existsSync(filePath)) {
@@ -23,7 +40,7 @@ function readConfigContents() {
 	return contents;
 }
 
-function matchConfig(regex) {
+function matchConfig(regex: RegExp): RegExpMatchArray | null {
 	for (const content of readConfigContents()) {
 		const match = content.match(regex);
 		if (match) return match;
@@ -32,7 +49,7 @@ function matchConfig(regex) {
 }
 
 // 解析数字（支持 1024 或 16 * 1024 * 1024 之类的简单乘法表达式）
-function parseNumber(key, fallback) {
+function parseNumber(key: string, fallback: number): number {
 	const match = matchConfig(new RegExp(`\\b${key}:\\s*([\\d\\s*]+)\\s*,`));
 	if (!match) return fallback;
 	const value = match[1].split("*").reduce((acc, part) => {
@@ -42,23 +59,22 @@ function parseNumber(key, fallback) {
 	return Number.isNaN(value) || value <= 0 ? fallback : value;
 }
 
-function parseBoolean(key, fallback) {
+function parseBoolean(key: string, fallback: boolean): boolean {
 	const match = matchConfig(new RegExp(`\\b${key}:\\s*(true|false)`));
 	return match ? match[1] === "true" : fallback;
 }
 
-function parseExtensions(fallback) {
+function parseExtensions(fallback: string[]): string[] {
 	const match = matchConfig(/excludeExtensions:\s*\[([\s\S]*?)\]/);
 	if (!match?.[1]?.trim()) return fallback;
-	const exts = (match[1].match(/["']([^"']+)["']/g) || [])
-		.map((s) => s.replace(/["']/g, ""))
-		.filter(Boolean);
+	const exts = (match[1].match(/["']([^"']+)["']/g) ?? []).map((s) => s.replace(/["']/g, "")).filter(Boolean);
 	return exts.length > 0 ? exts : fallback;
 }
 
-const config = {
+const config: DistCompressConfig = {
 	enable: parseBoolean("enable", true),
-	output: matchConfig(/\boutput:\s*["'](both|brotli|gzip)["']/)?.[1] || "both",
+	output: (matchConfig(/\boutput:\s*["'](both|brotli|gzip)["']/)?.[1] ||
+		"both") as CompressOutput,
 	brotliQuality: parseNumber("brotliQuality", 11),
 	gzipLevel: parseNumber("gzipLevel", 9),
 	minSize: parseNumber("minSize", 1024),
@@ -78,8 +94,8 @@ if (!config.enable) {
 const distDir = join(import.meta.dirname, "..", "dist");
 console.log("Starting dist compression...");
 
-const collectFiles = (dir, base = "") => {
-	const results = [];
+const collectFiles = (dir: string, base = ""): DistFile[] => {
+	const results: DistFile[] = [];
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 		const relativePath = base ? `${base}/${entry.name}` : entry.name;
 		if (entry.isDirectory()) {
@@ -126,9 +142,9 @@ for (const { relativePath, fullPath } of files) {
 	}
 }
 
-const mb = (n) => `${(n / 1024 / 1024).toFixed(2)} MB`;
+const mb = (n: number): string => `${(n / 1024 / 1024).toFixed(2)} MB`;
 
-const parts = [];
+const parts: string[] = [];
 if (config.output === "both" || config.output === "brotli") {
 	parts.push(
 		`brotli ${mb(brTotalBytes)} (-${((1 - brTotalBytes / totalBytes) * 100).toFixed(1)}%)`,

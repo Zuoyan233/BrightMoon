@@ -11,17 +11,31 @@ const CONFIG_DIR = path.join(__dirname, "../src/config");
 // 是否启用 cn-font-split 的调试日志
 const FONT_SPLIT_DEBUG = false;
 
+// 单个字体压缩任务
+type FontEntry = {
+	type: "font";
+	files: string[];
+	enableCompress: boolean;
+};
+
+// getConfig 的返回结构（未匹配到字体配置时 fontFamily / fontWeight 缺省）
+type FontConfigResult = {
+	fonts: FontEntry[];
+	fontFamily?: string;
+	fontWeight?: string;
+};
+
 // 移除行注释与块注释，避免被注释掉的配置被误匹配
-function stripComments(code) {
+function stripComments(code: string): string {
 	return code
 		.replace(/\/\*[\s\S]*?\*\//g, "")
 		.replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
 }
 
 // 读取配置文件内容
-function readConfigContents() {
+function readConfigContents(): string[] {
 	const dirs = ["user", "defaults"];
-	const contents = [];
+	const contents: string[] = [];
 	for (const dir of dirs) {
 		const dirPath = path.join(CONFIG_DIR, dir);
 		if (fs.existsSync(dirPath) && fs.statSync(dirPath).isDirectory()) {
@@ -39,7 +53,7 @@ function readConfigContents() {
 }
 
 // 按优先级在配置文件中匹配（user/ > defaults/）
-function matchConfig(regex) {
+function matchConfig(regex: RegExp): RegExpMatchArray | null {
 	for (const content of readConfigContents()) {
 		const match = content.match(regex);
 		if (match) return match;
@@ -48,7 +62,7 @@ function matchConfig(regex) {
 }
 
 // 读取配置文件获取字体配置
-async function getConfig() {
+async function getConfig(): Promise<FontConfigResult> {
 	const fontConfigMatch = matchConfig(/font:\s*\{([\s\S]*?)\n\s*\},/);
 	if (!fontConfigMatch) {
 		console.log("⚠ Font config not found, skipped.");
@@ -56,7 +70,7 @@ async function getConfig() {
 	}
 
 	const fontConfigStr = fontConfigMatch[1];
-	const fonts = [];
+	const fonts: FontEntry[] = [];
 
 	// 提取 enableCompress
 	const compressMatch = fontConfigStr.match(/enableCompress:\s*(true|false)/);
@@ -70,7 +84,7 @@ async function getConfig() {
 
 	// 提取 localFonts 数组
 	const localFontsMatch = fontConfigStr.match(/localFonts:\s*\[(.*?)\]/s);
-	let localFonts = [];
+	let localFonts: string[] = [];
 
 	if (localFontsMatch?.[1].trim()) {
 		// 提取数组中的字符串
@@ -92,7 +106,7 @@ async function getConfig() {
 }
 
 // 使用 cn-font-split 将字体按 unicode-range 分块输出到 dist 目录
-async function compressFonts() {
+async function compressFonts(): Promise<void> {
 	try {
 		// 读取配置
 		const { fonts, fontFamily, fontWeight } = await getConfig();
@@ -113,7 +127,9 @@ async function compressFonts() {
 			return;
 		}
 
-		const { fontSplit } = await (async () => {
+		const { fontSplit } = await (async (): Promise<
+			typeof import("cn-font-split")
+		> => {
 			// cn-font-split 在 import 时会无条件打印运行时选择信息，临时屏蔽
 			const originalLog = console.log;
 			console.log = () => {};
@@ -129,7 +145,7 @@ async function compressFonts() {
 		let totalOriginalSize = 0;
 		let totalChunkedSize = 0;
 		let processedCount = 0;
-		const errors = [];
+		const errors: string[] = [];
 
 		for (const fontConfig of fonts) {
 			for (const fontFile of fontConfig.files) {
@@ -199,10 +215,10 @@ async function compressFonts() {
 					}
 				} catch (splitError) {
 					errors.push(
-						`✗ Font splitting failed for ${fontFile}: ${splitError.message}\n`,
+						`✗ Font splitting failed for ${fontFile}: ${(splitError as Error).message}\n`,
 					);
 					console.log(
-						`\n✗ Font splitting failed for ${fontFile}: ${splitError.message}\n`,
+						`\n✗ Font splitting failed for ${fontFile}: ${(splitError as Error).message}\n`,
 					);
 					continue;
 				}

@@ -214,6 +214,7 @@ class IconLoader {
 const iconLoader = IconLoader.getInstance();
 
 // 导出便捷函数
-export const loadIconify = (options?: IconifyLoadOptions) =>
+export const loadIconify = (options?: IconifyLoadOptions): Promise<void> =>
 	iconLoader.loadIconify(options);
-export const preloadIcons = (icons: string[]) => iconLoader.preloadIcons(icons);
+export const preloadIcons = (icons: string[]): Promise<void> =>
+	iconLoader.preloadIcons(icons);

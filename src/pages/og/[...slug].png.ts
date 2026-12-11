@@ -110,7 +110,7 @@ async function fetchNotoSansSCFonts() {
 // 生成 OG 图片
 export async function GET({
 	props,
-}: APIContext<{ post: CollectionEntry<"posts"> }>) {
+}: APIContext<{ post: CollectionEntry<"posts"> }>): Promise<Response> {
 	const { post } = props;
 
 	// 运行时从 Google Fonts 获取字体（woff2 格式）

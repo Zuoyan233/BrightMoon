@@ -18,17 +18,67 @@ const OUTPUT_FILE = path.join(
 );
 
 // 状态映射: 1=想看, 2=在看, 3=已看
-const STATUS_MAP = {
+const STATUS_MAP: Record<number, string> = {
 	1: "planned",
 	2: "watching",
 	3: "completed",
 };
 
+// Bilibili 追番数据项（仅声明用到的字段）
+interface BilibiliBangumi {
+	title?: string;
+	cover?: string;
+	progress?: string | number;
+	total_count?: number;
+	evaluate?: string;
+	summary?: string;
+	publish?: { release_date?: string; pub_time?: string };
+	areas?: { name?: string }[];
+	styles?: string[];
+	season_type_name?: string;
+	url?: string;
+	season_id?: number;
+	media_id?: number;
+	rating?: { score?: number };
+}
+
+// Bilibili 接口响应
+interface BilibiliApiResponse {
+	code?: number;
+	message?: string;
+	data?: { total?: number; list?: BilibiliBangumi[] };
+}
+
+// 分页查询结果
+type PageQueryResult =
+	| { success: true; data: number }
+	| { success: false; data: string };
+
+// 处理后的番剧数据
+interface ProcessedBangumi {
+	title: string;
+	status: string;
+	rating: number;
+	cover: string;
+	description: string;
+	year: string;
+	studio: string;
+	genre: string[];
+	link: string;
+	progress: number;
+	totalEpisodes: number;
+	progressPercent: number;
+}
+
 // 延迟函数
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const delay = (ms: number): Promise<void> =>
+	new Promise((resolve) => setTimeout(resolve, ms));
 
 // 带重试机制的请求
-async function withRetry(apiCall, retries = 3) {
+async function withRetry<T>(
+	apiCall: () => Promise<T>,
+	retries = 3,
+): Promise<T | undefined> {
 	for (let i = 0; i < retries; i++) {
 		try {
 			return await apiCall();
@@ -41,9 +91,9 @@ async function withRetry(apiCall, retries = 3) {
 }
 
 // 读取所有配置文件内容
-async function readAllConfigContents() {
+async function readAllConfigContents(): Promise<string[]> {
 	const dirs = ["user", "defaults"];
-	const contents = [];
+	const contents: string[] = [];
 	for (const dir of dirs) {
 		const dirPath = path.join(CONFIG_DIR, dir);
 		try {
@@ -59,7 +109,7 @@ async function readAllConfigContents() {
 }
 
 // 匹配配置文件中的正则表达式
-async function matchConfig(regex) {
+async function matchConfig(regex: RegExp): Promise<RegExpMatchArray | null> {
 	for (const content of await readAllConfigContents()) {
 		const match = content.match(regex);
 		if (match) return match;
@@ -68,7 +118,7 @@ async function matchConfig(regex) {
 }
 
 // 从配置文件中获取用户 ID
-async function getUserIdFromConfig() {
+async function getUserIdFromConfig(): Promise<string> {
 	const vmidRegex =
 		/anime:\s*\{[\s\S]*?bilibili:\s*\{[\s\S]*?vmId:\s*["']([^"']+)["']/;
 
@@ -81,7 +131,7 @@ async function getUserIdFromConfig() {
 }
 
 // 从配置文件中获取 SESSDATA
-async function getSessdataFromConfig() {
+async function getSessdataFromConfig(): Promise<string> {
 	const regex =
 		/anime:\s*\{[\s\S]*?bilibili:\s*\{[\s\S]*?SESSDATA:\s*["']([^"']*)["']/;
 
@@ -90,7 +140,7 @@ async function getSessdataFromConfig() {
 }
 
 // 从配置文件中获取封面镜像
-async function getCoverMirrorFromConfig() {
+async function getCoverMirrorFromConfig(): Promise<string> {
 	const regex =
 		/anime:\s*\{[\s\S]*?bilibili:\s*\{[\s\S]*?coverMirror:\s*["']([^"']*)["']/;
 
@@ -99,7 +149,7 @@ async function getCoverMirrorFromConfig() {
 }
 
 // 从配置文件中获取是否使用 WebP 格式
-async function getUseWebpFromConfig() {
+async function getUseWebpFromConfig(): Promise<boolean> {
 	const regex =
 		/anime:\s*\{[\s\S]*?bilibili:\s*\{[\s\S]*?useWebp:\s*(true|false)/;
 
@@ -108,7 +158,7 @@ async function getUseWebpFromConfig() {
 }
 
 // 从配置文件中获取动画模式
-async function getAnimeModeFromConfig() {
+async function getAnimeModeFromConfig(): Promise<string> {
 	const modeRegex = /anime:\s*\{[^{}]*?mode:\s*["']([^"']*)["']/;
 
 	const match = await matchConfig(modeRegex);
@@ -116,9 +166,13 @@ async function getAnimeModeFromConfig() {
 }
 
 // 获取数据页数
-async function getDataPage(vmid, status, typeNum = 1) {
+async function getDataPage(
+	vmid: string,
+	status: number,
+	typeNum = 1,
+): Promise<PageQueryResult> {
 	const response = await withRetry(() =>
-		axios.get(
+		axios.get<BilibiliApiResponse>(
 			`${API_BASE}?type=${typeNum}&follow_status=${status}&vmid=${vmid}&ps=1&pn=1`,
 		),
 	);
@@ -137,18 +191,18 @@ async function getDataPage(vmid, status, typeNum = 1) {
 
 // 获取数据
 async function getData(
-	vmid,
-	status,
-	typeNum,
-	pn,
-	useWebp,
-	coverMirror,
-	SESSDATA,
-) {
+	vmid: string,
+	status: number,
+	typeNum: number,
+	pn: number,
+	useWebp: boolean,
+	coverMirror: string,
+	SESSDATA: string,
+): Promise<ProcessedBangumi[]> {
 	const headers = SESSDATA ? { cookie: `SESSDATA=${SESSDATA};` } : {};
 
 	const response = await withRetry(() =>
-		axios.get(
+		axios.get<BilibiliApiResponse>(
 			`${API_BASE}?type=${typeNum}&follow_status=${status}&vmid=${vmid}&ps=${PAGE_SIZE}&pn=${pn}`,
 			{ headers },
 		),
@@ -249,7 +303,7 @@ async function getData(
 		}
 
 		// 提取类型/标签（使用styles数组）
-		const genre = [];
+		const genre: string[] = [];
 		if (bangumi?.styles && Array.isArray(bangumi.styles)) {
 			// 使用styles作为genre
 			genre.push(...bangumi.styles);
@@ -295,20 +349,20 @@ async function getData(
 
 // 处理数据
 async function processData(
-	vmid,
-	status,
-	typeNum,
-	useWebp,
-	coverMirror,
-	SESSDATA,
-) {
+	vmid: string,
+	status: number,
+	typeNum: number,
+	useWebp: boolean,
+	coverMirror: string,
+	SESSDATA: string,
+): Promise<ProcessedBangumi[]> {
 	const page = await getDataPage(vmid, status, typeNum);
 	if (!page?.success) {
 		console.error("Get bangumi data error:", page?.data);
 		return [];
 	}
 
-	const list = [];
+	const list: ProcessedBangumi[] = [];
 	const totalPages = page.data - 1;
 
 	for (let i = 1; i < page.data; i++) {
@@ -329,7 +383,7 @@ async function processData(
 }
 
 // 主函数
-async function main() {
+async function main(): Promise<void> {
 	// 初始化
 	console.log("Initializing Bilibili data update script...\n");
 
@@ -402,7 +456,7 @@ async function main() {
 }
 
 // 处理异常
-main().catch((err) => {
+main().catch((err: unknown) => {
 	console.error("\n✘ Script execution error:");
 	console.error(err);
 	process.exit(1);

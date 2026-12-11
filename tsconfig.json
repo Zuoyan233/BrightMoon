@@ -6,6 +6,9 @@
 		"jsx": "react-jsx",
 		"jsxImportSource": "react",
 		"ignoreDeprecations": "6.0",
+		"skipLibCheck": true,
+		"noEmit": true,
+		"allowImportingTsExtensions": true,
 		"baseUrl": ".",
 		"strictNullChecks": true,
 		"allowJs": false,
@@ -25,5 +28,5 @@
 			"@/*": ["src/*"]
 		}
 	},
-	"include": ["src/**/*"]
+	"include": ["src/**/*", "scripts/**/*"]
 }

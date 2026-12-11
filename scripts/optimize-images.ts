@@ -10,10 +10,30 @@ const projectRoot = path.resolve(__dirname, "..");
 // 配置目录
 const CONFIG_DIR = path.join(__dirname, "../src/config");
 
+// 单个图像优化任务配置（由正则从配置文件解析，字段均可能缺失）
+type ImageTaskConfig = {
+	name: string;
+	dir: string;
+	sourceDir?: string;
+	maxWidth?: number;
+	maxHeight?: number;
+	recursive?: boolean;
+	formats?: string[];
+	singleFile?: string;
+	files?: FilePatternConfig[];
+};
+
+// files 模式中的单个文件配置
+type FilePatternConfig = {
+	pattern: string;
+	maxWidth?: number;
+	maxHeight?: number;
+};
+
 // 读取配置文件内容
-function readConfigContents() {
+function readConfigContents(): string[] {
 	const dirs = ["user", "defaults"];
-	const contents = [];
+	const contents: string[] = [];
 	for (const dir of dirs) {
 		const dirPath = path.join(CONFIG_DIR, dir);
 		if (!fs.existsSync(dirPath) || !fs.statSync(dirPath).isDirectory())
@@ -30,7 +50,7 @@ function readConfigContents() {
 }
 
 // 匹配配置文件中的正则表达式
-function matchConfig(regex) {
+function matchConfig(regex: RegExp): RegExpMatchArray | null {
 	for (const content of readConfigContents()) {
 		const match = content.match(regex);
 		if (match) return match;
@@ -39,14 +59,17 @@ function matchConfig(regex) {
 }
 
 // 获取图像优化配置
-function getImageOptimizeConfig() {
+function getImageOptimizeConfig(): {
+	imageQuality: number;
+	tasks: ImageTaskConfig[];
+} {
 	// 匹配 imageQuality 配置项
 	const imageQualityMatch = matchConfig(/imageQuality:\s*(\d+)/);
 	if (!imageQualityMatch) throw new Error("imageQuality not found in config");
 	const imageQuality = Number.parseInt(imageQualityMatch[1], 10);
 
 	// 匹配 tasks 配置项
-	const tasks = [];
+	const tasks: ImageTaskConfig[] = [];
 
 	for (const content of readConfigContents()) {
 		// 匹配 tasks 配置项
@@ -60,24 +83,23 @@ function getImageOptimizeConfig() {
 		// 解析 tasks 配置项中的每个任务
 		let blockMatch = blockRegex.exec(tasksStr);
 		while (blockMatch !== null) {
-
 			// 解析任务配置项
 			const block = blockMatch[0];
 
 			// 解析字符串配置项
-			const getString = (key) => {
+			const getString = (key: string): string | undefined => {
 				const m = block.match(new RegExp(`\\b${key}:\\s*["'](.+?)["']`));
 				return m ? m[1] : undefined;
 			};
 
 			// 解析数字配置项
-			const getNumber = (key) => {
+			const getNumber = (key: string): number | undefined => {
 				const m = block.match(new RegExp(`\\b${key}:\\s*(\\d+)`));
 				return m ? Number.parseInt(m[1], 10) : undefined;
 			};
 
 			// 解析数组配置项
-			const getStringArray = (key) => {
+			const getStringArray = (key: string): string[] | undefined => {
 				const m = block.match(new RegExp(`\\b${key}:\\s*\\[([\\s\\S]*?)\\]`));
 				if (!m) return undefined;
 				return m[1]
@@ -122,7 +144,7 @@ const forceMode = process.argv.includes("--source")
 		: "auto";
 
 // 判断是否为构建模式（处理构建产物）
-function isBuiltMode() {
+function isBuiltMode(): boolean {
 	if (forceMode === "source") return false;
 	if (forceMode === "dist") return true;
 	return fs.existsSync(path.join(projectRoot, "dist"));
@@ -139,25 +161,25 @@ const tasks = config.tasks.map((task) => ({
 }));
 
 // 未成功处理记录（构建后未找到产物 / 文件缺失 / 处理报错），结束后统一提示
-const issues = [];
+const issues: string[] = [];
 
 // 记录文件格式转换映射（原始路径 → 新格式路径），用于后处理更新 HTML 引用
-const renameMap = new Map();
+const renameMap = new Map<string, string>();
 
-const processedPaths = new Set();
+const processedPaths = new Set<string>();
 
-function normalizePath(filePath) {
+function normalizePath(filePath: string): string {
 	return path.resolve(filePath).toLowerCase();
 }
 
 // 安全优化图像，处理异常情况
 async function safeOptimizeImage(
-	taskName,
-	filePath,
-	maxWidth,
-	maxHeight,
-	formats,
-) {
+	taskName: string,
+	filePath: string,
+	maxWidth: number | undefined,
+	maxHeight: number | undefined,
+	formats: string[] | undefined,
+): Promise<void> {
 	const normalized = normalizePath(filePath);
 	if (processedPaths.has(normalized)) {
 		return;
@@ -168,21 +190,28 @@ async function safeOptimizeImage(
 	} catch (err) {
 		const rel = path.relative(projectRoot, filePath);
 		const origin = rel.startsWith("dist") ? "post-build" : "standalone";
-		issues.push(`[error] ${taskName}: (${origin}) ${rel} (${err.message})`);
-		console.log(`  ✗ ${path.basename(filePath)}: ${err.message}`);
+		issues.push(
+			`[error] ${taskName}: (${origin}) ${rel} (${(err as Error).message})`,
+		);
+		console.log(`  ✗ ${path.basename(filePath)}: ${(err as Error).message}`);
 	}
 }
 
 // 优化图像
 async function optimizeImage(
-	filePath,
-	maxWidth,
-	maxHeight,
-	formats = ["webp"],
-) {
+	filePath: string,
+	maxWidth: number | undefined,
+	maxHeight: number | undefined,
+	formats: string[] = ["webp"],
+): Promise<void> {
 	// 读取图像文件
 	const input = fs.readFileSync(filePath);
 	const meta = await sharp(input).metadata();
+	const width = meta.width ?? 0;
+	const height = meta.height ?? 0;
+	// 未配置尺寸限制时视为不限制（ratio 恒为 1，跳过缩放）
+	const maxW = maxWidth ?? Number.POSITIVE_INFINITY;
+	const maxH = maxHeight ?? Number.POSITIVE_INFINITY;
 	const originalSize = input.length;
 	const ext = path.extname(filePath).toLowerCase();
 	const isAlbumsCover =
@@ -190,22 +219,22 @@ async function optimizeImage(
 		path.basename(filePath).toLowerCase() === "cover.jpg";
 
 	if (isAlbumsCover) {
-		const ratio = Math.min(maxWidth / meta.width, maxHeight / meta.height, 1);
+		const ratio = Math.min(maxW / width, maxH / height, 1);
 		if (ratio >= 1) {
 			console.log(
-				`  ✓ ${path.basename(filePath)}: already optimal (${meta.width}x${meta.height})`,
+				`  ✓ ${path.basename(filePath)}: already optimal (${width}x${height})`,
 			);
 			return;
 		}
-		const newWidth = Math.round(meta.width * ratio);
-		const newHeight = Math.round(meta.height * ratio);
+		const newWidth = Math.round(width * ratio);
+		const newHeight = Math.round(height * ratio);
 		const output = await sharp(input)
 			.resize(newWidth, newHeight, { fit: "inside", withoutEnlargement: true })
 			.jpeg()
 			.toBuffer();
 		fs.writeFileSync(filePath, output);
 		console.log(
-			`  ✓ ${path.basename(filePath)}: ${meta.width}x${meta.height} → ${newWidth}x${newHeight} | ${(originalSize / 1024).toFixed(1)} KiB → ${(output.length / 1024).toFixed(1)} KiB (-${((1 - output.length / originalSize) * 100).toFixed(1)}%)`,
+			`  ✓ ${path.basename(filePath)}: ${width}x${height} → ${newWidth}x${newHeight} | ${(originalSize / 1024).toFixed(1)} KiB → ${(output.length / 1024).toFixed(1)} KiB (-${((1 - output.length / originalSize) * 100).toFixed(1)}%)`,
 		);
 		return;
 	}
@@ -216,19 +245,19 @@ async function optimizeImage(
 	const targetFormats = validFormats.length > 0 ? validFormats : ["webp"];
 	const currentInTargets = targetFormats.includes(currentFormat);
 	const additionalFormats = targetFormats.filter((f) => f !== currentFormat);
-	const ratio = Math.min(maxWidth / meta.width, maxHeight / meta.height, 1);
+	const ratio = Math.min(maxW / width, maxH / height, 1);
 	const needsResize = ratio < 1;
 
 	if (!needsResize && currentInTargets && additionalFormats.length === 0) {
 		console.log(
-			`  ✓ ${path.basename(filePath)}: already optimal (${meta.width}x${meta.height})`,
+			`  ✓ ${path.basename(filePath)}: already optimal (${width}x${height})`,
 		);
 		return;
 	}
 
 	// 优化图像尺寸
-	const newWidth = Math.round(meta.width * ratio);
-	const newHeight = Math.round(meta.height * ratio);
+	const newWidth = Math.round(width * ratio);
+	const newHeight = Math.round(height * ratio);
 	const pipeline = sharp(input).resize(newWidth, newHeight, {
 		fit: "inside",
 		withoutEnlargement: true,
@@ -236,10 +265,10 @@ async function optimizeImage(
 
 	// 优化图像格式
 	const baseName = filePath.slice(0, -ext.length);
-	const results = [];
+	const results: { format: string; size: number; outPath: string }[] = [];
 
 	for (const format of targetFormats) {
-		let output;
+		let output: Buffer;
 		if (format === "webp") {
 			output = await pipeline
 				.clone()
@@ -268,20 +297,20 @@ async function optimizeImage(
 	if (!currentInTargets) {
 		for (const r of results) {
 			console.log(
-				`  ✓ ${path.basename(filePath)} → ${path.basename(r.outPath)}: ${meta.width}x${meta.height} → ${newWidth}x${newHeight} | ${(originalSize / 1024).toFixed(1)} KiB → ${(r.size / 1024).toFixed(1)} KiB (-${((1 - r.size / originalSize) * 100).toFixed(1)}%)`,
+				`  ✓ ${path.basename(filePath)} → ${path.basename(r.outPath)}: ${width}x${height} → ${newWidth}x${newHeight} | ${(originalSize / 1024).toFixed(1)} KiB → ${(r.size / 1024).toFixed(1)} KiB (-${((1 - r.size / originalSize) * 100).toFixed(1)}%)`,
 			);
 		}
 	} else {
 		const totalOutputSize = results.reduce((sum, r) => sum + r.size, 0);
 		const savings = ((1 - totalOutputSize / originalSize) * 100).toFixed(1);
 		console.log(
-			`  ✓ ${path.basename(filePath)}: ${meta.width}x${meta.height} → ${newWidth}x${newHeight} | ${(originalSize / 1024).toFixed(1)} KiB → ${(totalOutputSize / 1024).toFixed(1)} KiB (-${savings}%)`,
+			`  ✓ ${path.basename(filePath)}: ${width}x${height} → ${newWidth}x${newHeight} | ${(originalSize / 1024).toFixed(1)} KiB → ${(totalOutputSize / 1024).toFixed(1)} KiB (-${savings}%)`,
 		);
 	}
 }
 
 // 主函数
-async function main() {
+async function main(): Promise<void> {
 	console.log("Optimizing images for build...\n");
 	console.log(
 		`Mode: ${forceMode === "auto" ? "auto-detected" : forceMode} (${isBuiltMode() ? "post-build, processing dist outputs" : "standalone, processing source dirs"})\n`,
@@ -304,14 +333,15 @@ async function main() {
 		if (!isBuilt) {
 			// 单独运行（未构建）：直接处理源目录，dist 残留产物不参与
 			const isDistDir = task.publicDir !== undefined;
-			const targetDir =
-				(task.sourceDir && fs.existsSync(task.sourceDir) && task.sourceDir) ||
+			const targetDir = ((task.sourceDir &&
+				fs.existsSync(task.sourceDir) &&
+				task.sourceDir) ||
 				(isDistDir &&
 					task.publicDir &&
 					fs.existsSync(task.publicDir) &&
 					task.publicDir) ||
 				(!isDistDir && fs.existsSync(task.dir) && task.dir) ||
-				null;
+				null) as string | null;
 
 			if (!targetDir) {
 				console.log("  ℹ Directory not found, skipping...");
@@ -322,9 +352,9 @@ async function main() {
 				continue;
 			}
 
-			const sourceFiles = fs
-				.readdirSync(targetDir, { recursive: true })
-				.filter((f) => /\.(webp|avif|jpg|jpeg|png)$/i.test(f));
+			const sourceFiles = (
+				fs.readdirSync(targetDir, { recursive: true }) as string[]
+			).filter((f) => /\.(webp|avif|jpg|jpeg|png)$/i.test(f));
 			if (sourceFiles.length === 0) {
 				console.log("  ℹ No source images found, skipping...");
 				continue;
@@ -381,17 +411,17 @@ async function main() {
 				);
 				continue;
 			}
-			const sourceFiles = fs
-				.readdirSync(task.sourceDir, { recursive: true })
-				.filter((f) => /\.(webp|avif|jpg|jpeg|png)$/i.test(f));
+			const sourceFiles = (
+				fs.readdirSync(task.sourceDir, { recursive: true }) as string[]
+			).filter((f) => /\.(webp|avif|jpg|jpeg|png)$/i.test(f));
 			if (sourceFiles.length === 0) {
 				console.log("  ℹ No source images found, skipping...");
 				continue;
 			}
 			// 递归索引构建产物目录（与源目录扫描方式一致，支持子目录）
-			const distFiles = fs
-				.readdirSync(task.dir, { recursive: true })
-				.filter((f) => /\.(webp|avif|jpg|jpeg|png)$/i.test(f));
+			const distFiles = (
+				fs.readdirSync(task.dir, { recursive: true }) as string[]
+			).filter((f) => /\.(webp|avif|jpg|jpeg|png)$/i.test(f));
 			// dist/_astro 为扁平目录，哈希产物不保留源目录结构
 			const isFlatAstroDir = path.basename(task.dir) === "_astro";
 			for (const sourceFile of sourceFiles) {
@@ -459,9 +489,9 @@ async function main() {
 		}
 
 		// 处理目录模式
-		const files = fs
-			.readdirSync(task.dir, { recursive: task.recursive })
-			.filter((f) => /\.(webp|avif|jpg|jpeg|png)$/i.test(f));
+		const files = (
+			fs.readdirSync(task.dir, { recursive: task.recursive }) as string[]
+		).filter((f) => /\.(webp|avif|jpg|jpeg|png)$/i.test(f));
 		if (files.length === 0) {
 			console.log("  ℹ No images found in directory, skipping...");
 			continue;
@@ -499,13 +529,13 @@ async function main() {
 }
 
 // 更新 HTML 引用
-function updateHtmlReferences() {
+function updateHtmlReferences(): void {
 	const distDir = path.join(projectRoot, "dist");
 	if (!fs.existsSync(distDir)) return;
 
-	const targetFiles = fs
-		.readdirSync(distDir, { recursive: true })
-		.filter((f) => /\.(html|js|css|json|xml|svg)$/i.test(f));
+	const targetFiles = (
+		fs.readdirSync(distDir, { recursive: true }) as string[]
+	).filter((f) => /\.(html|js|css|json|xml|svg)$/i.test(f));
 
 	if (targetFiles.length === 0) return;
 

@@ -2,7 +2,12 @@
  * BrightMoon 博客框架升级工具
  */
 
-import { execSync, spawn } from "node:child_process";
+import {
+	type ChildProcess,
+	execSync,
+	type SpawnOptions,
+	spawn,
+} from "node:child_process";
 import fs, { createWriteStream } from "node:fs";
 import http from "node:http";
 import https from "node:https";
@@ -16,7 +21,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const { version: LOCAL_VERSION } = JSON.parse(
 	fs.readFileSync(path.join(ROOT, "package.json"), "utf-8"),
-);
+) as { version: string };
 
 /* 常量 */
 
@@ -30,7 +35,8 @@ const BACK = "__back__";
 const MAX_REDIRECTS = 5;
 
 /* 日志颜色映射 */
-const LOG_COLORS = {
+type LogLevel = "ok" | "error" | "info" | "warn" | "add" | "replace";
+const LOG_COLORS: Record<LogLevel, string> = {
 	ok: "\x1b[32m",
 	error: "\x1b[31m",
 	info: "\x1b[36m",
@@ -47,19 +53,22 @@ let isInterrupted = false;
 let isInstallingDeps = false;
 
 /* 待清理的临时解压目录 */
-let tmpDirToClean = null;
+let tmpDirToClean: string | null = null;
 /* 待清理的 update 目录 */
-let updateDirToClean = null;
+let updateDirToClean: string | null = null;
 /* 待清理的失败备份文件（仅单个 zip，不包含整个 backup 目录） */
-let backupFileToClean = null;
+let backupFileToClean: string | null = null;
 /* 备份过程中的临时文件（_backup_list.txt、_backup.ps1），中断时需清理 */
-let backupTempFiles = [];
+let backupTempFiles: string[] = [];
 
 /* 正在运行的子进程，中断时立即杀掉 */
-const runningProcesses = new Set();
+const runningProcesses = new Set<ChildProcess>();
 
 /* 国际化字典 */
-const I18N_DICT = {
+interface I18nDict {
+	[key: string]: string;
+}
+const I18N_DICT: Record<string, I18nDict> = {
 	zh: {
 		welcome: "欢迎使用 BrightMoon 博客框架升级工具",
 		buildDate: "当前版本",
@@ -473,18 +482,30 @@ const I18N_DICT = {
  * @param {...string} args - 占位符参数（{0}, {1}, ...）
  * @returns {string} 翻译后的字符串
  */
-function I18n(key, ...args) {
+function I18n(key: string, ...args: (string | number)[]): string {
 	let str = I18N_DICT[lang]?.[key] || I18N_DICT.zh[key] || key;
 	for (let i = 0; i < args.length; i++) {
-		str = str.replace(`{${i}}`, args[i]);
+		str = str.replace(`{${i}}`, String(args[i]));
 	}
 	return str;
 }
 
 /* 交互式菜单 */
 
+/* 交互菜单相关类型 */
+interface MenuHeader {
+	header: true;
+	text: string;
+}
+type MenuOption = string | MenuHeader;
+interface MenuTab {
+	title: string;
+	options: string[];
+}
+type StringOrFn = string | (() => string);
+
 /* 启用 stdin 原始模式（在整个交互流程中只启用/禁用一次） */
-function enableStdinRaw() {
+function enableStdinRaw(): void {
 	if (stdinRawEnabled) return;
 	readline.emitKeypressEvents(process.stdin);
 	process.stdin.setRawMode(true);
@@ -492,7 +513,7 @@ function enableStdinRaw() {
 }
 
 /* 恢复 stdin 原始模式 */
-function disableStdinRaw() {
+function disableStdinRaw(): void {
 	if (!stdinRawEnabled) return;
 	process.stdin.setRawMode(false);
 	stdinRawEnabled = false;
@@ -505,35 +526,40 @@ function disableStdinRaw() {
  * @returns {Promise<number|string>} 选中索引或 BACK
  */
 function selectMenu(
-	titleOrFn,
-	optionsOrFn,
-	tipOrFn,
-	onChange,
+	titleOrFn: StringOrFn,
+	optionsOrFn: MenuOption[] | (() => MenuOption[]),
+	tipOrFn: StringOrFn,
+	onChange?: (index: number) => void,
 	defaultIndex = 0,
-) {
+): Promise<number | typeof BACK> {
 	return new Promise((resolve) => {
 		enableStdinRaw();
 
 		let selected = defaultIndex;
 		let firstRender = true;
-		let cachedOptions = null;
+		let cachedOptions: MenuOption[] | null = null;
 
-		const resolveTitle = () =>
+		const resolveTitle = (): string =>
 			typeof titleOrFn === "function" ? titleOrFn() : titleOrFn;
-		const resolveOptions = () => {
+		const resolveOptions = (): MenuOption[] => {
 			if (cachedOptions) return cachedOptions;
 			cachedOptions =
 				typeof optionsOrFn === "function" ? optionsOrFn() : optionsOrFn;
 			return cachedOptions;
 		};
-		const resolveTip = () =>
+		const resolveTip = (): string =>
 			typeof tipOrFn === "function" ? tipOrFn() : tipOrFn;
 
-		const isHeader = (opt) =>
+		const isHeader = (opt: MenuOption): opt is MenuHeader =>
 			typeof opt === "object" && opt !== null && opt.header === true;
-		const countHeaders = (opts) => opts.filter(isHeader).length;
+		const countHeaders = (opts: MenuOption[]): number =>
+			opts.filter(isHeader).length;
 
-		selected = (function skipToSelectable(idx, opts, dir) {
+		selected = (function skipToSelectable(
+			idx: number,
+			opts: MenuOption[],
+			dir: number,
+		): number {
 			if (opts.length && !isHeader(opts[idx])) return idx;
 			let next = idx;
 			for (let i = 0; i < opts.length; i++) {
@@ -543,7 +569,7 @@ function selectMenu(
 			return idx;
 		})(selected, resolveOptions(), 1);
 
-		function render() {
+		function render(): void {
 			const title = resolveTitle();
 			const options = resolveOptions();
 			const tip = resolveTip();
@@ -572,7 +598,7 @@ function selectMenu(
 
 		render();
 
-		function onKeypress(_str, key) {
+		function onKeypress(_str: string | undefined, key: readline.Key): void {
 			const options = resolveOptions();
 			if (key.name === "up") {
 				do {
@@ -600,7 +626,7 @@ function selectMenu(
 			}
 		}
 
-		function cleanup() {
+		function cleanup(): void {
 			process.stdin.removeListener("keypress", onKeypress);
 		}
 
@@ -610,12 +636,15 @@ function selectMenu(
 
 /**
  * 带标签页的交互式单选菜单（支持方向键 + 左右翻页）
- * @param {Array<{title: string, options: Array<string>}>} tabs - 标签页列表
- * @param {string|function} tipOrFn - 提示文字
- * @param {number} defaultTab - 默认标签页索引
- * @returns {Promise<{tab: number, index: number}|string>} 选中结果或 BACK
+ * @param tabs - 标签页列表
+ * @param tipOrFn - 提示文字
+ * @param defaultTab - 默认标签页索引
  */
-function tabbedMenu(tabs, tipOrFn, defaultTab = 0) {
+function tabbedMenu(
+	tabs: MenuTab[],
+	tipOrFn: StringOrFn,
+	defaultTab = 0,
+): Promise<{ tab: number; index: number } | typeof BACK> {
 	return new Promise((resolve) => {
 		enableStdinRaw();
 
@@ -624,10 +653,10 @@ function tabbedMenu(tabs, tipOrFn, defaultTab = 0) {
 		let firstRender = true;
 		let prevLines = 0;
 
-		const resolveTip = () =>
+		const resolveTip = (): string =>
 			typeof tipOrFn === "function" ? tipOrFn() : tipOrFn;
 
-		function render() {
+		function render(): void {
 			const tip = resolveTip();
 			const options = tabs[currentTab].options;
 			const menuLines = 4 + options.length;
@@ -660,7 +689,7 @@ function tabbedMenu(tabs, tipOrFn, defaultTab = 0) {
 
 		render();
 
-		function onKeypress(_str, key) {
+		function onKeypress(_str: string | undefined, key: readline.Key): void {
 			const options = tabs[currentTab].options;
 			if (key.name === "up") {
 				selected = (selected - 1 + options.length) % options.length;
@@ -689,7 +718,7 @@ function tabbedMenu(tabs, tipOrFn, defaultTab = 0) {
 			}
 		}
 
-		function cleanup() {
+		function cleanup(): void {
 			process.stdin.removeListener("keypress", onKeypress);
 		}
 
@@ -701,7 +730,11 @@ function tabbedMenu(tabs, tipOrFn, defaultTab = 0) {
  * 简单确认（支持 ESC 返回）
  * @returns {Promise<boolean|string>} true / false / BACK
  */
-function confirm(title, yesText, noText) {
+function confirm(
+	title: string,
+	yesText: string,
+	noText: string,
+): Promise<boolean | typeof BACK> {
 	return new Promise((resolve) => {
 		enableStdinRaw();
 
@@ -713,11 +746,11 @@ function confirm(title, yesText, noText) {
 		process.stdout.write("\x1B[2A"); // 回到 "> " 行
 		process.stdout.write("\x1B[2C"); // 右移 2 格到 "> " 后面
 
-		function cleanup() {
+		function cleanup(): void {
 			process.stdin.removeListener("keypress", onKeypress);
 		}
 
-		function onKeypress(_str, key) {
+		function onKeypress(_str: string | undefined, key: readline.Key): void {
 			const a = key.name?.toLowerCase();
 			if (a === "y") {
 				cleanup();
@@ -750,10 +783,10 @@ function confirm(title, yesText, noText) {
  * 等待用户按任意键继续
  * @returns {Promise<void>}
  */
-function waitForKeypress() {
+function waitForKeypress(): Promise<void> {
 	return new Promise((resolve) => {
 		console.log(`\x1b[90m${I18n("pressAnyKey")}\x1b[0m`);
-		function onKeypress() {
+		function onKeypress(): void {
 			process.stdin.removeListener("keypress", onKeypress);
 			resolve();
 		}
@@ -763,12 +796,22 @@ function waitForKeypress() {
 
 /* 子进程管理 */
 
+/* 子进程错误对象（附加退出码与 stderr 输出） */
+interface ProcessError extends Error {
+	code?: number | null;
+	stderr?: string;
+}
+
 /**
  * 以异步 spawn 执行命令，加入 runningProcesses 跟踪
  * 按 Ctrl+C 时可立即 kill 子进程，无需等它执行完
  * @returns {Promise<string>} stdout 输出
  */
-function runAsync(cmd, args, options = {}) {
+function runAsync(
+	cmd: string,
+	args: string[],
+	options: SpawnOptions = {},
+): Promise<string> {
 	return new Promise((resolve, reject) => {
 		const child = spawn(cmd, args, { windowsHide: true, ...options });
 		runningProcesses.add(child);
@@ -786,7 +829,7 @@ function runAsync(cmd, args, options = {}) {
 			else if (signal === "SIGINT" || signal === "SIGTERM") {
 				reject(new Error(`killed by ${signal}`));
 			} else {
-				const err = new Error(`Process exited with code ${code}`);
+				const err: ProcessError = new Error(`Process exited with code ${code}`);
 				err.code = code;
 				err.stderr = stderr;
 				reject(err);
@@ -802,12 +845,13 @@ function runAsync(cmd, args, options = {}) {
 /* 清理与退出 */
 
 /* DEBUG 模式下输出错误信息 */
-function debugLog(context, e) {
-	if (process.env.DEBUG) console.error(`[${context}]`, e?.message ?? e);
+function debugLog(context: string, e: unknown): void {
+	if (process.env.DEBUG)
+		console.error(`[${context}]`, e instanceof Error ? e.message : e);
 }
 
 /* 清理临时解压目录 */
-function cleanupTempDir() {
+function cleanupTempDir(): void {
 	if (!tmpDirToClean) return;
 	const dir = tmpDirToClean;
 	tmpDirToClean = null;
@@ -823,7 +867,7 @@ function cleanupTempDir() {
 }
 
 /* 清理 update 目录（保留 .txt 文件） */
-function cleanupUpdateDir() {
+function cleanupUpdateDir(): void {
 	if (!updateDirToClean) return;
 	const dir = updateDirToClean;
 	updateDirToClean = null;
@@ -845,7 +889,7 @@ function cleanupUpdateDir() {
 /**
  * 清理失败的备份文件（仅删除单个 zip 文件，不删除整个 backup 目录）
  */
-function cleanupBackupFile() {
+function cleanupBackupFile(): void {
 	if (backupFileToClean) {
 		const file = backupFileToClean;
 		backupFileToClean = null;
@@ -887,7 +931,7 @@ function cleanupBackupFile() {
 /**
  * 执行全部资源清理（临时目录、update 目录、失败备份）
  */
-function performCleanup() {
+function performCleanup(): void {
 	cleanupTempDir();
 	cleanupUpdateDir();
 	cleanupBackupFile();
@@ -895,16 +939,16 @@ function performCleanup() {
 
 /**
  * 统一退出清理：清理资源、恢复 stdin、退出进程
- * @param {number} code - 退出码
+ * @param code - 退出码
  */
-function exitNow(code = 0) {
+function exitNow(code = 0): never {
 	performCleanup();
 	disableStdinRaw();
 	process.exit(code);
 }
 
 /* 中断处理：杀子进程、清理资源、退出 */
-function handleInterrupt() {
+function handleInterrupt(): void {
 	if (isInterrupted) return;
 	isInterrupted = true;
 
@@ -959,23 +1003,23 @@ process.on("exit", () => {
 /* 通用工具函数 */
 
 /* 带颜色输出日志 */
-function log(msg, type) {
+function log(msg: string, type: LogLevel): void {
 	const c = LOG_COLORS[type] || "";
 	console.log(`${c}${msg}\x1b[0m`);
 }
 
 /* 输出带空行的标题 */
-function banner(title) {
+function banner(title: string): void {
 	console.log(`\n${title}\n`);
 }
 
 /* 确保目录存在 */
-function ensureDir(dir) {
+function ensureDir(dir: string): void {
 	if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 }
 
 /* 检查系统命令是否可用（防命令注入） */
-function hasCommand(cmd) {
+function hasCommand(cmd: string): boolean {
 	if (!/^[a-zA-Z0-9_.-]+$/.test(cmd)) return false;
 	try {
 		execSync(process.platform === "win32" ? `where ${cmd}` : `which ${cmd}`, {
@@ -997,11 +1041,11 @@ function hasCommand(cmd) {
  * @param {string} key - 配置键名
  * @returns {string[]|null} 字符串数组，未找到键返回 null
  */
-function extractStringArray(src, key) {
+function extractStringArray(src: string, key: string): string[] | null {
 	const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 	const startMatch = src.match(new RegExp(`\\b${escapedKey}\\s*:\\s*\\[`));
 	if (!startMatch) return null;
-	const bracketIdx = startMatch.index + startMatch[0].length - 1;
+	const bracketIdx = (startMatch.index ?? 0) + startMatch[0].length - 1;
 
 	let depth = 0;
 	let inString = false;
@@ -1009,7 +1053,7 @@ function extractStringArray(src, key) {
 	let inLineComment = false;
 	let inBlockComment = false;
 	let stringStart = -1;
-	const result = [];
+	const result: string[] = [];
 
 	for (let i = bracketIdx; i < src.length; i++) {
 		const ch = src[i];
@@ -1077,11 +1121,11 @@ function extractStringArray(src, key) {
  * @param {string} key - 配置键名
  * @returns {string|null} 字符串值，未找到返回 null
  */
-function extractStringValue(src, key) {
+function extractStringValue(src: string, key: string): string | null {
 	const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 	const startMatch = src.match(new RegExp(`\\b${escapedKey}\\s*:\\s*`));
 	if (!startMatch) return null;
-	let i = startMatch.index + startMatch[0].length;
+	let i = (startMatch.index ?? 0) + startMatch[0].length;
 
 	// 跳过注释和空白
 	while (i < src.length) {
@@ -1122,7 +1166,12 @@ function extractStringValue(src, key) {
 	return value;
 }
 
-let _cachedUpgradeConfig = null;
+interface UpgradeConfig {
+	protected: string[];
+	ignore: string[];
+	httpTimeout: number;
+}
+let _cachedUpgradeConfig: UpgradeConfig | null = null;
 let _upgradeConfigResolved = false;
 
 /**
@@ -1130,7 +1179,7 @@ let _upgradeConfigResolved = false;
  * @returns {{defaultsSrc: string, userSrc: string}}
  */
 
-function readConfigSources() {
+function readConfigSources(): { defaultsSrc: string; userSrc: string } {
 	const defaultsDir = path.join(ROOT, "src/config/defaults");
 	const userDir = path.join(ROOT, "src/config/user");
 
@@ -1171,7 +1220,10 @@ function readConfigSources() {
  * @param {string} key - 配置键名
  * @returns {string|null}
  */
-function extractStringValueFromSources(srcs, key) {
+function extractStringValueFromSources(
+	srcs: string[],
+	key: string,
+): string | null {
 	for (const src of srcs) {
 		if (!src) continue;
 		const val = extractStringValue(src, key);
@@ -1186,7 +1238,7 @@ function extractStringValueFromSources(srcs, key) {
  * @param {string} key - 配置键名
  * @returns {string[]}
  */
-function extractStringArrayFromSources(srcs, key) {
+function extractStringArrayFromSources(srcs: string[], key: string): string[] {
 	const result = [];
 	const seen = new Set();
 	for (const src of srcs) {
@@ -1207,7 +1259,7 @@ function extractStringArrayFromSources(srcs, key) {
  * 解析升级配置（protected、ignore、httpTimeout）
  * @returns {{protected: string[], ignore: string[], httpTimeout: number}|null}
  */
-function getUpgradeConfig() {
+function getUpgradeConfig(): UpgradeConfig | null {
 	if (_upgradeConfigResolved) return _cachedUpgradeConfig;
 	const { defaultsSrc, userSrc } = readConfigSources();
 	const srcsByPriority = [userSrc, defaultsSrc];
@@ -1240,19 +1292,19 @@ function getUpgradeConfig() {
  * 解析 API URL（用户覆盖优先）
  * @returns {string}
  */
-function getApiUrlFromConfig() {
+function getApiUrlFromConfig(): string | null {
 	const { defaultsSrc, userSrc } = readConfigSources();
 	return extractStringValueFromSources([userSrc, defaultsSrc], "apiUrl");
 }
 
-let _cachedPrefixPattern = null;
+let _cachedPrefixPattern: string | null = null;
 let _prefixPatternResolved = false;
 
 /**
  * 解析版本号前缀正则模式（用户覆盖优先）
  * @returns {string|null}
  */
-function getVersionPrefixPattern() {
+function getVersionPrefixPattern(): string | null {
 	if (_prefixPatternResolved) return _cachedPrefixPattern;
 	const { defaultsSrc, userSrc } = readConfigSources();
 	_cachedPrefixPattern = extractStringValueFromSources(
@@ -1264,7 +1316,7 @@ function getVersionPrefixPattern() {
 }
 
 /* 获取 HTTP 超时时间 */
-function getHttpTimeout() {
+function getHttpTimeout(): number {
 	const cfg = getUpgradeConfig();
 	return cfg ? cfg.httpTimeout : 30_000;
 }
@@ -1277,7 +1329,7 @@ function getHttpTimeout() {
  * @param {string} pattern - glob 模式
  * @returns {RegExp} 编译后的正则
  */
-function compileGlob(pattern) {
+function compileGlob(pattern: string): RegExp {
 	const suffixIsGlobstar = pattern.endsWith("/**");
 	const base = suffixIsGlobstar ? pattern.slice(0, -3) : pattern;
 	const regex =
@@ -1292,20 +1344,25 @@ function compileGlob(pattern) {
 }
 
 /* 检查文件路径是否匹配受保护列表 */
-function isProtected(fp) {
+function isProtected(fp: string): boolean {
 	const cfg = getUpgradeConfig();
 	const list = cfg ? cfg.protected : [];
 	return list.map(compileGlob).some((r) => r.test(fp));
 }
 
 /* 检查文件路径是否匹配忽略列表 */
-function isIgnored(fp) {
+function isIgnored(fp: string): boolean {
 	const cfg = getUpgradeConfig();
 	const list = cfg ? cfg.ignore : [];
 	return list.map(compileGlob).some((r) => r.test(fp));
 }
 
 /* 文件扫描 */
+
+interface ScannedFile {
+	relativePath: string;
+	absolutePath: string;
+}
 
 /**
  * 递归扫描目录，返回所有文件（排除 isIgnored 的路径）
@@ -1314,7 +1371,11 @@ function isIgnored(fp) {
  * @param {Array} results - 累积结果
  * @returns {Array<{relativePath: string, absolutePath: string}>}
  */
-function scanFiles(dir, baseDir = dir, results = []) {
+function scanFiles(
+	dir: string,
+	baseDir: string = dir,
+	results: ScannedFile[] = [],
+): ScannedFile[] {
 	if (!fs.existsSync(dir)) return results;
 	const entries = fs.readdirSync(dir, { withFileTypes: true });
 	for (const entry of entries) {
@@ -1330,7 +1391,11 @@ function scanFiles(dir, baseDir = dir, results = []) {
 	return results;
 }
 
-function scanAllFiles(dir, baseDir = dir, results = []) {
+function scanAllFiles(
+	dir: string,
+	baseDir: string = dir,
+	results: ScannedFile[] = [],
+): ScannedFile[] {
 	if (!fs.existsSync(dir)) return results;
 	const entries = fs.readdirSync(dir, { withFileTypes: true });
 	for (const entry of entries) {
@@ -1346,7 +1411,7 @@ function scanAllFiles(dir, baseDir = dir, results = []) {
 }
 
 /* 递归删除空目录（直到 stopAt 或非空目录为止） */
-function removeEmptyDirs(dir, stopAt) {
+function removeEmptyDirs(dir: string, stopAt: string): void {
 	if (dir === stopAt || !fs.existsSync(dir)) return;
 	const entries = fs.readdirSync(dir);
 	if (entries.length === 0) {
@@ -1358,7 +1423,11 @@ function removeEmptyDirs(dir, stopAt) {
 /* HTTP 请求 */
 
 /* 根据 URL 协议选择 http 或 https 模块 */
-function httpGet(url, options, callback) {
+function httpGet(
+	url: string,
+	options: http.RequestOptions,
+	callback: (res: http.IncomingMessage) => void,
+): http.ClientRequest {
 	const mod = url.startsWith("https://") ? https : http;
 	return mod.get(url, options, callback);
 }
@@ -1369,7 +1438,10 @@ function httpGet(url, options, callback) {
  * @param {number} redirects - 剩余重定向次数
  * @returns {Promise<any>} 解析后的 JSON
  */
-function fetchJSON(url, redirects = MAX_REDIRECTS) {
+function fetchJSON(
+	url: string,
+	redirects: number = MAX_REDIRECTS,
+): Promise<unknown> {
 	return new Promise((resolve, reject) => {
 		const req = httpGet(
 			url,
@@ -1381,20 +1453,17 @@ function fetchJSON(url, redirects = MAX_REDIRECTS) {
 				timeout: getHttpTimeout(),
 			},
 			(res) => {
-				if (
-					res.statusCode >= 300 &&
-					res.statusCode < 400 &&
-					res.headers.location
-				) {
+				const status = res.statusCode ?? 0;
+				if (status >= 300 && status < 400 && res.headers.location) {
 					if (redirects <= 0) {
 						res.resume();
 						return reject(new Error(`Too many redirects: ${url}`));
 					}
-					return fetchJSON(res.headers.location, redirects - 1)
+					return fetchJSON(res.headers.location as string, redirects - 1)
 						.then(resolve)
 						.catch(reject);
 				}
-				if (res.statusCode < 200 || res.statusCode >= 300) {
+				if (status < 200 || status >= 300) {
 					res.resume();
 					return reject(new Error(`HTTP ${res.statusCode}: ${url}`));
 				}
@@ -1423,7 +1492,11 @@ function fetchJSON(url, redirects = MAX_REDIRECTS) {
  * @param {number} redirects - 剩余重定向次数
  * @returns {Promise<void>}
  */
-function downloadFile(url, dest, redirects = MAX_REDIRECTS) {
+function downloadFile(
+	url: string,
+	dest: string,
+	redirects: number = MAX_REDIRECTS,
+): Promise<void> {
 	return new Promise((resolve, reject) => {
 		const file = createWriteStream(dest);
 		const req = httpGet(
@@ -1433,11 +1506,8 @@ function downloadFile(url, dest, redirects = MAX_REDIRECTS) {
 				timeout: getHttpTimeout(),
 			},
 			(res) => {
-				if (
-					res.statusCode >= 300 &&
-					res.statusCode < 400 &&
-					res.headers.location
-				) {
+				const status = res.statusCode ?? 0;
+				if (status >= 300 && status < 400 && res.headers.location) {
 					file.close();
 					try {
 						fs.unlinkSync(dest);
@@ -1447,7 +1517,11 @@ function downloadFile(url, dest, redirects = MAX_REDIRECTS) {
 					if (redirects <= 0) {
 						return reject(new Error(`Too many redirects: ${url}`));
 					}
-					return downloadFile(res.headers.location, dest, redirects - 1)
+					return downloadFile(
+						res.headers.location as string,
+						dest,
+						redirects - 1,
+					)
 						.then(resolve)
 						.catch(reject);
 				}
@@ -1469,13 +1543,19 @@ function downloadFile(url, dest, redirects = MAX_REDIRECTS) {
 	});
 }
 
+interface DownloadInfo {
+	url: string | null;
+	size: number | null;
+}
+type VerifyResult = { ok: true } | { ok: false; reason: string };
+
 /**
  * 校验下载文件的完整性（文件大小）
  * @param {string} filePath - 已下载文件路径
  * @param {{size: number|null}} info - 下载信息
  * @returns {{ok: boolean, reason?: string}} 校验结果
  */
-function verifyDownload(filePath, info) {
+function verifyDownload(filePath: string, info: DownloadInfo): VerifyResult {
 	if (info.size != null) {
 		try {
 			const actualSize = fs.statSync(filePath).size;
@@ -1495,7 +1575,7 @@ function verifyDownload(filePath, info) {
 /* 版本号处理 */
 
 /* 从 package.json 读取本地版本号 */
-function getLocalVersion() {
+function getLocalVersion(): string | null {
 	try {
 		const pkg = JSON.parse(
 			fs.readFileSync(path.join(ROOT, "package.json"), "utf-8"),
@@ -1508,9 +1588,14 @@ function getLocalVersion() {
 }
 
 /* 移除版本号前缀（如 v、V） */
-function stripVersionPrefix(tag) {
+function stripVersionPrefix(tag: string): string {
 	const pattern = getVersionPrefixPattern();
 	return pattern ? tag.replace(new RegExp(pattern, "i"), "") : tag;
+}
+
+interface ParsedVersion {
+	parts: number[];
+	pre: (number | string)[] | null;
 }
 
 /**
@@ -1518,10 +1603,10 @@ function stripVersionPrefix(tag) {
  * @param {string} v - 版本号字符串
  * @returns {{parts: number[], pre: (number|string)[]}|null}
  */
-function parseVersion(v) {
+function parseVersion(v: string): ParsedVersion | null {
 	const cleaned = stripVersionPrefix(v);
 	const dashIdx = cleaned.indexOf("-");
-	let preParts = null;
+	let preParts: (number | string)[] | null = null;
 	let numericPart = cleaned;
 	if (dashIdx > 0) {
 		const preStr = cleaned.substring(dashIdx + 1);
@@ -1543,7 +1628,10 @@ function parseVersion(v) {
  * 语义化版本比较
  * @returns {number|null} 1 (a>b), -1 (a<b), 0 (相等), null (无法比较)
  */
-function compareVersion(a, b) {
+function compareVersion(
+	a: ParsedVersion | null,
+	b: ParsedVersion | null,
+): number | null {
 	if (!a || !b) return null;
 	for (let i = 0; i < Math.max(a.parts.length, b.parts.length); i++) {
 		const av = a.parts[i] || 0;
@@ -1583,7 +1671,7 @@ function compareVersion(a, b) {
  * 如果解压目录只含一个子目录，将其内容提升到外层
  * 处理 GitHub zipball 自动包一层目录的情况
  */
-function liftSingleTopDir(destDir) {
+function liftSingleTopDir(destDir: string): void {
 	const entries = fs.readdirSync(destDir);
 	if (
 		entries.length === 1 &&
@@ -1610,7 +1698,10 @@ function liftSingleTopDir(destDir) {
  * @param {string} archivePath - 压缩包路径
  * @param {string} destDir - 目标目录
  */
-async function extractArchive(archivePath, destDir) {
+async function extractArchive(
+	archivePath: string,
+	destDir: string,
+): Promise<void> {
 	ensureDir(destDir);
 
 	if (process.platform === "win32") {
@@ -1643,19 +1734,19 @@ async function extractArchive(archivePath, destDir) {
 }
 
 /* 校验升级压缩包名称是否符合 BrightMoon_vx.x.x.zip 或 BrightMoon_vx.x.x-beta.x.zip 格式 */
-function isValidArchiveName(name) {
+function isValidArchiveName(name: string): boolean {
 	return /^BrightMoon_v\d+\.\d+\.\d+/.test(name) && name.endsWith(".zip");
 }
 
 /* 校验备份压缩包名称是否符合 BrightMoon_backup_vx.x.x.zip 或 BrightMoon_backup_vx.x.x-beta.x.zip 格式 */
-function isValidBackupName(name) {
+function isValidBackupName(name: string): boolean {
 	return (
 		/^BrightMoon_backup_v\d+\.\d+\.\d+/.test(name) && name.endsWith(".zip")
 	);
 }
 
 /* 在目录中查找 zip 压缩包 */
-function findArchiveInDir(dir) {
+function findArchiveInDir(dir: string): string | null {
 	const entries = fs.readdirSync(dir);
 	for (const name of entries) {
 		if (name.toLowerCase().endsWith(".zip")) {
@@ -1667,15 +1758,28 @@ function findArchiveInDir(dir) {
 
 /* Release 信息获取 */
 
+interface GitHubAsset {
+	name: string;
+	browser_download_url: string;
+	size?: number;
+}
+interface GitHubRelease {
+	tag_name: string;
+	zipball_url?: string;
+	assets?: GitHubAsset[];
+	prerelease?: boolean;
+	draft?: boolean;
+}
+
 /**
  * 从 Release 对象中获取下载信息
  * @param {object} release - GitHub Release 对象
  * @returns {{url: string|null, size: number|null}}
  *   下载 URL、文件大小（字节）
  */
-function getDownloadInfo(release) {
+function getDownloadInfo(release: GitHubRelease): DownloadInfo {
 	if (release.assets && release.assets.length > 0) {
-		let zipAsset = null;
+		let zipAsset: GitHubAsset | null = null;
 		for (const asset of release.assets) {
 			if (asset.name.endsWith(".zip")) {
 				zipAsset = asset;
@@ -1694,12 +1798,20 @@ function getDownloadInfo(release) {
 	};
 }
 
+interface ReleaseInfo {
+	tag_name: string;
+	extractDir: string;
+	tmpDir: string;
+}
+
 /**
  * 在线下载并解压最新 Release
  * @param {object} releaseObj - GitHub Release 对象
  * @returns {Promise<{tag_name: string, extractDir: string, tmpDir: string}|null>}
  */
-async function getUpdateOnline(releaseObj) {
+async function getUpdateOnline(
+	releaseObj: GitHubRelease,
+): Promise<ReleaseInfo | null> {
 	const downloadInfo = getDownloadInfo(releaseObj);
 	if (!downloadInfo.url) {
 		log(I18n("noRelease"), "error");
@@ -1713,7 +1825,8 @@ async function getUpdateOnline(releaseObj) {
 	try {
 		await downloadFile(downloadInfo.url, zipPath);
 	} catch (e) {
-		if (e.message?.includes("timeout")) {
+		const msg = e instanceof Error ? e.message : String(e);
+		if (msg.includes("timeout")) {
 			log(I18n("networkTimeout"), "error");
 		} else {
 			log(I18n("noNetwork"), "error");
@@ -1740,7 +1853,7 @@ async function getUpdateOnline(releaseObj) {
  * 本地升级：从 update 目录解压压缩包
  * @returns {Promise<{tag_name: string, extractDir: string, tmpDir: string}|null>}
  */
-async function getUpdateLocal() {
+async function getUpdateLocal(): Promise<ReleaseInfo | null> {
 	tmpDirToClean = null;
 	updateDirToClean = null;
 	const updateDir = path.join(ROOT, "update");
@@ -1786,7 +1899,7 @@ async function getUpdateLocal() {
  * 列出 backup 目录中的备份文件
  * @returns {string[]} 备份文件名列表
  */
-function listBackupFiles() {
+function listBackupFiles(): string[] {
 	const backupDir = path.join(ROOT, "backup");
 	if (!fs.existsSync(backupDir)) return [];
 	return fs
@@ -1800,7 +1913,7 @@ function listBackupFiles() {
  * 选择备份文件（交互式菜单）
  * @returns {Promise<string|null>} 选中的备份文件名，取消返回 null
  */
-async function selectBackupFile() {
+async function selectBackupFile(): Promise<string | typeof BACK> {
 	const backups = listBackupFiles();
 	if (backups.length === 0) {
 		log(I18n("noBackupFound"), "error");
@@ -1820,7 +1933,9 @@ async function selectBackupFile() {
  * 从备份恢复：解压 backup 目录中的备份压缩包
  * @returns {Promise<{tag_name: string, extractDir: string, tmpDir: string}|null>}
  */
-async function getUpdateFromBackup(backupFileName) {
+async function getUpdateFromBackup(
+	backupFileName: string,
+): Promise<ReleaseInfo> {
 	disableStdinRaw();
 
 	const backupPath = path.join(ROOT, "backup", backupFileName);
@@ -1854,7 +1969,7 @@ async function getUpdateFromBackup(backupFileName) {
  * @param {Array} cachedLocalFiles - 缓存的本地文件列表
  * @returns {Array<{relativePath: string, absolutePath: string}>} 过滤后的文件列表
  */
-function buildBackupFileList(cachedLocalFiles) {
+function buildBackupFileList(cachedLocalFiles: ScannedFile[]): ScannedFile[] {
 	const allFiles = cachedLocalFiles || scanFiles(ROOT);
 	return allFiles.filter((f) => !isIgnored(f.relativePath));
 }
@@ -1865,7 +1980,10 @@ function buildBackupFileList(cachedLocalFiles) {
  * @param {Array} entries - 文件列表（含 relativePath 和 absolutePath）
  * @returns {Promise<void>}
  */
-async function backupOnWindows(zipPath, entries) {
+async function backupOnWindows(
+	zipPath: string,
+	entries: ScannedFile[],
+): Promise<void> {
 	const backupDir = path.dirname(zipPath);
 	const tmpList = path.join(backupDir, "_backup_list.txt");
 	fs.writeFileSync(
@@ -1929,7 +2047,10 @@ async function backupOnWindows(zipPath, entries) {
  * @param {Array} entries - 文件列表（含 absolutePath）
  * @returns {Promise<void>}
  */
-async function backupOnUnix(zipPath, entries) {
+async function backupOnUnix(
+	zipPath: string,
+	entries: ScannedFile[],
+): Promise<void> {
 	const backupDir = path.dirname(zipPath);
 	const tmpList = path.join(backupDir, "_backup_list.txt");
 	fs.writeFileSync(
@@ -1956,7 +2077,10 @@ async function backupOnUnix(zipPath, entries) {
  * @param {Array} cachedLocalFiles - 缓存的本地文件列表
  * @returns {Promise<string|null>} 备份文件名，失败返回 null
  */
-async function backupProject(version, cachedLocalFiles) {
+async function backupProject(
+	version: string | null,
+	cachedLocalFiles: ScannedFile[],
+): Promise<string | null> {
 	const ver = (version || "0.0.0").replace(/[^\w.-]/g, "_");
 	const backupDir = path.join(ROOT, "backup");
 	ensureDir(backupDir);
@@ -1985,10 +2109,12 @@ async function backupProject(version, cachedLocalFiles) {
 
 		backupFileToClean = null;
 	} catch (e) {
+		const err = e instanceof Error ? e : new Error(String(e));
 		console.error(`\x1b[33m${I18n("backupFailed")}\x1b[0m\n`);
-		console.error(`\x1b[31m${e.message}\x1b[0m`);
-		if (e.stderr) {
-			const stderrStr = e.stderr.toString().trim();
+		console.error(`\x1b[31m${err.message}\x1b[0m`);
+		const stderr = (e as { stderr?: { toString(): string } }).stderr;
+		if (stderr) {
+			const stderrStr = stderr.toString().trim();
 			if (stderrStr) console.error(`  \x1b[90m${stderrStr}\x1b[0m`);
 		}
 		debugLog("backupProject", e);
@@ -2001,7 +2127,7 @@ async function backupProject(version, cachedLocalFiles) {
  * 检查 backup 目录中是否已存在备份文件
  * @returns {boolean}
  */
-function hasExistingBackup() {
+function hasExistingBackup(): boolean {
 	const backupDir = path.join(ROOT, "backup");
 	if (!fs.existsSync(backupDir)) return false;
 	const files = fs.readdirSync(backupDir);
@@ -2015,7 +2141,7 @@ function hasExistingBackup() {
  * @param {string} filename - 压缩包文件名
  * @returns {string|null} 版本号
  */
-function extractVersionFromFilename(filename) {
+function extractVersionFromFilename(filename: string): string | null {
 	const match = filename.match(/BrightMoon_v(\d+\.\d+\.\d+)/);
 	return match ? match[1] : null;
 }
@@ -2026,7 +2152,10 @@ function extractVersionFromFilename(filename) {
  * @param {string} localVer - 当前本地版本号
  * @returns {boolean} true=允许升级, false=回滚被拦截
  */
-function checkRollbackCore(updateVer, localVer) {
+function checkRollbackCore(
+	updateVer: string,
+	localVer: string | null,
+): boolean {
 	if (!updateVer) return true;
 	const localParsed = parseVersion(localVer || "");
 	const updateParsed = parseVersion(updateVer);
@@ -2052,7 +2181,10 @@ function checkRollbackCore(updateVer, localVer) {
  * @param {string} localVer - 当前本地版本号
  * @returns {boolean} true=允许升级, false=回滚被拦截
  */
-function checkRollbackByFilename(archiveName, localVer) {
+function checkRollbackByFilename(
+	archiveName: string,
+	localVer: string | null,
+): boolean {
 	const updateVer = extractVersionFromFilename(archiveName);
 	if (!updateVer) return true;
 	return checkRollbackCore(updateVer, localVer);
@@ -2063,7 +2195,10 @@ function checkRollbackByFilename(archiveName, localVer) {
  * @param {object} release - Release 对象（含 extractDir）
  * @param {string} localVer - 当前本地版本号
  */
-function checkRollback(release, localVer) {
+function checkRollback(
+	release: { extractDir: string },
+	localVer: string | null,
+): void {
 	const updatePkgPath = path.join(release.extractDir, "package.json");
 	if (!fs.existsSync(updatePkgPath)) return;
 	try {
@@ -2080,14 +2215,24 @@ function checkRollback(release, localVer) {
 
 /* 组件更新 */
 
+interface UpdateStats {
+	protected?: string[];
+	replaced: string[];
+	fileDeleted: string[];
+	fileAdded: string[];
+}
+
 /**
  * 同步删除、新增、替换，跳过受保护文件
  * @param {object} release - Release 对象（含 extractDir）
  * @param {Array} cachedLocalFiles - 缓存的本地文件列表
  * @returns {{protected: string[], replaced: string[], fileDeleted: string[], fileAdded: string[]}}
  */
-function applyUpdate(release, cachedLocalFiles) {
-	const stats = {
+function applyUpdate(
+	release: { extractDir: string },
+	cachedLocalFiles: ScannedFile[],
+): UpdateStats {
+	const stats: UpdateStats & { protected: string[] } = {
 		protected: [],
 		replaced: [],
 		fileDeleted: [],
@@ -2157,8 +2302,11 @@ function applyUpdate(release, cachedLocalFiles) {
  * @param {Array} cachedLocalFiles - 缓存的本地文件列表
  * @returns {{replaced: string[], fileDeleted: string[], fileAdded: string[]}}
  */
-function applyRestore(release, cachedLocalFiles) {
-	const stats = {
+function applyRestore(
+	release: { extractDir: string },
+	cachedLocalFiles: ScannedFile[],
+): UpdateStats {
+	const stats: UpdateStats = {
 		replaced: [],
 		fileDeleted: [],
 		fileAdded: [],
@@ -2216,7 +2364,7 @@ function applyRestore(release, cachedLocalFiles) {
  * @param {object} stats - applyUpdate 返回的统计对象
  * @param {string} tagName - 目标版本号
  */
-function printReport(stats, tagName) {
+function printReport(stats: UpdateStats, tagName: string): void {
 	console.log(`${I18n("reportTitle")} — ${tagName}`);
 
 	if (stats.protected && stats.protected.length > 0) {
@@ -2240,7 +2388,7 @@ function printReport(stats, tagName) {
 /* 主流程 - 子步骤 */
 
 /* 步骤：选择语言 */
-async function selectLanguage() {
+async function selectLanguage(): Promise<void> {
 	const LANG_MAP = ["zh", "zh-TW", "en", "ja"];
 	const langChoice = await selectMenu(
 		() => I18n("langTitle"),
@@ -2260,7 +2408,9 @@ async function selectLanguage() {
 }
 
 /* 步骤：选择升级方式（在线/本地） */
-async function selectMethod() {
+async function selectMethod(): Promise<
+	boolean | typeof BACK | "manualBackup" | "restoreBackup"
+> {
 	console.log(`\n${I18n("welcome")}`);
 	console.log(`${I18n("buildDate")}: ${LOCAL_VERSION}\n`);
 	console.log(
@@ -2329,7 +2479,7 @@ async function selectMethod() {
 }
 
 /* 步骤：检查在线版本（选择稳定版/预发布版，获取最新 Release） */
-async function checkOnlineVersion() {
+async function checkOnlineVersion(): Promise<GitHubRelease | typeof BACK> {
 	const verChoice = await selectMenu(
 		I18n("versionTitle"),
 		[I18n("versionStable"), I18n("versionPre")],
@@ -2344,11 +2494,12 @@ async function checkOnlineVersion() {
 		log(I18n("noApiUrl"), "error");
 		exitNow(1);
 	}
-	let allReleases;
+	let allReleases: GitHubRelease[];
 	try {
-		allReleases = await fetchJSON(apiUrl);
+		allReleases = (await fetchJSON(apiUrl)) as GitHubRelease[];
 	} catch (e) {
-		if (e.message?.includes("timeout")) {
+		const msg = e instanceof Error ? e.message : String(e);
+		if (msg.includes("timeout")) {
 			log(I18n("networkTimeout"), "error");
 		} else {
 			log(I18n("noNetwork"), "error");
@@ -2384,7 +2535,7 @@ async function checkOnlineVersion() {
 }
 
 /* 步骤：确认升级 */
-async function confirmUpgrade() {
+async function confirmUpgrade(): Promise<boolean | typeof BACK> {
 	const ok = await confirm(
 		I18n("confirmTitle"),
 		I18n("confirmYes"),
@@ -2400,17 +2551,17 @@ async function confirmUpgrade() {
 
 /* 主流程 */
 
-async function main() {
+async function main(): Promise<void> {
 	await selectLanguage();
 	console.clear();
 	enableStdinRaw();
 
 	// 页面导航状态
-	let step = "method";
+	let step: "method" | "versionType" | "confirm" = "method";
 	let isOnline = false;
 	let isRestoreBackup = false;
-	let selectedRelease = null;
-	let selectedBackupFile = null;
+	let selectedRelease: GitHubRelease | null = null;
+	let selectedBackupFile: string | null = null;
 
 	while (true) {
 		if (step === "method") {
@@ -2423,7 +2574,7 @@ async function main() {
 				disableStdinRaw();
 				const localVer = getLocalVersion();
 				const localFiles = scanFiles(ROOT);
-				let shouldBackup = true;
+				let shouldBackup: boolean | typeof BACK = true;
 				let hadConfirm = false;
 				if (hasExistingBackup()) {
 					shouldBackup = await confirm(
@@ -2503,11 +2654,13 @@ async function main() {
 		`${I18n("step")} 1/6: ${isRestoreBackup ? I18n("restoringBackup") : isOnline ? I18n("downloading") : I18n("checkingLocal")}`,
 	);
 
-	let release;
+	let release: ReleaseInfo | null = null;
 	if (isRestoreBackup) {
-		release = await getUpdateFromBackup(selectedBackupFile);
+		release = selectedBackupFile
+			? await getUpdateFromBackup(selectedBackupFile)
+			: null;
 	} else if (isOnline) {
-		release = await getUpdateOnline(selectedRelease);
+		release = selectedRelease ? await getUpdateOnline(selectedRelease) : null;
 	} else {
 		release = await getUpdateLocal();
 	}
@@ -2525,7 +2678,7 @@ async function main() {
 		checkRollback(release, localVer);
 	}
 
-	let backupName = null;
+	let backupName: string | null = null;
 	if (!isRestoreBackup) {
 		log(I18n("backingUp"), "info");
 		if (hasExistingBackup()) {
@@ -2561,7 +2714,7 @@ async function main() {
 	banner(`${I18n("step")} 6/6: ${I18n("installingDeps")}`);
 	isInstallingDeps = true;
 	try {
-		const spawnOptions = {
+		const spawnOptions: SpawnOptions = {
 			cwd: ROOT,
 			stdio: "inherit",
 			...(process.platform === "win32" ? { shell: true } : {}),

@@ -3,7 +3,7 @@
  */
 
 /// <reference types="mdast" />
-import type { Properties, RootContent } from "hast";
+import type { Element, Properties, RootContent } from "hast";
 import { h } from "hastscript";
 
 /**
@@ -16,7 +16,7 @@ import { h } from "hastscript";
 export function GithubCardComponent(
 	properties: Properties,
 	children: RootContent[],
-) {
+): Element {
 	if (Array.isArray(children) && children.length !== 0)
 		return h("div", { class: "hidden" }, [
 			'Invalid directive. ("github" directive must be leaf type "::github{repo="owner/repo"}")',

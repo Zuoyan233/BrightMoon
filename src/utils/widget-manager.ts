@@ -167,7 +167,11 @@ export class WidgetManager {
 	/**
 	 * 获取设备断点配置
 	 */
-	getBreakpoints() {
+	getBreakpoints(): {
+		mobile: number;
+		tablet: number;
+		desktop: number;
+	} {
 		return this.config.responsive.breakpoints;
 	}
 
@@ -243,4 +247,4 @@ export class WidgetManager {
 /**
  * 默认组件管理器实例
  */
-export const widgetManager = new WidgetManager();
+export const widgetManager: WidgetManager = new WidgetManager();

@@ -6,7 +6,7 @@ import type { Element, Root } from "hast";
 import { visit } from "unist-util-visit";
 
 // 解析图片 alt 中的宽度语法（如 w-50%）并应用样式
-export function rehypeImageWidth() {
+export function rehypeImageWidth(): (tree: Root) => void {
 	const regex = / w-([0-9]+)%/;
 
 	return (tree: Root) => {

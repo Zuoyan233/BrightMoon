@@ -97,7 +97,7 @@ src/
 ├── content.config.ts # Content collection Zod schema definitions
 └── env.d.ts         # Environment variable type declarations
 
-scripts/              # Build/tool scripts (update-anime.mjs, update-bangumi.mjs, update-bilibili.mjs, optimize-images.js, compress-fonts.js, new-post.js, upgrade.mjs, indexnow-submit.js, load-env.js, run-lighthouse.mjs, compress-dist.mjs)
+scripts/              # Build/tool scripts in TypeScript, run directly via Node's native type-stripping (update-anime.ts, update-bangumi.ts, update-bilibili.ts, optimize-images.ts, compress-fonts.ts, new-post.ts, upgrade.ts, indexnow-submit.ts, load-env.ts, run-lighthouse.ts, compress-dist.ts)
 public/               # Static assets (assets/, favicon/, images/, js/, pio/ Live2D models)
 ```
 
@@ -108,6 +108,13 @@ public/               # Static assets (assets/, favicon/, images/, js/, pio/ Liv
 ### Comments
 
 - **Comments**: Keep comments short and easy to understand
+
+### Explicit Export Annotations (isolatedDeclarations)
+
+- `pnpm type-check` runs `tsc --noEmit --isolatedDeclarations` over `src/**` — every exported function/method/variable must have an explicit type annotation (explicit return types; no relying on inferred exported types), otherwise it fails with TS9007/TS9008/TS9010
+- Prefer reusing existing types (`CollectionEntry<"posts">`, `ExpressiveCodePlugin`, hast `Element`, config types from `src/types/config.ts`) over inventing new ones; for zod-backed collections in `src/content.config.ts`, keep the collection type consistent with the schema's inferred output so downstream `post.data` typing does not degrade
+- Note: `tsc --noEmit` never emits `.d.ts`; this rule exists to keep `pnpm type-check` green, not for declaration output
+- **Mandatory**: after completing any task involving TS code (including root `scripts/`), run `pnpm type-check` and confirm 0 errors before reporting done — root `scripts/` are also covered by tsconfig `include`
 
 ### Dead Code Check (Mandatory)
 
@@ -312,12 +319,12 @@ Copy `.env.example` to `.env`:
 ### Build Pipeline Details
 
 `pnpm build` executes the following steps in order:
-1. `node scripts/update-anime.mjs` — Sync anime data (skipped if `ENABLE_CONTENT_SYNC=false`)
+1. `node scripts/update-anime.ts` — Sync anime data (skipped if `ENABLE_CONTENT_SYNC=false`)
 2. `astro build` — Astro static site build (album scan happens here, URLs from `siteConfig.siteURL`)
 3. `pagefind --site dist` — Generate search index
-4. `node scripts/optimize-images.js --dist` — Optimize output images
-5. `node scripts/compress-fonts.js` — Font chunking (unicode-range split via cn-font-split, outputs per-font chunk directory with `result.css` entry)
-6. `node scripts/compress-dist.mjs` — Pre-compress dist text assets (brotli level 11 / gzip level 9, configurable via `distCompressConfig`)
+4. `node scripts/optimize-images.ts --dist` — Optimize output images
+5. `node scripts/compress-fonts.ts` — Font chunking (unicode-range split via cn-font-split, outputs per-font chunk directory with `result.css` entry)
+6. `node scripts/compress-dist.ts` — Pre-compress dist text assets (brotli level 11 / gzip level 9, configurable via `distCompressConfig`)
 
 ## Commit Conventions
 

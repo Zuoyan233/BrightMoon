@@ -15,10 +15,67 @@ const OUTPUT_FILE = path.join(
 	"../src/config/user/bangumi-data.json",
 );
 
+// Bangumi 条目信息（仅声明用到的字段）
+interface BangumiSubject {
+	id: number;
+	name: string;
+	name_cn?: string;
+	date?: string;
+	score?: number;
+	eps?: number;
+	summary?: string;
+	short_summary?: string;
+	images?: { medium?: string };
+	tags?: { name: string }[];
+}
+
+// Bangumi infobox 项
+interface BangumiInfoboxItem {
+	key: string;
+	value: string | { v: string }[];
+}
+
+// Bangumi 条目详情（/v0/subjects/{id} 响应）
+interface BangumiSubjectDetail {
+	infobox?: BangumiInfoboxItem[];
+	summary?: string;
+}
+
+// Bangumi 用户收藏条目（/v0/users/{id}/collections 响应中的条目）
+interface BangumiCollectionItem {
+	subject_id: number;
+	rate: number;
+	ep_status: number;
+	subject?: BangumiSubject;
+}
+
+// 收藏接口响应
+interface BangumiCollectionResponse {
+	data?: BangumiCollectionItem[];
+}
+
+// 处理后的番剧数据
+interface ProcessedAnime {
+	title: string;
+	status: string;
+	rating: number;
+	cover: string;
+	description: string;
+	episodes: string;
+	year: string;
+	genre: string[];
+	studio: string;
+	link: string;
+	progress: number;
+	totalEpisodes: number;
+	startDate: string;
+	endDate: string;
+}
+
 // 读取所有配置文件内容
-async function readAllConfigContents() {
+async function readAllConfigContents(): Promise<string[]> {
 	const dirs = ["user", "defaults"];
-	const contents = [];
+	const contents: string[] = [];
 	for (const dir of dirs) {
 		const dirPath = path.join(CONFIG_DIR, dir);
 		try {
@@ -34,7 +91,7 @@ async function readAllConfigContents() {
 }
 
 // 匹配配置文件中的正则表达式
-async function matchConfig(regex) {
+async function matchConfig(regex: RegExp): Promise<RegExpMatchArray | null> {
 	for (const content of await readAllConfigContents()) {
 		const match = content.match(regex);
 		if (match) return match;
@@ -43,7 +100,7 @@ async function matchConfig(regex) {
 }
 
 // 从配置文件中获取用户 ID
-async function getUserIdFromConfig() {
+async function getUserIdFromConfig(): Promise<string> {
 	const userIdRegex =
 		/anime:\s*\{[\s\S]*?bangumi:\s*\{[\s\S]*?userId:\s*["']([^"']+)["']/;
 
@@ -55,7 +112,7 @@ async function getUserIdFromConfig() {
 	throw new Error("Could not find anime.bangumi.userId in config files");
 }
 
-async function getAnimeModeFromConfig() {
+async function getAnimeModeFromConfig(): Promise<string> {
 	const modeRegex = /anime:\s*\{[^{}]*?mode:\s*["']([^"']*)["']/;
 
 	const match = await matchConfig(modeRegex);
@@ -63,10 +120,13 @@ async function getAnimeModeFromConfig() {
 }
 
 // 模拟延迟防止 API 限制
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const delay = (ms: number): Promise<void> =>
+	new Promise((resolve) => setTimeout(resolve, ms));
 
 // 获取动画详情
-async function fetchSubjectDetail(subjectId) {
+async function fetchSubjectDetail(
+	subjectId: number,
+): Promise<BangumiSubjectDetail | null> {
 	try {
 		const response = await fetch(`${API_BASE}/v0/subjects/${subjectId}`);
 		if (!response.ok) return null;
@@ -77,7 +137,9 @@ async function fetchSubjectDetail(subjectId) {
 }
 
 // 从动画详情中提取制作公司
-function getStudioFromInfobox(infobox) {
+function getStudioFromInfobox(
+	infobox: BangumiInfoboxItem[] | undefined,
+): string {
 	if (!Array.isArray(infobox)) return "Unknown";
 
 	const targetKeys = ["动画制作", "制作", "製作", "开发"];
@@ -98,8 +160,11 @@ function getStudioFromInfobox(infobox) {
 }
 
 // 获取用户收藏数据
-async function fetchCollection(userId, type) {
-	let allData = [];
+async function fetchCollection(
+	userId: string,
+	type: number,
+): Promise<BangumiCollectionItem[]> {
+	let allData: BangumiCollectionItem[] = [];
 	let offset = 0;
 	const limit = 50;
 	let hasMore = true;
@@ -121,7 +186,7 @@ async function fetchCollection(userId, type) {
 				throw new Error(`API Error ${response.status}`);
 			}
 
-			const data = await response.json();
+			const data: BangumiCollectionResponse = await response.json();
 
 			if (data.data && data.data.length > 0) {
 				allData = [...allData, ...data.data];
@@ -135,7 +200,7 @@ async function fetchCollection(userId, type) {
 				await delay(300);
 			}
 		} catch (e) {
-			console.error(`Fetch failed (Type ${type}):`, e.message);
+			console.error(`Fetch failed (Type ${type}):`, e instanceof Error ? e.message : e);
 			hasMore = false;
 		}
 	}
@@ -144,8 +209,11 @@ async function fetchCollection(userId, type) {
 }
 
 // 处理数据
-async function processData(items, status) {
-	const results = [];
+async function processData(
+	items: BangumiCollectionItem[],
+	status: string,
+): Promise<ProcessedAnime[]> {
+	const results: ProcessedAnime[] = [];
 	let count = 0;
 	const total = items.length;
 
@@ -206,7 +274,7 @@ async function processData(items, status) {
 }
 
 // 主函数
-async function main() {
+async function main(): Promise<void> {
 	console.log("Initializing Bangumi data update script...\n");
 
 	const animeMode = await getAnimeModeFromConfig();
@@ -228,7 +296,7 @@ async function main() {
 		{ type: 5, status: "dropped" },
 	];
 
-	let finalAnimeList = [];
+	let finalAnimeList: ProcessedAnime[] = [];
 
 	for (const c of collections) {
 		const rawData = await fetchCollection(USER_ID, c.type);
@@ -251,7 +319,7 @@ async function main() {
 }
 
 // 处理异常
-main().catch((err) => {
+main().catch((err: unknown) => {
 	console.error("✘ Script execution error:");
 	console.error(err);
 	process.exit(1);

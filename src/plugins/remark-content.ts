@@ -24,7 +24,10 @@ interface AstroData {
 }
 
 // 提取文章摘要、计算阅读时间和字数（支持 CJK）
-export function remarkContent() {
+export function remarkContent(): (
+	tree: Root,
+	{ data }: { data: AstroData },
+) => void {
 	// 提取文章摘要、计算阅读时间和字数（支持 CJK）
 	return (tree: Root, { data }: { data: AstroData }) => {
 		if (!data.astro) {

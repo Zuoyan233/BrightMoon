@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadEnv } from "./load-env.js";
+import { loadEnv } from "./load-env.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 loadEnv();
 
 // 从 sitemap 文件中解析 URL 列表
-function parseSitemap(sitemapPath) {
+function parseSitemap(sitemapPath: string): string[] {
 	const sitemapContent = fs.readFileSync(sitemapPath, "utf-8");
 
 	// 使用正则表达式提取 URL
@@ -30,7 +30,7 @@ function parseSitemap(sitemapPath) {
 }
 
 // 提交 URL 到 Bing IndexNow API
-async function submitToIndexNow(urls) {
+async function submitToIndexNow(urls: string[]): Promise<void> {
 	if (!urls || urls.length === 0) {
 		console.log("⚠ No URLs to submit");
 		return;
@@ -38,7 +38,7 @@ async function submitToIndexNow(urls) {
 
 	// 限制每次提交的 URL 数量（IndexNow API 有数量限制）
 	const MAX_URLS_PER_REQUEST = 10000; // IndexNow API 限制最大 10000 个URL
-	const urlChunks = [];
+	const urlChunks: string[][] = [];
 
 	for (let i = 0; i < urls.length; i += MAX_URLS_PER_REQUEST) {
 		urlChunks.push(urls.slice(i, i + MAX_URLS_PER_REQUEST));
@@ -118,17 +118,17 @@ async function submitToIndexNow(urls) {
 						);
 				}
 			}
-		} catch (error) {
+		} catch (error: unknown) {
 			console.error(
 				`❌ Error occurred during batch ${i + 1} URL submission:`,
-				error.message,
+				(error as Error).message,
 			);
 		}
 	}
 }
 
 // 主函数
-async function main() {
+async function main(): Promise<void> {
 	console.log("🚀 Starting Bing IndexNow URL submission task...\n");
 
 	// 构建输出目录路径
@@ -170,8 +170,11 @@ async function main() {
 		await submitToIndexNow(filteredUrls);
 
 		console.log("\n🎉 Bing IndexNow URL submission task completed!");
-	} catch (error) {
-		console.error("❌ Error occurred during execution:", error.message);
+	} catch (error: unknown) {
+		console.error(
+			"❌ Error occurred during execution:",
+			(error as Error).message,
+		);
 		process.exit(1);
 	}
 }

@@ -1,9 +1,11 @@
 /**
  * Expressive Code 插件 - 在代码块右上角显示语言标签
  */
+
+import type { ExpressiveCodePlugin } from "@expressive-code/core";
 import { definePlugin } from "@expressive-code/core";
 
-export function pluginLanguageBadge() {
+export function pluginLanguageBadge(): ExpressiveCodePlugin {
 	return definePlugin({
 		name: "Language Badge",
 		hooks: {

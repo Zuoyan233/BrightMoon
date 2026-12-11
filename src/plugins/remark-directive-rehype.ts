@@ -21,7 +21,7 @@ interface DirectiveChild {
 }
 
 // 解析自定义指令节点
-export function parseDirectiveNode() {
+export function parseDirectiveNode(): (tree: Root) => void {
 	return (tree: Root) => {
 		visit(tree, (node) => {
 			const nodeType = (node as { type: string }).type;

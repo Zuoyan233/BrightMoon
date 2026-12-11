@@ -384,7 +384,7 @@ class VersionChecker {
 	}
 
 	// 显示对话框
-	showDialog(dialog: HTMLDialogElement | null) {
+	showDialog(dialog: HTMLDialogElement | null): void {
 		if (!dialog) return;
 		dialog.showModal();
 		requestAnimationFrame(() => {
@@ -393,7 +393,7 @@ class VersionChecker {
 	}
 
 	// 隐藏对话框
-	hideDialog(dialog: HTMLDialogElement | null) {
+	hideDialog(dialog: HTMLDialogElement | null): void {
 		if (!dialog) return;
 		dialog.classList.remove("dialog-show");
 		setTimeout(() => {
@@ -402,7 +402,7 @@ class VersionChecker {
 	}
 
 	// 设置对话框
-	setupDialogs() {
+	setupDialogs(): void {
 		const allFailedDialogs = document.querySelectorAll<HTMLDialogElement>(
 			".version-check-failed-dialog",
 		);
@@ -446,7 +446,7 @@ class VersionChecker {
 	}
 
 	// 设置对话框事件监听器
-	setupDialogEventListeners() {
+	setupDialogEventListeners(): void {
 		if (this.bodyFailedDialog) {
 			const failedClose = this.bodyFailedDialog.querySelector(
 				".version-check-failed-close",
@@ -505,7 +505,7 @@ class VersionChecker {
 	}
 
 	// 重置所有小部件
-	resetAllWidgets() {
+	resetAllWidgets(): void {
 		const widgets = document.querySelectorAll(".version-check-widget");
 		for (let w = 0; w < widgets.length; w++) {
 			const widget = widgets[w];
@@ -548,7 +548,7 @@ class VersionChecker {
 	}
 
 	// 设置所有小部件
-	setupWidgets() {
+	setupWidgets(): void {
 		const self = this;
 		const widgets = document.querySelectorAll(".version-check-widget");
 		for (let w = 0; w < widgets.length; w++) {
@@ -821,7 +821,7 @@ class VersionChecker {
 	}
 
 	// 注册版本检查渲染器
-	registerVersionCheckRenderer() {
+	registerVersionCheckRenderer(): void {
 		const self = this;
 		function renderer() {
 			const allWidgets = document.querySelectorAll(".version-check-widget");
@@ -850,7 +850,7 @@ class VersionChecker {
 	}
 
 	// 初始化版本检查器
-	init() {
+	init(): void {
 		if (document.readyState === "loading") {
 			document.addEventListener("DOMContentLoaded", () => {
 				this.setupDialogs();
@@ -876,7 +876,7 @@ class VersionChecker {
 	}
 
 	// 尝试自动检查更新
-	tryAutoCheck() {
+	tryAutoCheck(): void {
 		if (!this.config.autoCheck) return;
 		if (!this.config.versionCheckApiUrl) return;
 		const btn = document.querySelector(
@@ -890,7 +890,7 @@ class VersionChecker {
 	}
 
 	// 在 Swup 内容替换时重新初始化版本检查器
-	reinitializeOnSwupContentReplace() {
+	reinitializeOnSwupContentReplace(): void {
 		if (typeof window !== "undefined" && window.swup && window.swup.hooks) {
 			window.swup.hooks.on("content:replace", () => {
 				setTimeout(() => {

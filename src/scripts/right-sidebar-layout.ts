@@ -6,7 +6,7 @@
 let _layoutAC: AbortController | null = null;
 
 // 初始化页面布局
-function initPageLayout(_pageType?: string) {
+function initPageLayout(_pageType?: string): void {
 	if (_layoutAC) {
 		_layoutAC.abort();
 	}
@@ -105,7 +105,7 @@ function isDesktop() {
 }
 
 // 隐藏右侧边栏
-function hideRightSidebar() {
+function hideRightSidebar(): void {
 	const rightSidebar = document.querySelector(
 		".right-sidebar-container",
 	) as HTMLElement | null;
@@ -130,7 +130,7 @@ function hideRightSidebar() {
 }
 
 // 显示右侧边栏
-function showRightSidebar() {
+function showRightSidebar(): void {
 	const rightSidebar = document.querySelector(
 		".right-sidebar-container",
 	) as HTMLElement | null;

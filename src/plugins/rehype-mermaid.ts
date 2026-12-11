@@ -8,7 +8,7 @@ import { visit } from "unist-util-visit";
 import mermaidRenderScript from "./mermaid-render-script.ts?raw";
 
 // 解析 Mermaid 容器并转换为可渲染的 Mermaid 图表结构
-export function rehypeMermaid() {
+export function rehypeMermaid(): (tree: Root) => void {
 	return (tree: Root) => {
 		visit(tree, "element", (node: Element) => {
 			if (

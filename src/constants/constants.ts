@@ -3,12 +3,12 @@ export const PAGE_SIZE = 8;
 export const LIGHT_MODE = "light",
 	DARK_MODE = "dark",
 	SYSTEM_MODE = "system";
-export const DEFAULT_THEME = SYSTEM_MODE;
+export const DEFAULT_THEME: typeof SYSTEM_MODE = SYSTEM_MODE;
 
 // Banner 高度，单位：vh
 export const BANNER_HEIGHT = 35;
 export const BANNER_HEIGHT_EXTEND = 30;
-export const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
+export const BANNER_HEIGHT_HOME: number = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
 export const BANNER_HEIGHT_FULLSCREEN = 100;
 
 // 页面宽度，单位：rem

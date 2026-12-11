@@ -6,7 +6,7 @@ import type { Root } from "mdast";
 import { visit } from "unist-util-visit";
 
 // 定义 Remark 插件函数
-export function remarkMermaid() {
+export function remarkMermaid(): (tree: Root) => void {
 	return (tree: Root) => {
 		visit(tree, "code", (node) => {
 			if (node.lang === "mermaid") {

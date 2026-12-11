@@ -7,7 +7,7 @@ BrightMoon is a distinctive anime-aesthetic static blog template that blends mod
 **_Like the bright moon rising, its clear radiance remains as ever._** <br>
 **_Taking this as a starting point, set forth anew._**
 
-[![Node.js >= 22](https://img.shields.io/badge/node.js-%3E%3D22-brightgreen)](https://nodejs.org/)
+[![Node.js >= 24](https://img.shields.io/badge/node.js-%3E%3D24-brightgreen)](https://nodejs.org/)
 [![pnpm >= `12`](https://img.shields.io/badge/pnpm-%3E%3D12-blue)](https://pnpm.io/)
 [![Astro](https://img.shields.io/badge/Astro-7.4.14-orange)](https://astro.build/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-blue)](https://www.typescriptlang.org/)
@@ -145,7 +145,7 @@ As Mizuki has ceased maintenance, BrightMoon now continues to be maintained as a
 
 ## ⚡ How to run this project?
 
-1. **Install Node.js:** This project requires Node.js 22 or higher.
+1. **Install Node.js:** This project requires Node.js 24 or higher.
 
 2. **Install Git:** This project uses Git for version control, ensure it is installed and configured.
 
@@ -233,17 +233,17 @@ As Mizuki has ceased maintenance, BrightMoon now continues to be maintained as a
 
   **Configuration fields:**
 
-  | Field         | Required | Description                            | Default         |
-  | ------------- | -------- | -------------------------------------- | --------------- |
-  | (key)         | Yes      | Album ID (must match the folder name)  | -               |
-  | `title`       | No       | Album title                            | Use folder name |
-  | `description` | No       | Album description                      | Empty           |
-  | `date`        | No       | Album date (format: YYYY-MM-DD)        | Current date    |
-  | `location`    | No       | Shooting location                      | Empty           |
-  | `tags`        | No       | Tag array                              | `[]`            |
-  | `layout`      | No       | Layout: `grid` or `masonry`            | `grid`          |
-  | `columns`     | No       | Number of columns (2-4)                | `3`             |
-  | `hidden`      | No       | Hide album                             | `false`         |
+  | Field         | Required | Description                           | Default         |
+  | ------------- | -------- | ------------------------------------- | --------------- |
+  | (key)         | Yes      | Album ID (must match the folder name) | -               |
+  | `title`       | No       | Album title                           | Use folder name |
+  | `description` | No       | Album description                     | Empty           |
+  | `date`        | No       | Album date (format: YYYY-MM-DD)       | Current date    |
+  | `location`    | No       | Shooting location                     | Empty           |
+  | `tags`        | No       | Tag array                             | `[]`            |
+  | `layout`      | No       | Layout: `grid` or `masonry`           | `grid`          |
+  | `columns`     | No       | Number of columns (2-4)               | `3`             |
+  | `hidden`      | No       | Hide album                            | `false`         |
 
   **External Link Image Mode**
 
@@ -445,21 +445,21 @@ As Mizuki has ceased maintenance, BrightMoon now continues to be maintained as a
 
 10. **All commands are run from the project root:**
 
-| Command                    | Action                                         |
-| :------------------------- | :--------------------------------------------- |
-| `pnpm install`             | Install dependencies                           |
-| `pnpm dev`                 | Start local dev server at `localhost:4321`     |
-| `pnpm build`               | Build production site to `./dist/`             |
-| `pnpm preview`             | Preview the build locally before deployment    |
-| `pnpm brightmoon-upgrade`  | Run the BrightMoon blog framework upgrade tool |
-| `pnpm check`               | Run Astro error checks                         |
-| `pnpm format`              | Format code using Biome                        |
-| `pnpm lint`                | Check and fix code issues                      |
-| `pnpm optimize-images`     | Run image volume compression tool              |
-| `pnpm compress-dist`       | Run dist pre-compression tool (.br/.gz files)  |
+| Command                    | Action                                                                             |
+| :------------------------- | :--------------------------------------------------------------------------------- |
+| `pnpm install`             | Install dependencies                                                               |
+| `pnpm dev`                 | Start local dev server at `localhost:4321`                                         |
+| `pnpm build`               | Build production site to `./dist/`                                                 |
+| `pnpm preview`             | Preview the build locally before deployment                                        |
+| `pnpm brightmoon-upgrade`  | Run the BrightMoon blog framework upgrade tool                                     |
+| `pnpm check`               | Run Astro error checks                                                             |
+| `pnpm format`              | Format code using Biome                                                            |
+| `pnpm lint`                | Check and fix code issues                                                          |
+| `pnpm optimize-images`     | Run image volume compression tool                                                  |
+| `pnpm compress-dist`       | Run dist pre-compression tool (.br/.gz files)                                      |
 | `pnpm lighthouse`          | Run Lighthouse audits (mobile + desktop reports, requires `CHROME_PATH` in `.env`) |
-| `pnpm new-post <filename>` | Create a new blog post                         |
-| `pnpm astro ...`           | Run Astro CLI commands                         |
+| `pnpm new-post <filename>` | Create a new blog post                                                             |
+| `pnpm astro ...`           | Run Astro CLI commands                                                             |
 
 ---
 

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 // 获取当前日期，格式为 YYYY-MM-DD
-function getDate() {
+function getDate(): string {
 	const today = new Date();
 	const year = today.getFullYear();
 	const month = String(today.getMonth() + 1).padStart(2, "0");

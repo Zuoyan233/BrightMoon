@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 
 // 加载 .env 文件
-export function loadEnv() {
+export function loadEnv(): void {
 	const envPath = path.join(rootDir, ".env");
 	if (fs.existsSync(envPath)) {
 		const envContent = fs.readFileSync(envPath, "utf-8");

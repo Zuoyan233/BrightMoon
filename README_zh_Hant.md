@@ -7,7 +7,7 @@ BrightMoon 是一款兼具現代簡約與優雅氣質的獨特二次元美學靜
 **_如明月初升，清輝如故_** <br>
 **_以此為始，重新出發。_**
 
-[![Node.js >= 22](https://img.shields.io/badge/node.js-%3E%3D22-brightgreen)](https://nodejs.org/)
+[![Node.js >= 24](https://img.shields.io/badge/node.js-%3E%3D24-brightgreen)](https://nodejs.org/)
 [![pnpm >= `12`](https://img.shields.io/badge/pnpm-%3E%3D12-blue)](https://pnpm.io/)
 [![Astro](https://img.shields.io/badge/Astro-7.4.14-orange)](https://astro.build/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-blue)](https://www.typescriptlang.org/)
@@ -145,7 +145,7 @@ BrightMoon 是一款兼具現代簡約與優雅氣質的獨特二次元美學靜
 
 ## ⚡ 如何執行本專案？
 
-1. **安裝 Node.js：** 本專案需要 Node.js 22 或以上版本。
+1. **安裝 Node.js：** 本專案需要 Node.js 24 或以上版本。
 
 2. **安裝 Git：** 本專案使用 Git 進行版本控制，請確保已安裝並配置好 Git。
 
@@ -445,21 +445,21 @@ BrightMoon 是一款兼具現代簡約與優雅氣質的獨特二次元美學靜
 
 10. **所有指令都在專案根目錄執行：**
 
-| 指令                      | 操作                                   |
-| :------------------------ | :------------------------------------- |
-| `pnpm install`            | 安裝依賴                               |
-| `pnpm dev`                | 在 `localhost:4321` 啟動本地開發伺服器 |
-| `pnpm build`              | 構建生產站點到 `./dist/`               |
-| `pnpm preview`            | 在部署前本地預覽構建                   |
-| `pnpm brightmoon-upgrade` | 執行 BrightMoon 部落格框架升級工具     |
-| `pnpm check`              | 執行 Astro 錯誤檢查                    |
-| `pnpm format`             | 使用 Biome 格式化程式碼                |
-| `pnpm lint`               | 檢查並修復程式碼問題                   |
-| `pnpm optimize-images`    | 執行圖片體積壓縮工具                   |
-| `pnpm compress-dist`      | 執行構建產物預壓縮工具（.br/.gz）      |
+| 指令                      | 操作                                                                   |
+| :------------------------ | :--------------------------------------------------------------------- |
+| `pnpm install`            | 安裝依賴                                                               |
+| `pnpm dev`                | 在 `localhost:4321` 啟動本地開發伺服器                                 |
+| `pnpm build`              | 構建生產站點到 `./dist/`                                               |
+| `pnpm preview`            | 在部署前本地預覽構建                                                   |
+| `pnpm brightmoon-upgrade` | 執行 BrightMoon 部落格框架升級工具                                     |
+| `pnpm check`              | 執行 Astro 錯誤檢查                                                    |
+| `pnpm format`             | 使用 Biome 格式化程式碼                                                |
+| `pnpm lint`               | 檢查並修復程式碼問題                                                   |
+| `pnpm optimize-images`    | 執行圖片體積壓縮工具                                                   |
+| `pnpm compress-dist`      | 執行構建產物預壓縮工具（.br/.gz）                                      |
 | `pnpm lighthouse`         | 執行 Lighthouse 檢測（行動裝置＋桌面報告，需在 .env 設定 CHROME_PATH） |
-| `pnpm new-post <檔名>`    | 建立新部落格文章                       |
-| `pnpm astro ...`          | 執行 Astro CLI 指令                    |
+| `pnpm new-post <檔名>`    | 建立新部落格文章                                                       |
+| `pnpm astro ...`          | 執行 Astro CLI 指令                                                    |
 
 ---
 

@@ -25,14 +25,14 @@ class CodeBlockCollapser {
 	}
 
 	// 日志记录函数
-	log(...args: unknown[]) {
+	log(...args: unknown[]): void {
 		if (this.debug) {
 			console.log("[CodeBlockCollapser]", ...args);
 		}
 	}
 
 	// 初始化函数
-	init() {
+	init(): void {
 		this.log("Initializing...");
 		if (document.readyState === "loading") {
 			document.addEventListener("DOMContentLoaded", () => {
@@ -49,7 +49,7 @@ class CodeBlockCollapser {
 	}
 
 	// 设置主题优化器同步函数
-	setupThemeOptimizerSync() {
+	setupThemeOptimizerSync(): void {
 		if (this._themeOptimizerReadyHandler) {
 			document.removeEventListener(
 				"themeOptimizerReady",
@@ -80,7 +80,7 @@ class CodeBlockCollapser {
 	}
 
 	// 同步主题优化器函数
-	syncWithThemeOptimizer() {
+	syncWithThemeOptimizer(): void {
 		if (window.themeOptimizer) {
 			const shouldHideDuringTransition =
 				window.themeOptimizer.hideCodeBlocksDuringTransition;
@@ -108,7 +108,7 @@ class CodeBlockCollapser {
 	}
 
 	// 设置主题监听器函数
-	setupThemeChangeListener() {
+	setupThemeChangeListener(): void {
 		if (this.themeObserver) {
 			this.themeObserver.disconnect();
 		}
@@ -164,7 +164,7 @@ class CodeBlockCollapser {
 	}
 
 	// 设置代码块函数
-	setupCodeBlocks() {
+	setupCodeBlocks(): void {
 		requestAnimationFrame(() => {
 			const codeBlocks = document.querySelectorAll(".expressive-code");
 			this.log(`Found ${codeBlocks.length} code blocks to process`);
@@ -182,7 +182,7 @@ class CodeBlockCollapser {
 	}
 
 	// 代码块增强函数
-	enhanceCodeBlock(codeBlock: Element) {
+	enhanceCodeBlock(codeBlock: Element): void {
 		const frame = codeBlock.querySelector(".frame");
 		if (!frame) {
 			this.log("No frame found in code block, skipping");
@@ -217,7 +217,7 @@ class CodeBlockCollapser {
 	}
 
 	// 绑定折叠/展开事件函数
-	bindToggleEvents(codeBlock: Element, button: HTMLButtonElement) {
+	bindToggleEvents(codeBlock: Element, button: HTMLButtonElement): void {
 		button.addEventListener("click", (e) => {
 			e.preventDefault();
 			e.stopPropagation();
@@ -233,7 +233,7 @@ class CodeBlockCollapser {
 	}
 
 	// 切换折叠/展开状态函数
-	toggleCollapse(codeBlock: Element) {
+	toggleCollapse(codeBlock: Element): void {
 		const isCollapsed = codeBlock.classList.contains("collapsed");
 
 		requestAnimationFrame(() => {
@@ -253,7 +253,7 @@ class CodeBlockCollapser {
 	}
 
 	// 监听页面变化函数
-	observePageChanges() {
+	observePageChanges(): void {
 		if (this.isThemeChanging) return;
 
 		if (this.observer) {
@@ -299,7 +299,7 @@ class CodeBlockCollapser {
 	}
 
 	// 销毁函数
-	destroy() {
+	destroy(): void {
 		if (this.observer) {
 			this.observer.disconnect();
 			this.observer = null;
@@ -323,7 +323,7 @@ class CodeBlockCollapser {
 	}
 
 	// 折叠所有代码块函数
-	collapseAll() {
+	collapseAll(): void {
 		const allBlocks = document.querySelectorAll(".expressive-code.expanded");
 		allBlocks.forEach((block) => {
 			this.toggleCollapse(block);
@@ -331,7 +331,7 @@ class CodeBlockCollapser {
 	}
 
 	// 展开所有代码块函数
-	expandAll() {
+	expandAll(): void {
 		const allBlocks = document.querySelectorAll(".expressive-code.collapsed");
 		allBlocks.forEach((block) => {
 			this.toggleCollapse(block);
@@ -340,14 +340,14 @@ class CodeBlockCollapser {
 }
 
 // 代码块折叠器实例
-const codeBlockCollapser = new CodeBlockCollapser();
+const codeBlockCollapser: CodeBlockCollapser = new CodeBlockCollapser();
 
 // 暴露代码块折叠器实例
 window.CodeBlockCollapser = CodeBlockCollapser;
 window.codeBlockCollapser = codeBlockCollapser;
 
 // 设置 Swup 钩子函数
-function setupSwupHooks() {
+function setupSwupHooks(): boolean {
 	if (window.swup) {
 		codeBlockCollapser.log("Setting up Swup hooks");
 

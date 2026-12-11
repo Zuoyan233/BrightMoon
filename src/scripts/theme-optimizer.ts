@@ -53,7 +53,7 @@ class ThemeOptimizer {
 	}
 
 	// 初始化主题优化器
-	init() {
+	init(): void {
 		this.initFromConfig();
 		this.initCodeBlockOptimization();
 		this.interceptThemeSwitch();
@@ -64,7 +64,7 @@ class ThemeOptimizer {
 	}
 
 	// 设置 Swup 钩子
-	setupSwupHooks() {
+	setupSwupHooks(): void {
 		const setupHooks = () => {
 			if (window.swup) {
 				window.swup.hooks.on("page:view", () => {
@@ -104,7 +104,7 @@ class ThemeOptimizer {
 	}
 
 	// 强制应用主题过渡样式
-	forceApplyThemeTransitionStyles() {
+	forceApplyThemeTransitionStyles(): void {
 		const codeBlocks =
 			document.querySelectorAll<HTMLElement>(".expressive-code");
 
@@ -139,7 +139,7 @@ class ThemeOptimizer {
 	}
 
 	// 从配置中初始化主题优化器
-	initFromConfig() {
+	initFromConfig(): void {
 		try {
 			const configCarrier = document.getElementById("config-carrier");
 			if (
@@ -155,7 +155,7 @@ class ThemeOptimizer {
 	}
 
 	// 应用代码块过渡行为
-	applyCodeBlockTransitionBehavior() {
+	applyCodeBlockTransitionBehavior(): void {
 		const codeBlocks = document.querySelectorAll(".expressive-code");
 
 		codeBlocks.forEach((block) => {
@@ -170,7 +170,7 @@ class ThemeOptimizer {
 	}
 
 	// 更新临时样式表
-	updateTempStyleSheet() {
+	updateTempStyleSheet(): void {
 		if (this.tempStyleSheet) {
 			let content = this.tempStyleSheet.textContent ?? "";
 
@@ -192,7 +192,7 @@ class ThemeOptimizer {
 	}
 
 	// 初始化代码块优化
-	initCodeBlockOptimization() {
+	initCodeBlockOptimization(): void {
 		this.codeBlockObserver = new IntersectionObserver(
 			(entries) => {
 				entries.forEach((entry) => {
@@ -227,7 +227,7 @@ class ThemeOptimizer {
 	}
 
 	// 观察所有代码块
-	observeCodeBlocks() {
+	observeCodeBlocks(): void {
 		this.visibleBlocks.clear();
 
 		requestAnimationFrame(() => {
@@ -245,7 +245,7 @@ class ThemeOptimizer {
 	}
 
 	// 设置主题切换监听器
-	setupThemeListener() {
+	setupThemeListener(): void {
 		const themeObserver = new MutationObserver((mutations) => {
 			for (const mutation of mutations) {
 				if (
@@ -267,7 +267,7 @@ class ThemeOptimizer {
 	}
 
 	// 处理主题切换事件
-	handleThemeChange(newTheme: string | null) {
+	handleThemeChange(newTheme: string | null): void {
 		this.pendingThemeUpdate = newTheme;
 
 		const visibleBlocksArray = Array.from(this.visibleBlocks);
@@ -278,7 +278,7 @@ class ThemeOptimizer {
 	}
 
 	// 批量更新代码块主题
-	batchUpdateBlocks(blocks: Element[], theme: string | null) {
+	batchUpdateBlocks(blocks: Element[], theme: string | null): void {
 		const batchSize = 3;
 		let currentIndex = 0;
 
@@ -302,7 +302,7 @@ class ThemeOptimizer {
 	}
 
 	// 应用主题到代码块
-	applyThemeToBlock(block: Element, theme: string | null) {
+	applyThemeToBlock(block: Element, theme: string | null): void {
 		if (theme !== null) {
 			(block as HTMLElement).dataset.themeUpdated = theme;
 		} else {
@@ -311,7 +311,7 @@ class ThemeOptimizer {
 	}
 
 	// 拦截主题切换
-	interceptThemeSwitch() {
+	interceptThemeSwitch(): void {
 		const observer = new MutationObserver((mutations) => {
 			for (const mutation of mutations) {
 				if (
@@ -340,7 +340,7 @@ class ThemeOptimizer {
 	}
 
 	// 优化主题切换
-	optimizeThemeSwitch(useViewTransition = false) {
+	optimizeThemeSwitch(useViewTransition = false): void {
 		this.isOptimizing = true;
 		this.useViewTransition = useViewTransition;
 
@@ -354,7 +354,7 @@ class ThemeOptimizer {
 	}
 
 	// 禁用重型元素的过渡和动画
-	disableHeavyAnimations() {
+	disableHeavyAnimations(): void {
 		if (!this.tempStyleSheet) {
 			this.tempStyleSheet = document.createElement("style");
 			this.tempStyleSheet.id = "theme-optimizer-temp";
@@ -411,7 +411,7 @@ class ThemeOptimizer {
 	}
 
 	// 隐藏离屏重型元素
-	hideOffscreenHeavyElements() {
+	hideOffscreenHeavyElements(): void {
 		const viewportHeight = window.innerHeight;
 		const scrollTop = window.scrollY;
 
@@ -437,7 +437,7 @@ class ThemeOptimizer {
 	}
 
 	// 强制合成层
-	forceCompositing() {
+	forceCompositing(): void {
 		const criticalElements = document.querySelectorAll<HTMLElement>(`
       .expressive-code,
       .post-card,
@@ -457,7 +457,7 @@ class ThemeOptimizer {
 	}
 
 	// 恢复主题切换后的状态
-	restoreAfterThemeSwitch(useViewTransition = false) {
+	restoreAfterThemeSwitch(useViewTransition = false): void {
 		this.isOptimizing = false;
 
 		if (useViewTransition) {
@@ -491,7 +491,7 @@ class ThemeOptimizer {
 	}
 
 	// 销毁主题优化器
-	destroy() {
+	destroy(): void {
 		if (this.codeBlockObserver) {
 			this.codeBlockObserver.disconnect();
 		}
@@ -500,7 +500,7 @@ class ThemeOptimizer {
 }
 
 // 创建主题优化器实例
-const themeOptimizer = new ThemeOptimizer();
+const themeOptimizer: ThemeOptimizer = new ThemeOptimizer();
 
 // 暴露主题优化器实例
 window.themeOptimizer = themeOptimizer;

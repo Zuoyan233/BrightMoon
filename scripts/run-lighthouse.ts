@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { loadEnv } from "./load-env.js";
+import { loadEnv } from "./load-env.ts";
 
 loadEnv();
 
@@ -26,12 +26,18 @@ if (!fs.existsSync(browserPath)) {
 const port = process.argv[2] || "4321";
 const url = `http://localhost:${port}/`;
 
-const runs = [
+// Lighthouse 运行配置
+interface LighthouseRun {
+	formFactor: string;
+	out: string;
+}
+
+const runs: LighthouseRun[] = [
 	{ formFactor: "mobile", out: "lighthouse-report-mobile.html" },
 	{ formFactor: "desktop", out: "lighthouse-report-desktop.html" },
 ];
 
-function runLH({ formFactor, out }) {
+function runLH({ formFactor, out }: LighthouseRun): Promise<void> {
 	return new Promise((resolve, reject) => {
 		const args = [
 			url,
@@ -58,7 +64,7 @@ function runLH({ formFactor, out }) {
 }
 
 // 等待本地服务器就绪
-async function waitServerReady(maxAttempts = 30) {
+async function waitServerReady(maxAttempts = 30): Promise<boolean> {
 	for (let i = 0; i < maxAttempts; i++) {
 		try {
 			const res = await fetch(url, { method: "HEAD" });
@@ -89,7 +95,7 @@ try {
 	}
 	console.log(`\n✓ Done. Reports: ${runs.map((r) => r.out).join(", ")}`);
 } catch (e) {
-	console.error(e.message);
+	console.error(e instanceof Error ? e.message : e);
 	exitCode = 1;
 } finally {
 	// 关闭 preview 服务器进程树（Windows 下 shell:true 需要整个进程树终止）

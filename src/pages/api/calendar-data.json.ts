@@ -5,7 +5,7 @@
 import { getSortedPosts } from "../../utils/content-utils";
 
 // 获取所有文章的发布日期
-export async function GET() {
+export async function GET(): Promise<Response> {
 	// 获取所有文章
 	const posts = await getSortedPosts();
 
