@@ -220,8 +220,80 @@ function deepMerge<T>(base: T, override: Partial<T> | undefined): T {
 	}
 	return result as T;
 }
-// 导出合并后的配置对象
 
+/**
+ * 数据类配置优先合并：优先使用用户配置的值，未配置回退到默认值
+ * 仅用于相册、友链、项目展示等数据类配置。
+ */
+function deepMergeOverride<T>(base: T, override: Partial<T> | undefined): T {
+	// 用户未配置的键，直接用默认值
+	if (override === undefined || override === null) return base;
+	// 如果 base 或 override 不是普通对象，直接用 override
+	if (
+		typeof base !== "object" ||
+		base === null ||
+		Array.isArray(base) ||
+		typeof override !== "object" ||
+		Array.isArray(override)
+	) {
+		return deepMerge(base, override);
+	}
+
+	const baseRecord = base as Record<string, unknown>;
+	const overrideRecord = override as Record<string, unknown>;
+
+	// 判断两个值是否完全相同（排序后逐层比较）
+	const normalize = (value: unknown): unknown => {
+		if (Array.isArray(value)) return value.map(normalize);
+		if (typeof value !== "object" || value === null) return value;
+		return Object.fromEntries(
+			Object.keys(value)
+				.sort()
+				.map((key) => [
+					key,
+					normalize((value as Record<string, unknown>)[key]),
+				]),
+		);
+	};
+	const isSame = (a: unknown, b: unknown): boolean => {
+		if (Array.isArray(a)) {
+			if (!Array.isArray(b) || a.length !== b.length) return false;
+			return a.every((item, index) => isSame(item, b[index]));
+		}
+		if (typeof a === "object" && a !== null) {
+			if (typeof b !== "object" || b === null) return false;
+			return Object.keys(a).every(
+				(key) =>
+					key in (b as Record<string, unknown>) &&
+					isSame(
+						(a as Record<string, unknown>)[key],
+						(b as Record<string, unknown>)[key],
+					),
+			);
+		}
+		return a === b;
+	};
+
+	const result: Record<string, unknown> = { ...baseRecord };
+	for (const [key, overrideVal] of Object.entries(overrideRecord)) {
+		if (overrideVal === undefined) continue;
+		const defaultValue = baseRecord[key];
+		// 如果用户配置的值与默认值相同，直接用默认值
+		if (isSame(normalize(defaultValue), normalize(overrideVal))) {
+			result[key] = defaultValue;
+			continue;
+		}
+		// 发现用户配置，直接用用户配置的值
+		result[key] = overrideVal;
+	}
+	// 未配置的键，保留默认值
+	for (const key of Object.keys(baseRecord)) {
+		if (!(key in result)) result[key] = baseRecord[key];
+	}
+	return result as T;
+}
+
+// 导出合并后的配置对象
 export const siteConfig: SiteConfig = deepMerge(
 	defaultSiteConfig,
 	userConfig.siteConfig,
@@ -342,42 +414,42 @@ export const pioConfig: PioConfig = deepMerge(
 	userConfig.pioConfig,
 );
 
-export const animeDataConfig: AnimeDataConfig = deepMerge(
+export const animeDataConfig: AnimeDataConfig = deepMergeOverride(
 	defaultAnimeDataConfig,
 	userConfig.animeDataConfig,
 );
 
-export const albumsDataConfig: AlbumsDataConfig = deepMerge(
+export const albumsDataConfig: AlbumsDataConfig = deepMergeOverride(
 	defaultAlbumsDataConfig,
 	userConfig.albumsDataConfig,
 );
 
-export const devicesDataConfig: DevicesDataConfig = deepMerge(
+export const devicesDataConfig: DevicesDataConfig = deepMergeOverride(
 	defaultDevicesDataConfig,
 	userConfig.devicesDataConfig,
 );
 
-export const diaryDataConfig: DiaryDataConfig = deepMerge(
+export const diaryDataConfig: DiaryDataConfig = deepMergeOverride(
 	defaultDiaryDataConfig,
 	userConfig.diaryDataConfig,
 );
 
-export const friendsDataConfig: FriendsDataConfig = deepMerge(
+export const friendsDataConfig: FriendsDataConfig = deepMergeOverride(
 	defaultFriendsDataConfig,
 	userConfig.friendsDataConfig,
 );
 
-export const projectsDataConfig: ProjectsDataConfig = deepMerge(
+export const projectsDataConfig: ProjectsDataConfig = deepMergeOverride(
 	defaultProjectsDataConfig,
 	userConfig.projectsDataConfig,
 );
 
-export const skillsDataConfig: SkillsDataConfig = deepMerge(
+export const skillsDataConfig: SkillsDataConfig = deepMergeOverride(
 	defaultSkillsDataConfig,
 	userConfig.skillsDataConfig,
 );
 
-export const timelineDataConfig: TimelineDataConfig = deepMerge(
+export const timelineDataConfig: TimelineDataConfig = deepMergeOverride(
 	defaultTimelineDataConfig,
 	userConfig.timelineDataConfig,
 );
