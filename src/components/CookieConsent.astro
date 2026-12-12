@@ -176,19 +176,16 @@ const dialogUid = Math.random().toString(36).slice(2, 10);
 
 <style is:global>
     .cookie-consent-bar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 9999;
         --cookie-bar-blur: none;
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 9999;
         background: var(--card-bg-transparent);
         backdrop-filter: var(--cookie-bar-blur);
-        -webkit-backdrop-filter: var(--cookie-bar-blur);
         transition:
             background 0.3s ease,
-            backdrop-filter 0.3s ease,
-            -webkit-backdrop-filter 0.3s ease;
+            backdrop-filter 0.3s ease;
     }
 
     body.wallpaper-transparent .cookie-consent-bar {
