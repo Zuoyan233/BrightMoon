@@ -38,7 +38,7 @@ function initPio() {
 			if (!pioInitialized) {
 				pioInstance = new Paul_Pio(pioOptions);
 				pioInitialized = true;
-				console.log("Pio initialized successfully (Svelte)");
+				console.log("Pio initialized successfully");
 			}
 		} catch (e) {
 			console.error("Pio initialization error:", e);

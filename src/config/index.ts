@@ -207,7 +207,7 @@ function deepMerge<T>(base: T, override: Partial<T> | undefined): T {
 
 	// 递归合并对象
 	const result: Record<string, unknown> = {
-		...(baseRec),
+		...baseRec,
 	};
 	for (const key of Object.keys(overrideRec)) {
 		const baseVal = baseRec[key];

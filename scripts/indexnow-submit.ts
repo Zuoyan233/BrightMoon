@@ -16,7 +16,7 @@ function parseSitemap(sitemapPath: string): string[] {
 	const urlMatches = sitemapContent.match(/<loc>(.*?)<\/loc>/g);
 
 	if (!urlMatches) {
-		console.error("❌ No URLs found in sitemap");
+		console.error("✗ No URLs found in sitemap");
 		return [];
 	}
 
@@ -50,7 +50,7 @@ async function submitToIndexNow(urls: string[]): Promise<void> {
 
 	if (!apiKey || !host) {
 		console.error(
-			"❌ Missing required environment variables: INDEXNOW_KEY or INDEXNOW_HOST",
+			"✗ Missing required environment variables: INDEXNOW_KEY or INDEXNOW_HOST",
 		);
 		console.error("   Please configure these variables in the .env file");
 		return;
@@ -59,7 +59,7 @@ async function submitToIndexNow(urls: string[]): Promise<void> {
 	for (let i = 0; i < urlChunks.length; i++) {
 		const chunk = urlChunks[i];
 		console.log(
-			`\n📊 Submitting batch ${i + 1}/${urlChunks.length} URLs (${chunk.length} URLs)...`,
+			`\nℹ Submitting batch ${i + 1}/${urlChunks.length} URLs (${chunk.length} URLs)...`,
 		);
 
 		try {
@@ -83,11 +83,11 @@ async function submitToIndexNow(urls: string[]): Promise<void> {
 					`⚠ Batch ${i + 1} request accepted but still processing (Status code: ${response.status})`,
 				);
 				console.warn(
-					"This is not a standard success status code, you may need to check API documentation",
+					"⚠ This is not a standard success status code, you may need to check API documentation",
 				);
 			} else {
 				console.error(
-					`❌ Batch ${i + 1} URLs submission failed, Status code: ${response.status}`,
+					`✗ Batch ${i + 1} URLs submission failed, Status code: ${response.status}`,
 				);
 				const responseBody = await response.text();
 				console.error(`   Response body: ${responseBody}`);
@@ -120,7 +120,7 @@ async function submitToIndexNow(urls: string[]): Promise<void> {
 			}
 		} catch (error: unknown) {
 			console.error(
-				`❌ Error occurred during batch ${i + 1} URL submission:`,
+				`✗ Error occurred during batch ${i + 1} URL submission:`,
 				(error as Error).message,
 			);
 		}
@@ -129,16 +129,16 @@ async function submitToIndexNow(urls: string[]): Promise<void> {
 
 // 主函数
 async function main(): Promise<void> {
-	console.log("🚀 Starting Bing IndexNow URL submission task...\n");
+	console.log("ℹ Starting Bing IndexNow URL submission task...\n");
 
 	// 构建输出目录路径
 	const distDir = path.join(__dirname, "../dist");
 	const sitemapPath = path.join(distDir, "sitemap-0.xml");
 
 	if (!fs.existsSync(sitemapPath)) {
-		console.error(`❌ Sitemap file not found: ${sitemapPath}`);
+		console.error(`✗ Sitemap file not found: ${sitemapPath}`);
 		console.error(
-			"   Please ensure the project is built before running this script",
+			"   Please ensure the project is built before running this script.",
 		);
 		process.exit(1);
 	}
@@ -169,10 +169,10 @@ async function main(): Promise<void> {
 		// 提交 URL 到 IndexNow
 		await submitToIndexNow(filteredUrls);
 
-		console.log("\n🎉 Bing IndexNow URL submission task completed!");
+		console.log("\n✓ Bing IndexNow URL submission task completed!");
 	} catch (error: unknown) {
 		console.error(
-			"❌ Error occurred during execution:",
+			"✗ Error occurred during execution:",
 			(error as Error).message,
 		);
 		process.exit(1);

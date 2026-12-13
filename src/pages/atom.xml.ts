@@ -103,11 +103,6 @@ export async function GET(context: APIContext): Promise<Response> {
 					// 成功加载：替换为优化后的绝对 URL
 					const optimizedImg = await getImage({ src: imageMod });
 					img.setAttribute("src", new URL(optimizedImg.src, context.site).href);
-				} else {
-					// 调试：记录失败的导入路径
-					console.log(
-						`Failed to load image: ${importPath} for post: ${post.id}`,
-					);
 				}
 			} else if (src.startsWith("/")) {
 				// 以 `/` 开头的图片位于 public 目录

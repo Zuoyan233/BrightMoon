@@ -18,84 +18,134 @@ const config = {
 <!-- 内联加载 Twikoo 全量脚本（含 SDK + 渲染逻辑） -->
 <script is:inline src="/assets/js/twikoo.all.min.js"></script>
 <script is:inline define:vars={{ config }}>
-	// 获取当前页面路径，去除末尾斜杠以保证路径一致性
-	function getPath() {
-		var p = window.location.pathname;
-		return p.endsWith("/") && p.length > 1 ? p.slice(0, -1) : p;
+	// 避免重复初始化，确保每个页面只初始化一次
+	if (!window.__twikooSetup) {
+		window.__twikooSetup = true;
+		setupTwikoo(config);
 	}
 
-	// 获取当前语言：优先使用翻译管理器的语言，否则回退到配置值
-	function getLang() {
-		return window.translationManager?.getTwikooLanguage() || config.lang;
-	}
+	function setupTwikoo(config) {
+		var pendingTimer = null; // 唯一的延迟初始化定时器，避免多个触发源堆叠
+		var lastKey = null; // 上次成功初始化的 path|lang，用于去重
 
-	// 记录上次初始化时使用的语言，用于判断是否需要因语言切换而重新初始化
-	var lastLang = null;
-
-	// 初始化 Twikoo 评论组件
-	function initTwikoo() {
-		// 轮询等待 Twikoo SDK 加载完成
-		if (typeof twikoo === "undefined") {
-			setTimeout(initTwikoo, 500);
-			return;
+		// 获取当前页面路径，去除末尾斜杠以保证路径一致性
+		function getPath() {
+			var p = window.location.pathname;
+			return p.endsWith("/") && p.length > 1 ? p.slice(0, -1) : p;
 		}
-		var el = document.getElementById("tcomment");
-		if (!el) return;
-		// 清空容器，避免重复初始化产生残留 DOM
-		el.innerHTML = "";
-		lastLang = getLang();
 
-		// 合并配置：使用当前语言和路径覆盖默认值
-		var cfg = Object.assign({}, config, {
-			lang: lastLang,
-			path: getPath(),
+		// 获取当前语言：优先使用翻译管理器的语言，否则回退到配置值
+		function getLang() {
+			return window.translationManager?.getTwikooLanguage() || config.lang;
+		}
+
+		// 隐私协议门控：仅当用户同意（accepted）时才允许初始化
+		function isConsentAccepted() {
+			return (
+				window.__siteNoticeConsent ||
+				localStorage.getItem("siteNoticeConsent")
+			) === "accepted";
+		}
+
+		// 统一调度入口：所有触发源都走这里，自动合并/去重
+		function scheduleInit(delay) {
+			if (pendingTimer) clearTimeout(pendingTimer);
+			pendingTimer = setTimeout(function () {
+				pendingTimer = null;
+				initTwikoo();
+			}, delay || 0);
+		}
+
+		// 初始化 Twikoo 评论组件（同 path+lang 且已就绪时跳过）
+		function initTwikoo() {
+			var el = document.getElementById("tcomment");
+			if (!el) return;
+			// 未同意隐私协议时禁止初始化（等待用户选择或拒绝）
+			if (!isConsentAccepted()) {
+				lastKey = null;
+				delete el.dataset.twikooReady;
+				el.innerHTML = "";
+				return;
+			}
+			if (typeof twikoo === "undefined") {
+				// SDK 未就绪，轮询等待（触发源已在 scheduleInit 合并，不会堆叠）
+				setTimeout(function () {
+					initTwikoo();
+				}, 500);
+				return;
+			}
+
+			var path = getPath();
+			var lang = getLang();
+			var key = path + "|" + lang;
+			// 相同页面+语言且已初始化成功，直接跳过
+			if (key === lastKey && el.dataset.twikooReady === "1") return;
+
+			// 清空容器，避免重复初始化产生残留 DOM
+			el.innerHTML = "";
+			delete el.dataset.twikooReady;
+
+			// 合并配置：使用当前语言和路径覆盖默认值
+			var cfg = Object.assign({}, config, { lang: lang, path: path });
+
+			twikoo
+				.init(cfg)
+				.then(function () {
+					el.dataset.twikooReady = "1";
+					lastKey = key;
+					console.log("Twikoo initialized successfully");
+				})
+				.catch(function (e) {
+					console.error("Twikoo failed:", e);
+				});
+		}
+
+		// 绑定 Swup 钩子：按实例去重，Swup 重建后重新绑定（全局只注册一套逻辑）
+		function setupSwup() {
+			function bind(s) {
+				if (!s || !s.hooks || s.__twikooBound) return;
+				s.__twikooBound = true;
+				s.hooks.on("content:replace", function () {
+					lastKey = null;
+					scheduleInit(200);
+				});
+			}
+			if (window.swup?.hooks) {
+				bind(window.swup);
+			} else {
+				document.addEventListener("swup:enable", function () {
+					bind(window.swup);
+				});
+			}
+		}
+
+		// 首次加载时初始化评论
+		document.addEventListener("DOMContentLoaded", function () {
+			scheduleInit(0);
 		});
 
-		twikoo.init(cfg).catch(function (e) {
-			console.error("[Twikoo] failed:", e);
+		// 自定义页面加载事件：评论容器存在时重新调度
+		document.addEventListener("brightmoon:page:loaded", function () {
+			if (document.getElementById("tcomment")) {
+				scheduleInit(200);
+			}
 		});
+
+		// 语言切换事件：当前 path|lang 与已初始化状态不一致时重新调度
+		document.addEventListener("translate:applied", function () {
+			if (document.getElementById("tcomment")) {
+				scheduleInit(0);
+			}
+		});
+
+		// 隐私协议变更事件：同意时初始化，拒绝/未选时由 initTwikoo 内的门控拦截
+		document.addEventListener("siteNoticeConsentChange", function () {
+			if (document.getElementById("tcomment")) {
+				scheduleInit(0);
+			}
+		});
+
+		// 启动 Swup 集成
+		setupSwup();
 	}
-
-	// Swup 页面切换时的回调：重置语言状态并延迟重新初始化
-	function onContentReplace() {
-		lastLang = null;
-		setTimeout(initTwikoo, 200);
-	}
-
-	// 注册 Swup 钩子：监听 content:replace 事件以在页面切换时重新初始化评论
-	// 若 Swup 尚未就绪则等待 swup:enable 事件后再注册
-	function setupSwup() {
-		if (window.swup?.hooks) {
-			window.swup.hooks.on("content:replace", onContentReplace);
-		} else {
-			document.addEventListener("swup:enable", function () {
-				if (window.swup?.hooks) {
-					window.swup.hooks.on("content:replace", onContentReplace);
-				}
-			});
-		}
-	}
-
-	// 首次加载时初始化评论
-	document.addEventListener("DOMContentLoaded", initTwikoo);
-
-	// 自定义页面加载事件：当评论容器存在时重新初始化
-	document.addEventListener("brightmoon:page:loaded", function () {
-		if (document.getElementById("tcomment")) {
-			lastLang = null;
-			initTwikoo();
-		}
-	});
-
-	// 语言切换事件：仅当语言实际变化且评论容器存在时才重新初始化
-	document.addEventListener("translate:applied", function () {
-		var newLang = getLang();
-		if (newLang !== lastLang && document.getElementById("tcomment")) {
-			lastLang = newLang;
-			initTwikoo();
-		}
-	});
-
-	// 启动 Swup 集成
-	setupSwup();
 </script>

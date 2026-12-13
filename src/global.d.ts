@@ -54,8 +54,6 @@ declare global {
 		};
 		codeBlockCollapser?: {
 			processedBlocks: WeakSet<Element>;
-			debug: boolean;
-			log: (...args: unknown[]) => void;
 			setupCodeBlocks: () => void;
 			collapseAll: () => void;
 			expandAll: () => void;

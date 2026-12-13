@@ -83,10 +83,6 @@ export async function GET(context: APIContext): Promise<Response> {
 				if (imageMod) {
 					const optimizedImg = await getImage({ src: imageMod });
 					img.setAttribute("src", new URL(optimizedImg.src, context.site).href);
-				} else {
-					console.log(
-						`Failed to load image: ${importPath} for post: ${post.id}`,
-					);
 				}
 			} else if (src.startsWith("/")) {
 				img.setAttribute("src", new URL(src, context.site).href);

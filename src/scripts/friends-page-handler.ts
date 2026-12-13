@@ -2,8 +2,6 @@
 // 此脚本作为全局脚本加载，不受 Swup 页面切换影响
 
 (() => {
-	console.log("[Friends Global] Script loaded");
-
 	// 使用全局变量存储状态
 	if (typeof window.friendsPageState === "undefined") {
 		window.friendsPageState = {
@@ -19,8 +17,6 @@
 
 	// 初始化函数
 	function initFriendsPage() {
-		console.log("[Friends Global] initFriendsPage called");
-
 		var searchInput = document.getElementById(
 			"friend-search",
 		) as HTMLInputElement | null;
@@ -39,19 +35,8 @@
 		var friendCards = document.querySelectorAll(".friend-card");
 		var copyButtons = document.querySelectorAll(".copy-link-btn");
 
-		console.log("[Friends Global] Found elements:", {
-			cards: friendCards.length,
-			filters: tagFilters.length,
-			copyButtons: copyButtons.length,
-		});
-
 		// 清理旧的事件监听器
 		if (state.eventListeners.length > 0) {
-			console.log(
-				"[Friends Global] Cleaning",
-				state.eventListeners.length,
-				"old listeners",
-			);
 			for (let i = 0; i < state.eventListeners.length; i++) {
 				const listener = state.eventListeners[i];
 				const element = listener[0];
@@ -208,11 +193,6 @@
 		}
 
 		state.initialized = true;
-		console.log(
-			"[Friends Global] ✅ Initialization complete with",
-			state.eventListeners.length,
-			"listeners",
-		);
 		return true;
 	}
 
@@ -220,7 +200,6 @@
 	function tryInit(retries?: number) {
 		const count = retries ?? 0;
 		if (initFriendsPage()) {
-			console.log("[Friends Global] Init succeeded");
 			return;
 		}
 		if (count < 5) {
@@ -259,7 +238,6 @@
 			}
 
 			if (shouldInit) {
-				console.log("[Friends Global] DOM mutation detected");
 				state.initialized = false;
 				setTimeout(() => {
 					tryInit();
@@ -276,7 +254,6 @@
 	// 页面加载时初始化
 	if (document.readyState === "loading") {
 		document.addEventListener("DOMContentLoaded", () => {
-			console.log("[Friends Global] DOMContentLoaded");
 			tryInit();
 		});
 	} else {
@@ -297,7 +274,6 @@
 	for (let i = 0; i < events.length; i++) {
 		((eventName: string) => {
 			document.addEventListener(eventName, () => {
-				console.log("[Friends Global] Event:", eventName);
 				state.initialized = false;
 				setTimeout(() => {
 					tryInit();
@@ -305,8 +281,6 @@
 			});
 		})(events[i]);
 	}
-
-	console.log("[Friends Global] All listeners registered");
 })();
 
 export {};

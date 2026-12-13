@@ -22,7 +22,7 @@ export class AnimationManager {
 		this.initialized = true;
 		this.setupSwupIntegration();
 		this.setupGPUCleanup();
-		console.log("Animation Manager initialized");
+		console.log("Animation Manager initialized successfully");
 	}
 
 	/**

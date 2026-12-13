@@ -8,7 +8,6 @@ class CodeBlockCollapser {
 	observer: MutationObserver | null;
 	themeObserver: MutationObserver | null;
 	isThemeChanging: boolean;
-	debug: boolean;
 	_swupPageViewHandler: (() => void) | null;
 	_themeOptimizerReadyHandler: (() => void) | null;
 
@@ -18,29 +17,18 @@ class CodeBlockCollapser {
 		this.observer = null;
 		this.themeObserver = null;
 		this.isThemeChanging = false;
-		this.debug = false;
 		this._swupPageViewHandler = null;
 		this._themeOptimizerReadyHandler = null;
 		this.init();
 	}
 
-	// 日志记录函数
-	log(...args: unknown[]): void {
-		if (this.debug) {
-			console.log("[CodeBlockCollapser]", ...args);
-		}
-	}
-
 	// 初始化函数
 	init(): void {
-		this.log("Initializing...");
 		if (document.readyState === "loading") {
 			document.addEventListener("DOMContentLoaded", () => {
-				this.log("DOMContentLoaded - setting up code blocks");
 				this.setupCodeBlocks();
 			});
 		} else {
-			this.log("Document already loaded - setting up code blocks");
 			this.setupCodeBlocks();
 		}
 		this.observePageChanges();
@@ -63,7 +51,6 @@ class CodeBlockCollapser {
 		this.syncWithThemeOptimizer();
 
 		this._themeOptimizerReadyHandler = () => {
-			this.log("Theme optimizer ready, syncing code block behavior");
 			this.syncWithThemeOptimizer();
 		};
 		document.addEventListener(
@@ -93,17 +80,11 @@ class CodeBlockCollapser {
 					block.classList.remove("hide-during-transition");
 				}
 			});
-
-			this.log(
-				`Synced with theme optimizer: hide code blocks during transition = ${shouldHideDuringTransition}`,
-			);
 		} else {
 			const codeBlocks = document.querySelectorAll(".expressive-code");
 			codeBlocks.forEach((block) => {
 				block.classList.add("hide-during-transition");
 			});
-
-			this.log("Theme optimizer not available, applied default behavior");
 		}
 	}
 
@@ -167,15 +148,11 @@ class CodeBlockCollapser {
 	setupCodeBlocks(): void {
 		requestAnimationFrame(() => {
 			const codeBlocks = document.querySelectorAll(".expressive-code");
-			this.log(`Found ${codeBlocks.length} code blocks to process`);
 
-			codeBlocks.forEach((codeBlock, index) => {
+			codeBlocks.forEach((codeBlock) => {
 				if (!this.processedBlocks.has(codeBlock)) {
-					this.log(`Enhancing code block ${index + 1}`);
 					this.enhanceCodeBlock(codeBlock);
 					this.processedBlocks.add(codeBlock);
-				} else {
-					this.log(`Code block ${index + 1} already processed`);
 				}
 			});
 		});
@@ -185,16 +162,13 @@ class CodeBlockCollapser {
 	enhanceCodeBlock(codeBlock: Element): void {
 		const frame = codeBlock.querySelector(".frame");
 		if (!frame) {
-			this.log("No frame found in code block, skipping");
 			return;
 		}
 
 		if (frame.classList.contains("has-title")) {
-			this.log("Code block has title, skipping collapse feature");
 			return;
 		}
 
-		this.log("Adding collapse feature to code block");
 		codeBlock.classList.add("collapsible", "expanded");
 
 		const toggleBtn = this.createToggleButton();
@@ -349,12 +323,7 @@ window.codeBlockCollapser = codeBlockCollapser;
 // 设置 Swup 钩子函数
 function setupSwupHooks(): boolean {
 	if (window.swup) {
-		codeBlockCollapser.log("Setting up Swup hooks");
-
 		window.swup.hooks.on("page:view", () => {
-			codeBlockCollapser.log(
-				"Swup page:view event - reinitializing code blocks",
-			);
 			codeBlockCollapser.processedBlocks = new WeakSet();
 			setTimeout(() => {
 				codeBlockCollapser.setupCodeBlocks();
@@ -362,9 +331,6 @@ function setupSwupHooks(): boolean {
 		});
 
 		window.swup.hooks.on("content:replace", () => {
-			codeBlockCollapser.log(
-				"Swup content:replace event - preparing for reinitialization",
-			);
 			codeBlockCollapser.processedBlocks = new WeakSet();
 			setTimeout(() => {
 				codeBlockCollapser.setupCodeBlocks();
@@ -378,16 +344,12 @@ function setupSwupHooks(): boolean {
 
 // 初始化 Swup 钩子
 if (!setupSwupHooks()) {
-	codeBlockCollapser.log("Swup not ready, waiting for initialization");
-
 	document.addEventListener("swup:enable", () => {
-		codeBlockCollapser.log("Swup enabled, setting up hooks");
 		setupSwupHooks();
 	});
 
 	const retryInterval = setInterval(() => {
 		if (setupSwupHooks()) {
-			codeBlockCollapser.log("Swup hooks set up successfully via retry");
 			clearInterval(retryInterval);
 		}
 	}, 100);

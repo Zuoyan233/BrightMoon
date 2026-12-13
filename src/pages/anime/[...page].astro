@@ -78,7 +78,6 @@ export const getStaticPaths = (() => {
 		const shouldFetchOnDev = siteConfig.anime?.bilibili?.fetchOnDev ?? false;
 		const skipLoad = isDev && !shouldFetchOnDev;
 		if (skipLoad) {
-			console.log("[Dev] Skipping Bilibili data load (fetchOnDev is off).");
 			animeList = [];
 		} else {
 			try {
@@ -117,7 +116,6 @@ export const getStaticPaths = (() => {
 		const shouldFetchOnDev = siteConfig.anime?.bangumi?.fetchOnDev ?? false;
 		const skipLoad = isDev && !shouldFetchOnDev;
 		if (skipLoad) {
-			console.log("[Dev] Skipping Bangumi data load (fetchOnDev is off).");
 			animeList = [];
 		} else {
 			try {

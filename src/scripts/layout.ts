@@ -902,10 +902,6 @@ const setup = () => {
 					},
 				});
 				document.dispatchEvent(pageLoadedEvent);
-				console.log(
-					"Layout: Triggers brightmoon:page:loaded event, path:",
-					window.location.pathname,
-				);
 			}
 		}, 300);
 	});
@@ -1005,24 +1001,23 @@ window.onresize = () => {
 	);
 };
 
+const initPanelManager = async () => {
+	try {
+		await import("../utils/panel-manager");
+		console.log("Panel manager initialized successfully");
+	} catch (error) {
+		console.error("Failed to initialize panel manager:", error);
+	}
+};
+
 if (document.readyState === "loading") {
 	document.addEventListener("DOMContentLoaded", async () => {
 		showBanner();
-		try {
-			await import("../utils/panel-manager");
-			console.log("Panel manager initialized");
-		} catch (error) {
-			console.error("Failed to initialize panel manager:", error);
-		}
+		await initPanelManager();
 	});
 } else {
 	showBanner();
 	(async () => {
-		try {
-			await import("../utils/panel-manager");
-			console.log("Panel manager initialized");
-		} catch (error) {
-			console.error("Failed to initialize panel manager:", error);
-		}
+		await initPanelManager();
 	})();
 }
