@@ -198,13 +198,20 @@ function deepMerge<T>(base: T, override: Partial<T> | undefined): T {
 		return override as T;
 	}
 
+	// 数据类对象（如追番、相册、我的设备、日记、友链、项目展示、技能、时间线等）：用户覆盖值与默认值无交集时
+	// 视为整表替换，避免部分覆盖后默认值残留
+	const baseRec = base as Record<string, unknown>;
+	const overrideRec = override as Record<string, unknown>;
+	const hasCommonKey = Object.keys(overrideRec).some((key) => key in baseRec);
+	if (!hasCommonKey) return override as T;
+
 	// 递归合并对象
 	const result: Record<string, unknown> = {
-		...(base as Record<string, unknown>),
+		...(baseRec),
 	};
-	for (const key of Object.keys(override as Record<string, unknown>)) {
-		const baseVal = (base as Record<string, unknown>)[key];
-		const overrideVal = (override as Record<string, unknown>)[key];
+	for (const key of Object.keys(overrideRec)) {
+		const baseVal = baseRec[key];
+		const overrideVal = overrideRec[key];
 		if (
 			typeof baseVal === "object" &&
 			baseVal !== null &&
