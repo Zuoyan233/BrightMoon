@@ -88,6 +88,7 @@ function getSharedAudio(): HTMLAudioElement {
 	return sharedAudio;
 }
 
+// 设置音频事件监听器
 function setupAudioListeners(audio: HTMLAudioElement) {
 	audio.addEventListener("play", () => {
 		sharedIsPlaying = true;
@@ -111,6 +112,7 @@ function setupAudioListeners(audio: HTMLAudioElement) {
 	audio.addEventListener("loadstart", () => {});
 }
 
+// 处理音频加载成功
 function handleSharedLoadSuccess() {
 	const audio = sharedAudio;
 	if (!audio) return;
@@ -127,7 +129,7 @@ function handleSharedLoadSuccess() {
 		const playPromise = audio.play();
 		if (playPromise !== undefined) {
 			playPromise.catch((error) => {
-				console.warn("自动播放被拦截，等待用户交互:", error);
+				console.warn("Auto-play failed:", error);
 				sharedAutoplayFailed = true;
 				sharedIsPlaying = false;
 			});
@@ -135,6 +137,7 @@ function handleSharedLoadSuccess() {
 	}
 }
 
+// 处理音频加载错误
 function handleSharedLoadError() {
 	if (!sharedCurrentSong.url) return;
 	sharedIsLoading = false;
@@ -148,6 +151,7 @@ function handleSharedLoadError() {
 	}
 }
 
+// 处理音频播放结束
 function handleSharedAudioEnded() {
 	const audio = sharedAudio;
 	if (!audio) return;
@@ -161,6 +165,7 @@ function handleSharedAudioEnded() {
 	}
 }
 
+// 更新当前高亮歌词行索引
 function updateSharedCurrentLyricIndex() {
 	if (sharedLyrics.length === 0 || !sharedAudio) return;
 	const time = sharedAudio.currentTime;
@@ -173,6 +178,7 @@ function updateSharedCurrentLyricIndex() {
 	sharedCurrentLyricIndex = -1;
 }
 
+// 切换播放/暂停
 function sharedTogglePlay() {
 	const audio = getSharedAudio();
 	if (!sharedCurrentSong.url) return;
@@ -183,6 +189,7 @@ function sharedTogglePlay() {
 	}
 }
 
+// 切换随机播放
 function sharedToggleShuffle() {
 	sharedIsShuffled = !sharedIsShuffled;
 	if (sharedIsShuffled) {
@@ -190,6 +197,7 @@ function sharedToggleShuffle() {
 	}
 }
 
+// 切换重复播放
 function sharedToggleRepeat() {
 	sharedIsRepeating = (sharedIsRepeating + 1) % 3;
 	if (sharedIsRepeating !== 0) {
@@ -197,6 +205,7 @@ function sharedToggleRepeat() {
 	}
 }
 
+// 切换上一首
 function sharedPreviousSong() {
 	if (sharedPlaylist.length <= 1) return;
 	const newIndex =
@@ -204,6 +213,7 @@ function sharedPreviousSong() {
 	sharedPlaySong(newIndex);
 }
 
+// 切换下一首
 function sharedNextSong(autoPlay = true) {
 	if (sharedPlaylist.length <= 1) return;
 	let newIndex: number;
@@ -220,6 +230,7 @@ function sharedNextSong(autoPlay = true) {
 	sharedPlaySong(newIndex, autoPlay);
 }
 
+// 播放指定索引的歌曲
 function sharedPlaySong(index: number, autoPlay = true) {
 	if (index < 0 || index >= sharedPlaylist.length) return;
 	sharedWillAutoPlay = autoPlay;
@@ -227,6 +238,7 @@ function sharedPlaySong(index: number, autoPlay = true) {
 	sharedLoadSong(sharedPlaylist[sharedCurrentIndex]);
 }
 
+// 加载歌曲
 function sharedLoadSong(song: Song) {
 	if (!song) return;
 	if (song.url !== sharedCurrentSong.url) {
@@ -250,6 +262,7 @@ function sharedLoadSong(song: Song) {
 	}
 }
 
+// 切换静音 / 取消静音
 function sharedToggleMute() {
 	sharedIsMuted = !sharedIsMuted;
 	if (sharedAudio) {
@@ -257,6 +270,7 @@ function sharedToggleMute() {
 	}
 }
 
+// 设置音量
 function sharedSetVolume(vol: number) {
 	sharedVolume = vol;
 	if (sharedAudio) {
@@ -264,6 +278,7 @@ function sharedSetVolume(vol: number) {
 	}
 }
 
+// 设置当前播放时间
 function sharedSetCurrentTime(time: number) {
 	sharedCurrentTime = time;
 	if (sharedAudio) {
@@ -271,6 +286,7 @@ function sharedSetCurrentTime(time: number) {
 	}
 }
 
+// 显示错误消息
 function showSharedErrorMessage(key: string) {
 	sharedErrorKey = key;
 	sharedShowError = true;
@@ -279,10 +295,12 @@ function showSharedErrorMessage(key: string) {
 	}, 3000);
 }
 
+// 隐藏错误消息
 function hideSharedError() {
 	sharedShowError = false;
 }
 
+// 处理用户交互
 function sharedHandleUserInteraction() {
 	if (sharedAutoplayFailed && sharedAudio) {
 		const playPromise = sharedAudio.play();
@@ -296,6 +314,7 @@ function sharedHandleUserInteraction() {
 	}
 }
 
+// 解析歌词文本
 function parseLrc(lrcText: string): LyricLine[] {
 	const lines = lrcText.split("\n");
 	const result: LyricLine[] = [];
@@ -340,6 +359,7 @@ function parseLrc(lrcText: string): LyricLine[] {
 	return result;
 }
 
+// 下载歌词
 async function sharedFetchLyrics(song: Song) {
 	sharedLyrics = [];
 	sharedCurrentLyricIndex = -1;
@@ -377,6 +397,7 @@ async function sharedFetchLyrics(song: Song) {
 	}
 }
 
+// Meting 播放列表
 async function sharedFetchMetingPlaylist() {
 	const meting_api = musicPlayerConfig.meting_api;
 	const meting_id = musicPlayerConfig.id ?? "766208154";
@@ -433,8 +454,10 @@ async function sharedFetchMetingPlaylist() {
 	}
 }
 
+// 本地存储键名
 const MP_STORAGE_KEY = "brightmoon:mp:settings";
 
+// 从 localStorage 读取设置
 function loadStoredSettings(): {
 	id?: string;
 	server?: string;
@@ -455,6 +478,7 @@ function loadStoredSettings(): {
 	return null;
 }
 
+// 保存设置到 localStorage
 function saveStoredSettings(settings: {
 	id: string;
 	server: string;
@@ -475,6 +499,7 @@ if (storedSettings) {
 		musicPlayerConfig.type = storedSettings.type;
 }
 
+// 初始化播放列表
 function sharedInitPlaylist() {
 	const mode = musicPlayerConfig.mode ?? "meting";
 	// 如果已经初始化且模式没有变化，则跳过
@@ -624,6 +649,7 @@ $effect(() => {
 	}
 });
 
+// 滚动到当前歌词行
 $effect(() => {
 	if (showLyrics && sharedCurrentLyricIndex >= 0) {
 		void tick().then(() => {
@@ -666,14 +692,17 @@ $effect(() => {
 	}
 });
 
+// 刷新翻译
 function refreshI18n() {
 	i18nVersion++;
 }
 
+// 切换播放 / 暂停
 function togglePlay() {
 	sharedTogglePlay();
 }
 
+// 切换播放列表显示
 function togglePlaylist() {
 	showPlaylist = !showPlaylist;
 	if (showPlaylist) {
@@ -681,6 +710,7 @@ function togglePlaylist() {
 	}
 }
 
+// 切换歌词显示
 function toggleLyrics() {
 	showLyrics = !showLyrics;
 	if (showLyrics) {
@@ -694,6 +724,7 @@ function toggleLyrics() {
 	}
 }
 
+// 切换设置面板显示
 function toggleSettings() {
 	showSettings = !showSettings;
 	if (showSettings) {
@@ -707,6 +738,7 @@ function toggleSettings() {
 	}
 }
 
+// 重新加载播放列表
 function reloadPlaylist() {
 	saveStoredSettings({
 		id: musicPlayerConfig.id ?? "",
@@ -733,6 +765,7 @@ function reloadPlaylist() {
 	sharedInitPlaylist();
 }
 
+// 确认设置
 function confirmSettings() {
 	const trimmed = settingsId.trim();
 	if (trimmed) musicPlayerConfig.id = trimmed;
@@ -743,38 +776,47 @@ function confirmSettings() {
 	showSettings = false;
 }
 
+// 取消设置
 function cancelSettings() {
 	showSettings = false;
 }
 
+// 切换随机播放
 function toggleShuffle() {
 	sharedToggleShuffle();
 }
 
+// 切换重复播放
 function toggleRepeat() {
 	sharedToggleRepeat();
 }
 
+// 切换上一首
 function previousSong() {
 	sharedPreviousSong();
 }
 
+// 切换下一首
 function nextSong() {
 	sharedNextSong();
 }
 
+// 播放指定索引的歌曲
 function playSong(index: number) {
 	sharedPlaySong(index);
 }
 
+// 切换静音
 function toggleMute() {
 	sharedToggleMute();
 }
 
+// 对文件名进行清理，移除无效字符并确保不为空
 function sanitizeFilename(name: string): string {
 	return name.replace(/[\\/:*?"<>|]/g, "_").trim() || "untitled";
 }
 
+// 推理音频文件名的扩展名
 function inferAudioExt(url: string, mimeType: string): string {
 	const urlExtMatch = url.match(/\.(\w+)(?:\?|$)/);
 	if (urlExtMatch) {
@@ -789,6 +831,7 @@ function inferAudioExt(url: string, mimeType: string): string {
 	return "mp3";
 }
 
+// 从指定 URL获取封面图片
 async function fetchCoverImage(coverUrl: string): Promise<{ data: ArrayBuffer; mime: string } | null> {
 	if (!coverUrl) return null;
 	try {
@@ -809,6 +852,7 @@ async function fetchCoverImage(coverUrl: string): Promise<{ data: ArrayBuffer; m
 	}
 }
 
+// 构建 ID3v2 APIC 帧，用于嵌入封面图片
 function buildId3v2ApicFrame(imageData: ArrayBuffer, imageMime: string): Uint8Array {
 	const mimeStr = (imageMime.includes("png") ? "image/png" : "image/jpeg") + "\0";
 	const mimeBytes = new TextEncoder().encode(mimeStr);
@@ -827,6 +871,7 @@ function buildId3v2ApicFrame(imageData: ArrayBuffer, imageMime: string): Uint8Ar
 	return frame;
 }
 
+// 嵌入 MP3 封面图片
 function embedMp3Cover(audioData: ArrayBuffer, imageData: ArrayBuffer, imageMime: string): ArrayBuffer {
 	const bytes = new Uint8Array(audioData);
 	const hasId3 = bytes.length >= 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33;
@@ -883,6 +928,7 @@ function embedMp3Cover(audioData: ArrayBuffer, imageData: ArrayBuffer, imageMime
 	return result.buffer;
 }
 
+// 查找 MP4 文件中的指定 atom 类型
 function mp4FindAtom(data: Uint8Array, start: number, end: number, type: string): { offset: number; size: number } | null {
 	let pos = start;
 	while (pos + 8 <= end && pos + 8 <= data.length) {
@@ -895,6 +941,7 @@ function mp4FindAtom(data: Uint8Array, start: number, end: number, type: string)
 	return null;
 }
 
+// 查找 MP4 文件中的所有指定 atom 类型
 function mp4FindAllAtoms(data: Uint8Array, start: number, end: number, type: string): { offset: number; size: number }[] {
 	const results: { offset: number; size: number }[] = [];
 	let pos = start;
@@ -908,6 +955,7 @@ function mp4FindAllAtoms(data: Uint8Array, start: number, end: number, type: str
 	return results;
 }
 
+// 更新 MP4 文件中的 stco 偏移量
 function m4aUpdateStcoOffsets(data: Uint8Array, moovStart: number, moovEnd: number, delta: number) {
 	const traks = mp4FindAllAtoms(data, moovStart + 8, moovEnd, "trak");
 	for (const trak of traks) {
@@ -956,6 +1004,7 @@ function m4aUpdateStcoOffsets(data: Uint8Array, moovStart: number, moovEnd: numb
 	}
 }
 
+// 写入 MP4 文件中的 atom 大小
 function mp4WriteSize(data: Uint8Array, offset: number, size: number) {
 	data[offset] = (size >> 24) & 0xff;
 	data[offset + 1] = (size >> 16) & 0xff;
@@ -963,6 +1012,7 @@ function mp4WriteSize(data: Uint8Array, offset: number, size: number) {
 	data[offset + 3] = size & 0xff;
 }
 
+// 构建 MP4 文件中的 covr atom，用于嵌入封面图片
 function buildCovrAtom(imageData: ArrayBuffer, imageMime: string): Uint8Array {
 	const typeFlag = imageMime.includes("png") ? 0x0e : 0x0d;
 	const dataAtomSize = 8 + 1 + 3 + 4 + imageData.byteLength;
@@ -981,6 +1031,7 @@ function buildCovrAtom(imageData: ArrayBuffer, imageMime: string): Uint8Array {
 	return covr;
 }
 
+// 构建 MP4 文件中的 ilst atom，用于嵌入封面图片
 function m4aBuildIlstAtom(imageData: ArrayBuffer, imageMime: string): Uint8Array {
 	const covr = buildCovrAtom(imageData, imageMime);
 	const ilst = new Uint8Array(8 + covr.length);
@@ -990,6 +1041,7 @@ function m4aBuildIlstAtom(imageData: ArrayBuffer, imageMime: string): Uint8Array
 	return ilst;
 }
 
+// 构建 MP4 文件中的 meta atom，用于嵌入封面图片
 function m4aBuildMetaAtom(imageData: ArrayBuffer, imageMime: string): Uint8Array {
 	const hdlr = new Uint8Array(33);
 	mp4WriteSize(hdlr, 0, 33);
@@ -1004,6 +1056,7 @@ function m4aBuildMetaAtom(imageData: ArrayBuffer, imageMime: string): Uint8Array
 	return meta;
 }
 
+// 插入 MP4 文件中的 atom 并调整父 atom 大小
 function m4aInsertAndResize(data: Uint8Array, insertPos: number, insertData: Uint8Array, parentOffsets: number[]): Uint8Array {
 	const result = new Uint8Array(data.length + insertData.length);
 	result.set(data.subarray(0, insertPos));
@@ -1016,6 +1069,7 @@ function m4aInsertAndResize(data: Uint8Array, insertPos: number, insertData: Uin
 	return result;
 }
 
+// 嵌入 MP4 文件中的封面图片
 function embedM4aCover(audioData: ArrayBuffer, imageData: ArrayBuffer, imageMime: string): ArrayBuffer {
 	const data = new Uint8Array(audioData);
 	const moov = mp4FindAtom(data, 0, data.length, "moov");
@@ -1081,6 +1135,7 @@ function embedM4aCover(audioData: ArrayBuffer, imageData: ArrayBuffer, imageMime
 	return result as unknown as ArrayBuffer;
 }
 
+// 下载当前歌曲
 async function downloadCurrentSong() {
 	const song = sharedCurrentSong;
 	if (!song.url) return;
@@ -1135,10 +1190,12 @@ async function downloadCurrentSong() {
 	}
 }
 
+// 隐藏错误提示
 function hideError() {
 	hideSharedError();
 }
 
+// 设置播放列表观察者
 function setupPlaylistObserver() {
 	teardownPlaylistObserver();
 	const container = playerRoot?.querySelector(
@@ -1169,6 +1226,7 @@ function setupPlaylistObserver() {
 	});
 }
 
+// 移除播放列表观察者
 function teardownPlaylistObserver() {
 	if (playlistImgObserver) {
 		playlistImgObserver.disconnect();
@@ -1178,6 +1236,7 @@ function teardownPlaylistObserver() {
 	playlistScrollContainer = undefined as unknown as HTMLElement;
 }
 
+// 滚动到当前歌曲
 function scrollToCurrentSong(behavior: ScrollBehavior = "smooth") {
 	const container = playerRoot?.querySelector(
 		".playlist-inline",
@@ -1197,12 +1256,14 @@ function scrollToCurrentSong(behavior: ScrollBehavior = "smooth") {
 	});
 }
 
+// 获取资产路径
 function getAssetPath(path: string): string {
 	if (path.startsWith("http://") || path.startsWith("https://")) return path;
 	if (path.startsWith("/")) return path;
 	return `/${path}`;
 }
 
+// 开始拖动进度条
 function startProgressDrag(event: PointerEvent) {
 	if (!sharedAudio || !progressBar || !sharedDuration) return;
 	event.preventDefault();
@@ -1214,6 +1275,7 @@ function startProgressDrag(event: PointerEvent) {
 	updateProgressLogic(event.clientX);
 }
 
+// 处理进度条拖动
 function handleProgressMove(event: PointerEvent) {
 	if (!isProgressPointerDown) return;
 	event.preventDefault();
@@ -1227,6 +1289,7 @@ function handleProgressMove(event: PointerEvent) {
 	});
 }
 
+// 停止拖动进度条
 function stopProgressDrag(event: PointerEvent) {
 	if (!isProgressPointerDown) return;
 	isProgressPointerDown = false;
@@ -1242,6 +1305,7 @@ function stopProgressDrag(event: PointerEvent) {
 	}
 }
 
+// 更新进度条逻辑
 function updateProgressLogic(clientX: number) {
 	if (!sharedAudio || !progressBar || !sharedDuration) return;
 
@@ -1251,6 +1315,7 @@ function updateProgressLogic(clientX: number) {
 	sharedSetCurrentTime(newTime);
 }
 
+// 开始拖动音量条
 function startVolumeDrag(event: PointerEvent) {
 	if (!volumeBar || sharedIsMuted) return;
 	event.preventDefault();
@@ -1262,6 +1327,7 @@ function startVolumeDrag(event: PointerEvent) {
 	updateVolumeLogic(event.clientX);
 }
 
+// 处理音量条拖动
 function handleVolumeMove(event: PointerEvent) {
 	if (!isPointerDown) return;
 	event.preventDefault();
@@ -1275,6 +1341,7 @@ function handleVolumeMove(event: PointerEvent) {
 	});
 }
 
+// 停止拖动音量条
 function stopVolumeDrag(event: PointerEvent) {
 	if (!isPointerDown) return;
 	isPointerDown = false;
@@ -1290,6 +1357,7 @@ function stopVolumeDrag(event: PointerEvent) {
 	}
 }
 
+// 更新音量条逻辑
 function updateVolumeLogic(clientX: number) {
 	if (!sharedAudio || !volumeBar) return;
 
@@ -1298,6 +1366,7 @@ function updateVolumeLogic(clientX: number) {
 	sharedSetVolume(percent);
 }
 
+// 格式化时间
 function formatTime(seconds: number): string {
 	if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
 	const mins = Math.floor(seconds / 60);
@@ -1305,6 +1374,7 @@ function formatTime(seconds: number): string {
 	return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
 
+// 监听用户交互事件
 const interactionEvents = ["click", "keydown", "touchstart"];
 onMount(() => {
 	instanceCount++;
@@ -1355,6 +1425,7 @@ onMount(() => {
 	}
 });
 
+// 点击外部收起设置面板
 function handleClickOutside(event: MouseEvent) {
 	if (!showSettings) return;
 	const target = event.target as Node;
@@ -1366,6 +1437,7 @@ function handleClickOutside(event: MouseEvent) {
 	showSettings = false;
 }
 
+// 组件销毁时清理事件监听
 onDestroy(() => {
 	instanceCount--;
 	unregisterTranslationRenderer();
@@ -1394,14 +1466,15 @@ onDestroy(() => {
 
 {#if musicPlayerConfig.enable}
 <div class="card-base {className} px-4 py-4">
-    <div class="flex flex-row gap-2 mb-3 items-center justify-between">
-        <div class="flex gap-2 font-bold text-lg text-90 transition relative ml-3
+	<!-- 标题栏 -->
+    <div class="flex flex-row gap-2 mb-2 items-center justify-between">
+        <div class="player-title font-bold transition text-lg text-90 relative ml-4 flex items-center
             before:w-1 before:h-4 before:rounded-lg before:bg-(--primary)
-            before:absolute before:-left-3 before:top-[0.33rem]">
+            before:absolute before:left-[-16px] before:top-[5.5px]">
             {i18n(Key.musicPlayer)}
         </div>
-        <div class="flex items-center gap-1">
-            <!-- 三按钮常驻 DOM 用 hidden 切换显隐，避免 {#if} 移除节点导致全局点击外部判定误关整个面板 -->
+		<!-- 设置按钮 -->
+	        <div class="flex items-center gap-1">
             <button class="btn-plain w-8 h-8 rounded-lg flex items-center justify-center duration-300 {showSettings ? '' : 'hidden'}"
                     onclick={confirmSettings}
                     title={settingsConfirmLabel}>
@@ -1419,6 +1492,8 @@ onDestroy(() => {
             </button>
         </div>
     </div>
+	
+	<!-- 设置面板 -->
     {#if showSettings}
     <div class="mb-2" transition:slide={{ duration: 200, axis: 'y' }}>
         <div bind:this={settingsPanel} class="rounded-lg p-3 bg-(--btn-regular-bg) space-y-3">
@@ -1462,6 +1537,8 @@ onDestroy(() => {
         </div>
     </div>
     {/if}
+
+	<!-- 错误提示 -->
     <div>
         {#if sharedShowError}
         <div class="mb-2 transition-all duration-300"
@@ -1476,6 +1553,7 @@ onDestroy(() => {
         </div>
         {/if}
 
+		<!-- 音乐信息 -->
         <div bind:this={playerRoot}
              class="music-player w-full transition-all duration-300 ease-in-out">
         <div class="flex items-center gap-4 mb-4">
@@ -1500,6 +1578,7 @@ onDestroy(() => {
                 </div>
         </div>
 
+		<!-- 进度条 -->
         <div class="progress-section mb-4">
             <div class="progress-bar flex-1 h-2 bg-(--btn-regular-bg) rounded-full cursor-pointer touch-none relative"
                  bind:this={progressBar}
@@ -1525,6 +1604,8 @@ onDestroy(() => {
 
             </div>
         </div>
+
+		<!-- 歌词 -->
         {#if showLyrics}
             <div class="lyrics-section mb-4 overflow-hidden rounded-lg max-h-[200px] bg-(--btn-regular-bg)" transition:slide={{ duration: 300, axis: 'y' }}>
                 {#if sharedLyricsLoading}
@@ -1569,6 +1650,8 @@ onDestroy(() => {
                 {/if}
             </div>
         {/if}
+
+		<!-- 控制按钮 -->
         <div class="controls flex items-center justify-center gap-2 mb-4">
             <button class="w-10 h-10 rounded-lg"
                     class:btn-regular={sharedIsShuffled}
@@ -1730,10 +1813,23 @@ onDestroy(() => {
 {/if}
 
 <style>
+/* 标题栏 */
+:global(#music-player-panel) .player-title {
+    margin-left: 0.75rem;
+}
+
+/* 标题栏背景 */
+:global(#music-player-panel) .player-title::before {
+    left: -0.75rem;
+    top: 0.33rem;
+}
+
+/* 音乐信息 */
 .music-player {
     user-select: none;
 }
 
+/* 进度条 */
 .animate-pulse {
     animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
@@ -1745,16 +1841,20 @@ onDestroy(() => {
         opacity: 0.5;
 	}
 }
+
+/* 进度条按钮 */
 .progress-section div,
 .bottom-controls > div {
     transition: transform 0.2s ease;
 }
 
+/* 进度条按钮悬停 */
 .progress-section div:hover,
 .bottom-controls > div:hover {
     transform: scaleY(1.3);
 }
 
+/* 控制按钮悬停 */
 @media (hover: none) and (pointer: coarse) {
     .music-player button,
     .playlist-item {
@@ -1766,6 +1866,7 @@ onDestroy(() => {
 	}
 }
 
+/* 控制按钮悬停 */
 @keyframes spin-continuous {
     from {
         transform: rotate(0deg);
@@ -1775,42 +1876,50 @@ onDestroy(() => {
 	}
 }
 
+/* 封面旋转 */
 .cover-container img {
     animation: spin-continuous 3s linear infinite;
     animation-play-state: paused;
 }
 
+/* 封面旋转悬停 */
 .cover-container img.spinning {
     animation-play-state: running;
 }
 
+/* 控制按钮悬停 */
 .btn-active {
     color: var(--primary) !important;
 }
 
+/* 歌词滚动 */
 .lyrics-scroll {
     position: relative;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
 }
 
+/* 歌词滚动悬停 */
 .playlist-inline {
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
 }
 
+/* 歌词滚动悬停 */
 .lyrics-spinner {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
 }
 
+/* 歌词滚动悬停 */
 .lyrics-spinner-svg {
     width: 100%;
     height: 100%;
     animation: lyrics-spinner-rotate 2s linear infinite;
 }
 
+/* 歌词滚动悬停 */
 .lyrics-spinner-track {
     stroke: var(--line-divider);
 }

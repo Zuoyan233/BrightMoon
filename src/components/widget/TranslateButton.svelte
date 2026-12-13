@@ -120,7 +120,7 @@ onDestroy(() => {
         class="float-panel-closed absolute top-[4.38rem] right-0 z-50 w-64 rounded-(--radius-large) shadow-lg p-4"
     >
     <!-- 标题 -->
-	<div class="flex flex-row gap-2 mb-3 items-center justify-between">
+	<div class="flex flex-row gap-2 mb-2 items-center justify-between">
 		<div class="flex gap-2 font-bold text-lg text-90 transition relative ml-3
 			before:w-1 before:h-4 before:rounded-lg before:bg-(--primary)
 			before:absolute before:-left-3 before:top-[0.33rem]"
