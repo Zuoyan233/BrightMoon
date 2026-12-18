@@ -104,7 +104,8 @@ const I18N_DICT: Record<string, I18nDict> = {
 		tipLocal:
 			"请将下载的压缩包（BrightMoon_vx.x.x.zip 或 BrightMoon_vx.x.x-beta.x.zip）放入项目根目录的「update」文件夹中，本工具将自动解压并完成升级。",
 		checkingLocal: "正在检查本地 update 目录...",
-		localNotFound: "未找到 update 目录。\n预期路径：{0}",
+		localCreated:
+			"已自动创建 update 目录：{0}\n请将压缩包放入该目录后重新执行本地升级。",
 		localFound: "已找到本地 update 目录。",
 		noArchiveFound: "update 目录中未找到压缩包，请将压缩包放入该目录。",
 		archiveFound: "已找到压缩包：{0}",
@@ -144,8 +145,10 @@ const I18N_DICT: Record<string, I18nDict> = {
 			"检测到回滚操作（目标版本 {0} ≤ 当前版本 {1}），不允许降级升级，已终止。",
 		backingUp: "正在创建备份...",
 		backupDone: "已备份至 backup/{0}\n",
+		backupSkippedExisting: "backup 目录中已存在规范备份文件，跳过本次备份。",
 		backupFailed: "创建备份失败，升级将继续但不提供回滚保障。",
 		noRelease: "未找到 Release，升级终止。",
+		noArchiveInRelease: "该 Release 中没有 BrightMoon 升级包，升级终止。",
 		noNewVersion: "目前没有发现新版本，您已是最新版本。",
 		noNetwork: "网络连接失败，请检查网络后重试。",
 		networkTimeout: "网络请求超时，请检查网络连接后重试。",
@@ -164,6 +167,16 @@ const I18N_DICT: Record<string, I18nDict> = {
 		unzipNotFound:
 			"未找到 unzip 命令，无法解压升级包。请先安装：\n  macOS: xcode-select --install\n  Linux: sudo apt install unzip。",
 		sizeMismatch: "下载文件大小校验失败：预期 {0} 字节，实际 {1} 字节。",
+		invalidPackageNoManifest:
+			"升级包校验失败：压缩包内缺少有效的 package.json，该压缩包可能不是 BrightMoon 升级包。",
+		invalidPackageName:
+			"升级包校验失败：package.json 的 name 字段为「{0}」，与框架包名 brightmoon 不一致。",
+		invalidPackageNoVersion:
+			"升级包校验失败：package.json 缺少有效的 version 字段。",
+		invalidPackageStructure:
+			"升级包校验失败：压缩包内缺少 src 目录，包结构不符合 BrightMoon 框架规范。",
+		invalidPackageVersionMismatch:
+			"升级包校验失败：版本号不一致，文件名/Release 标注为 {0}，而包内 package.json 为 {1}。",
 	},
 	en: {
 		welcome: "Welcome to BrightMoon Blog Framework Upgrade Tool",
@@ -202,7 +215,8 @@ const I18N_DICT: Record<string, I18nDict> = {
 		tipLocal:
 			"Please place the downloaded archive (BrightMoon_vx.x.x.zip or BrightMoon_vx.x.x-beta.x.zip) into the 'update' folder in the project root. This tool will extract it automatically and complete the upgrade.",
 		checkingLocal: "Checking local update directory...",
-		localNotFound: "Update directory not found.\nExpected path: {0}",
+		localCreated:
+			"Update directory created automatically: {0}\nPlease place the archive into it and rerun the local upgrade.",
 		localFound: "Local update directory found.",
 		noArchiveFound:
 			"No archive found in update directory. Please place the archive in that directory.",
@@ -245,9 +259,13 @@ const I18N_DICT: Record<string, I18nDict> = {
 			"Rollback detected (target version {0} ≤ current version {1}), downgrade is not allowed, aborted.",
 		backingUp: "Creating backup...",
 		backupDone: "Backed up to backup/{0}\n",
+		backupSkippedExisting:
+			"A valid backup archive already exists in the backup directory. Skipping this backup.",
 		backupFailed:
 			"Backup creation failed. Upgrade will continue without rollback safety.",
 		noRelease: "No Release found. Upgrade aborted.",
+		noArchiveInRelease:
+			"No BrightMoon upgrade package found in this Release. Upgrade aborted.",
 		noNewVersion:
 			"No new version found. You are already on the latest version.",
 		noNetwork: "Network connection failed. Please check and retry.",
@@ -269,6 +287,16 @@ const I18N_DICT: Record<string, I18nDict> = {
 		unzipNotFound:
 			"unzip command not found, cannot extract upgrade archive. Please install:\n  macOS: xcode-select --install\n  Linux: sudo apt install unzip.",
 		sizeMismatch: "Download size mismatch: expected {0} bytes, got {1} bytes.",
+		invalidPackageNoManifest:
+			"Package validation failed: no valid package.json found in the archive. It may not be a BrightMoon upgrade package.",
+		invalidPackageName:
+			'Package validation failed: package.json "name" is "{0}", which does not match "brightmoon".',
+		invalidPackageNoVersion:
+			"Package validation failed: package.json has no valid version field.",
+		invalidPackageStructure:
+			"Package validation failed: the src directory is missing, the archive structure does not follow the BrightMoon framework.",
+		invalidPackageVersionMismatch:
+			"Package validation failed: version mismatch, filename/Release says {0} but package.json says {1}.",
 	},
 	"zh-TW": {
 		welcome: "歡迎使用 BrightMoon 博客框架升級工具",
@@ -305,7 +333,8 @@ const I18N_DICT: Record<string, I18nDict> = {
 		tipLocal:
 			"請將下載的壓縮包（BrightMoon_vx.x.x.zip 或 BrightMoon_vx.x.x-beta.x.zip）放入專案根目錄的「update」資料夾中，本工具將自動解壓並完成升級。",
 		checkingLocal: "正在檢查本機 update 目錄...",
-		localNotFound: "未找到 update 目錄。\n預期路徑：{0}",
+		localCreated:
+			"已自動建立 update 目錄：{0}\n請將壓縮包放入該目錄後重新執行本機升級。",
 		localFound: "已找到本機 update 目錄。",
 		noArchiveFound: "update 目錄中未找到壓縮包，請將壓縮包放入該目錄。",
 		archiveFound: "已找到壓縮包：{0}",
@@ -345,8 +374,10 @@ const I18N_DICT: Record<string, I18nDict> = {
 			"偵測到回滾操作（目標版本 {0} ≤ 目前版本 {1}），不允許降級升級，已終止。",
 		backingUp: "正在建立備份...",
 		backupDone: "已備份至 backup/{0}\n",
+		backupSkippedExisting: "backup 目錄中已存在規範備份檔案，跳過本次備份。",
 		backupFailed: "建立備份失敗，升級將繼續但不提供回滾保障。",
 		noRelease: "未找到 Release，升級終止。",
+		noArchiveInRelease: "該 Release 中沒有 BrightMoon 升級包，升級終止。",
 		noNewVersion: "目前沒有發現新版本，您已是最新版本。",
 		noNetwork: "網路連線失敗，請檢查網路後重試。",
 		networkTimeout: "網路請求逾時，請檢查網路連線後重試。",
@@ -365,6 +396,16 @@ const I18N_DICT: Record<string, I18nDict> = {
 		unzipNotFound:
 			"未找到 unzip 命令，無法解壓升級包。請先安裝：\n  macOS: xcode-select --install\n  Linux: sudo apt install unzip。",
 		sizeMismatch: "下載檔案大小校驗失敗：預期 {0} 位元組，實際 {1} 位元組。",
+		invalidPackageNoManifest:
+			"升級包校驗失敗：壓縮包內缺少有效的 package.json，該壓縮包可能不是 BrightMoon 升級包。",
+		invalidPackageName:
+			"升級包校驗失敗：package.json 的 name 欄位為「{0}」，與框架包名 brightmoon 不一致。",
+		invalidPackageNoVersion:
+			"升級包校驗失敗：package.json 缺少有效的 version 欄位。",
+		invalidPackageStructure:
+			"升級包校驗失敗：壓縮包內缺少 src 目錄，包結構不符合 BrightMoon 框架規範。",
+		invalidPackageVersionMismatch:
+			"升級包校驗失敗：版本號不一致，檔名/Release 標註為 {0}，而包內 package.json 為 {1}。",
 	},
 	ja: {
 		welcome: "BrightMoon ブログフレームワークアップグレードツールへようこそ",
@@ -404,7 +445,8 @@ const I18N_DICT: Record<string, I18nDict> = {
 		tipLocal:
 			"ダウンロードしたアーカイブ（BrightMoon_vx.x.x.zip または BrightMoon_vx.x.x-beta.x.zip）をプロジェクトルートの「update」フォルダに配置してください。本ツールが自動的に展開しアップグレードを完了します。",
 		checkingLocal: "ローカル update ディレクトリを確認中...",
-		localNotFound: "update ディレクトリが見つかりません。\n想定パス：{0}",
+		localCreated:
+			"update ディレクトリを自動的に作成しました：{0}\nアーカイブを配置してローカルアップグレードを再実行してください。",
 		localFound: "ローカル update ディレクトリが見つかりました。",
 		noArchiveFound:
 			"update ディレクトリにアーカイブが見つかりません。アーカイブを配置してください。",
@@ -448,9 +490,13 @@ const I18N_DICT: Record<string, I18nDict> = {
 			"ロールバックが検出されました（ターゲットバージョン {0} ≤ 現在のバージョン {1}）、ダウングレードは許可されていません、中止しました。",
 		backingUp: "バックアップを作成中...",
 		backupDone: "backup/{0} にバックアップ済み\n",
+		backupSkippedExisting:
+			"backup ディレクトリに正規のバックアップファイルが既に存在するため、今回のバックアップをスキップしました。",
 		backupFailed:
 			"バックアップの作成に失敗しました。アップグレードは続行しますが、ロールバックは保証されません。",
 		noRelease: "Release が見つかりません。アップグレードを中止しました。",
+		noArchiveInRelease:
+			"この Release に BrightMoon のアップグレードパッケージがありません。アップグレードを中止しました。",
 		noNewVersion:
 			"新しいバージョンは見つかりませんでした。最新バージョンをお使いです。",
 		noNetwork:
@@ -473,6 +519,16 @@ const I18N_DICT: Record<string, I18nDict> = {
 			"unzip コマンドが見つかりません。アップグレードアーカイブを展開できません。先にインストールしてください：\n  macOS: xcode-select --install\n  Linux: sudo apt install unzip。",
 		sizeMismatch:
 			"ダウンロードファイルサイズ検証失敗：予想 {0} バイト、実際 {1} バイト。",
+		invalidPackageNoManifest:
+			"パッケージ検証失敗：アーカイブ内に有効な package.json が見つかりません。BrightMoon のアップグレードパッケージではない可能性があります。",
+		invalidPackageName:
+			"パッケージ検証失敗：package.json の name フィールドが「{0}」で、フレームワークのパッケージ名 brightmoon と一致しません。",
+		invalidPackageNoVersion:
+			"パッケージ検証失敗：package.json に有効な version フィールドがありません。",
+		invalidPackageStructure:
+			"パッケージ検証失敗：アーカイブ内に src ディレクトリがなく、BrightMoon フレームワークの構成に準拠していません。",
+		invalidPackageVersionMismatch:
+			"パッケージ検証失敗：バージョンが一致しません。ファイル名/Release は {0}、package.json は {1} です。",
 	},
 };
 
@@ -866,7 +922,7 @@ function cleanupTempDir(): void {
 	}
 }
 
-/* 清理 update 目录（保留 .txt 文件） */
+/* 清理 update 目录（清空全部内容，保留目录本身） */
 function cleanupUpdateDir(): void {
 	if (!updateDirToClean) return;
 	const dir = updateDirToClean;
@@ -876,7 +932,6 @@ function cleanupUpdateDir(): void {
 		console.log(`\n${I18n("cleaningUpdate")}`);
 		const entries = fs.readdirSync(dir);
 		for (const name of entries) {
-			if (path.extname(name).toLowerCase() === ".txt") continue;
 			const fullPath = path.join(dir, name);
 			fs.rmSync(fullPath, { recursive: true, force: true });
 		}
@@ -1549,6 +1604,11 @@ interface DownloadInfo {
 }
 type VerifyResult = { ok: true } | { ok: false; reason: string };
 
+/* 校验升级压缩包名称是否符合 BrightMoon_vx.x.x.zip 或 BrightMoon_vx.x.x-beta.x.zip 格式 */
+function isValidArchiveName(name: string): boolean {
+	return /^BrightMoon_v\d+\.\d+\.\d+/.test(name) && name.endsWith(".zip");
+}
+
 /**
  * 校验下载文件的完整性（文件大小）
  * @param {string} filePath - 已下载文件路径
@@ -1570,6 +1630,75 @@ function verifyDownload(filePath: string, info: DownloadInfo): VerifyResult {
 		}
 	}
 	return { ok: true };
+}
+
+/* 已知的框架包名（package.json 的 name 字段） */
+const FRAMEWORK_PACKAGE_NAME = "brightmoon";
+
+/**
+ * 校验解压后的目录是否为合法的 BrightMoon 升级包
+ * @param {string} extractDir - 解压后的目录
+ * @param {string|null} expectedVersion - 期望的版本号（来自文件名或 Release tag），为 null 时跳过版本一致性校验
+ * @returns {boolean} true=合法, false=非法（已输出错误日志）
+ */
+function validateExtracted(
+	extractDir: string,
+	expectedVersion: string | null,
+): boolean {
+	const pkgPath = path.join(extractDir, "package.json");
+	if (!fs.existsSync(pkgPath)) {
+		log(I18n("invalidPackageNoManifest"), "error");
+		return false;
+	}
+
+	let pkg: { name?: string; version?: string };
+	try {
+		pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
+	} catch (e) {
+		debugLog("validateExtracted:parse", e);
+		log(I18n("invalidPackageNoManifest"), "error");
+		return false;
+	}
+
+	if (
+		typeof pkg.name !== "string" ||
+		pkg.name.toLowerCase() !== FRAMEWORK_PACKAGE_NAME
+	) {
+		log(I18n("invalidPackageName", `${pkg.name ?? ""}`), "error");
+		return false;
+	}
+
+	if (typeof pkg.version !== "string" || !pkg.version.trim()) {
+		log(I18n("invalidPackageNoVersion"), "error");
+		return false;
+	}
+
+	if (!fs.existsSync(path.join(extractDir, "src"))) {
+		log(I18n("invalidPackageStructure"), "error");
+		return false;
+	}
+
+	if (expectedVersion) {
+		const expected = parseVersion(expectedVersion);
+		const actual = parseVersion(pkg.version);
+		if (!expected || !actual) {
+			log(
+				I18n("invalidPackageVersionMismatch", expectedVersion, pkg.version),
+				"error",
+			);
+			return false;
+		}
+		const cmp = compareVersion(actual, expected);
+		if (cmp !== 0) {
+			log(
+				I18n("invalidPackageVersionMismatch", expectedVersion, pkg.version),
+				"error",
+			);
+			return false;
+		}
+	}
+
+	return true;
 }
 
 /* 版本号处理 */
@@ -1668,33 +1797,8 @@ function compareVersion(
 /* 解压 */
 
 /**
- * 如果解压目录只含一个子目录，将其内容提升到外层
- * 处理 GitHub zipball 自动包一层目录的情况
- */
-function liftSingleTopDir(destDir: string): void {
-	const entries = fs.readdirSync(destDir);
-	if (
-		entries.length === 1 &&
-		fs.statSync(path.join(destDir, entries[0])).isDirectory()
-	) {
-		const inner = path.join(destDir, entries[0]);
-		for (const e of fs.readdirSync(inner)) {
-			const src = path.join(inner, e);
-			const dst = path.join(destDir, e);
-			if (fs.existsSync(dst)) {
-				fs.cpSync(src, dst, { recursive: true, force: true });
-				fs.rmSync(src, { recursive: true, force: true });
-			} else {
-				fs.renameSync(src, dst);
-			}
-		}
-		fs.rmSync(inner, { recursive: true, force: true });
-	}
-}
-
-/**
  * 解压 zip 压缩包到目标目录
- * Windows 使用 PowerShell Expand-Archive，Unix 使用 unzip 命令
+ * Windows 使用 .NET ZipFile 解压，Unix 使用 unzip 命令
  * @param {string} archivePath - 压缩包路径
  * @param {string} destDir - 目标目录
  */
@@ -1713,12 +1817,12 @@ async function extractArchive(
 			"powershell",
 			[
 				"-NoProfile",
+				"-NonInteractive",
 				"-Command",
-				`Expand-Archive -Path '${escPath}' -DestinationPath '${escTmp}' -Force`,
+				`Add-Type -AssemblyName System.IO.Compression.FileSystem; if (Test-Path -LiteralPath '${escTmp}') { Remove-Item -LiteralPath '${escTmp}' -Recurse -Force }; [IO.Compression.ZipFile]::ExtractToDirectory('${escPath}', '${escTmp}')`,
 			],
 			{ windowsHide: true },
 		);
-		liftSingleTopDir(tmpDir);
 		const entries = fs.readdirSync(tmpDir);
 		for (const e of entries) {
 			fs.renameSync(path.join(tmpDir, e), path.join(destDir, e));
@@ -1729,13 +1833,7 @@ async function extractArchive(
 			throw new Error(I18n("unzipNotFound"));
 		}
 		await runAsync("unzip", ["-o", archivePath, "-d", destDir]);
-		liftSingleTopDir(destDir);
 	}
-}
-
-/* 校验升级压缩包名称是否符合 BrightMoon_vx.x.x.zip 或 BrightMoon_vx.x.x-beta.x.zip 格式 */
-function isValidArchiveName(name: string): boolean {
-	return /^BrightMoon_v\d+\.\d+\.\d+/.test(name) && name.endsWith(".zip");
 }
 
 /* 校验备份压缩包名称是否符合 BrightMoon_backup_vx.x.x.zip 或 BrightMoon_backup_vx.x.x-beta.x.zip 格式 */
@@ -1765,7 +1863,6 @@ interface GitHubAsset {
 }
 interface GitHubRelease {
 	tag_name: string;
-	zipball_url?: string;
 	assets?: GitHubAsset[];
 	prerelease?: boolean;
 	draft?: boolean;
@@ -1779,23 +1876,16 @@ interface GitHubRelease {
  */
 function getDownloadInfo(release: GitHubRelease): DownloadInfo {
 	if (release.assets && release.assets.length > 0) {
-		let zipAsset: GitHubAsset | null = null;
 		for (const asset of release.assets) {
-			if (asset.name.endsWith(".zip")) {
-				zipAsset = asset;
-				break;
+			if (isValidArchiveName(asset.name)) {
+				return {
+					url: asset.browser_download_url,
+					size: asset.size ?? null,
+				};
 			}
 		}
-		const asset = zipAsset || release.assets[0];
-		return {
-			url: asset.browser_download_url,
-			size: asset.size ?? null,
-		};
 	}
-	return {
-		url: release.zipball_url || null,
-		size: null,
-	};
+	return { url: null, size: null };
 }
 
 interface ReleaseInfo {
@@ -1813,17 +1903,14 @@ async function getUpdateOnline(
 	releaseObj: GitHubRelease,
 ): Promise<ReleaseInfo | null> {
 	const downloadInfo = getDownloadInfo(releaseObj);
-	if (!downloadInfo.url) {
-		log(I18n("noRelease"), "error");
-		return null;
-	}
 
 	const tmpDir = path.join(ROOT, ".upgrade-tmp");
 	tmpDirToClean = tmpDir;
 	ensureDir(tmpDir);
 	const zipPath = path.join(tmpDir, "release.zip");
 	try {
-		await downloadFile(downloadInfo.url, zipPath);
+		// 合规附件存在性已在在线版本预检中确认
+		await downloadFile(downloadInfo.url as string, zipPath);
 	} catch (e) {
 		const msg = e instanceof Error ? e.message : String(e);
 		if (msg.includes("timeout")) {
@@ -1846,6 +1933,9 @@ async function getUpdateOnline(
 	await extractArchive(zipPath, extractDir);
 	fs.unlinkSync(zipPath);
 	const cleanTag = stripVersionPrefix(releaseObj.tag_name);
+	if (!validateExtracted(extractDir, cleanTag)) {
+		return null;
+	}
 	return { tag_name: cleanTag, extractDir, tmpDir };
 }
 
@@ -1858,8 +1948,7 @@ async function getUpdateLocal(): Promise<ReleaseInfo | null> {
 	updateDirToClean = null;
 	const updateDir = path.join(ROOT, "update");
 	if (!fs.existsSync(updateDir)) {
-		log(I18n("localNotFound", updateDir), "error");
-		return null;
+		ensureDir(updateDir);
 	}
 
 	const archive = findArchiveInDir(updateDir);
@@ -1876,14 +1965,16 @@ async function getUpdateLocal(): Promise<ReleaseInfo | null> {
 	const extractDir = path.join(tmpDir, "extracted");
 	await extractArchive(archive, extractDir);
 
-	// 从本地压缩包中读取真实版本号
-	let localTag = SOURCE_LOCAL;
+	const expectedVersion = extractVersionFromFilename(path.basename(archive));
+	if (!validateExtracted(extractDir, expectedVersion)) {
+		return null;
+	}
+
+	let localTag = expectedVersion || SOURCE_LOCAL;
 	try {
 		const pkgPath = path.join(extractDir, "package.json");
-		if (fs.existsSync(pkgPath)) {
-			const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
-			if (pkg.version) localTag = `${pkg.version}`;
-		}
+		const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
+		if (pkg.version) localTag = `${pkg.version}`;
 	} catch (e) {
 		debugLog("getUpdateLocal:readVersion", e);
 	}
@@ -2131,18 +2222,19 @@ function hasExistingBackup(): boolean {
 	const backupDir = path.join(ROOT, "backup");
 	if (!fs.existsSync(backupDir)) return false;
 	const files = fs.readdirSync(backupDir);
-	return files.some((f) => f.endsWith(".zip"));
+	return files.some((f) => isValidBackupName(f));
 }
 
 /* 回滚检测 */
 
 /**
- * 从文件名提取版本号（如 BrightMoon_v1.2.3.zip → 1.2.3）
+ * 从文件名提取版本号（如 BrightMoon_v1.2.3.zip → 1.2.3，支持预发布后缀 BrightMoon_v1.2.3-beta.1.zip → 1.2.3-beta.1）
  * @param {string} filename - 压缩包文件名
  * @returns {string|null} 版本号
  */
 function extractVersionFromFilename(filename: string): string | null {
-	const match = filename.match(/BrightMoon_v(\d+\.\d+\.\d+)/);
+	const base = filename.replace(/\.(zip|tar\.gz|tgz)$/i, "");
+	const match = base.match(/BrightMoon_v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/);
 	return match ? match[1] : null;
 }
 
@@ -2160,14 +2252,21 @@ function checkRollbackCore(
 	const localParsed = parseVersion(localVer || "");
 	const updateParsed = parseVersion(updateVer);
 	const cmp = compareVersion(updateParsed, localParsed);
-	if (localParsed && updateParsed && cmp !== null && cmp <= 0) {
-		const msg = I18n(
-			"rollbackBlocked",
-			`\x1b[33m${updateVer}\x1b[31m`,
-			`\x1b[32m${localVer}\x1b[31m`,
-		);
-		console.log(`\x1b[31m${msg}\x1b[0m\n`);
-		return false;
+	if (localParsed && updateParsed && cmp !== null) {
+		if (cmp === 0) {
+			console.log(`\x1b[32m${I18n("noNewVersion")}\x1b[0m`);
+			console.log(`${I18n("version")}: ${updateVer}\n`);
+			return false;
+		}
+		if (cmp < 0) {
+			const msg = I18n(
+				"rollbackBlocked",
+				`\x1b[33m${updateVer}\x1b[31m`,
+				`\x1b[32m${localVer}\x1b[31m`,
+			);
+			console.log(`\x1b[31m${msg}\x1b[0m\n`);
+			return false;
+		}
 	}
 	console.log(
 		`${I18n("version")}: ${updateVer} (${I18n("buildDate")}: ${localVer})\n`,
@@ -2176,40 +2275,47 @@ function checkRollbackCore(
 }
 
 /**
- * 从文件名预检回滚（不解压）
- * @param {string} archiveName - 压缩包文件名
- * @param {string} localVer - 当前本地版本号
- * @returns {boolean} true=允许升级, false=回滚被拦截
+ * 不解压直接读取压缩包内 package.json 的版本号
+ * Windows 使用 PowerShell 读取 zip 条目，Unix 使用 unzip -p
+ * @param {string} archivePath - 压缩包路径
+ * @returns {Promise<string|null>} 内部版本号，读取失败返回 null
  */
-function checkRollbackByFilename(
-	archiveName: string,
-	localVer: string | null,
-): boolean {
-	const updateVer = extractVersionFromFilename(archiveName);
-	if (!updateVer) return true;
-	return checkRollbackCore(updateVer, localVer);
-}
-
-/**
- * 从解压后的 package.json 检测回滚
- * @param {object} release - Release 对象（含 extractDir）
- * @param {string} localVer - 当前本地版本号
- */
-function checkRollback(
-	release: { extractDir: string },
-	localVer: string | null,
-): void {
-	const updatePkgPath = path.join(release.extractDir, "package.json");
-	if (!fs.existsSync(updatePkgPath)) return;
+async function readVersionFromArchive(
+	archivePath: string,
+): Promise<string | null> {
 	try {
-		const updatePkg = JSON.parse(fs.readFileSync(updatePkgPath, "utf-8"));
-		const updateVer = updatePkg.version;
-		if (!updateVer) return;
-		if (!checkRollbackCore(updateVer, localVer)) {
-			exitNow(1);
+		let output = "";
+		if (process.platform === "win32") {
+			const psPath = archivePath.replace(/'/g, "''");
+			const script =
+				"Add-Type -AssemblyName System.IO.Compression.FileSystem; " +
+				`$a=[IO.Compression.ZipFile]::OpenRead('${psPath}'); try { ` +
+				"$e=$a.Entries | Where-Object { $_.FullName -eq 'package.json' -or $_.FullName -like '*/package.json' } | Select-Object -First 1; " +
+				"if($e){ $r=New-Object IO.StreamReader($e.Open()); $r.ReadToEnd(); $r.Close() } } finally { $a.Dispose() }";
+			output = await runAsync("powershell", [
+				"-NoProfile",
+				"-NonInteractive",
+				"-Command",
+				script,
+			]);
+		} else {
+			if (!hasCommand("unzip")) return null;
+			const list = await runAsync("unzip", ["-Z1", archivePath]);
+			const entry = list
+				.split(/\r?\n/)
+				.find(
+					(n) => n === "package.json" || n.endsWith("/package.json"),
+				);
+			if (!entry) return null;
+			output = await runAsync("unzip", ["-p", archivePath, entry]);
 		}
+		const pkg = JSON.parse(output.replace(/^\uFEFF/, ""));
+		return typeof pkg.version === "string" && pkg.version.trim()
+			? pkg.version.trim()
+			: null;
 	} catch (e) {
-		debugLog("checkRollback", e);
+		debugLog("readVersionFromArchive", e);
+		return null;
 	}
 }
 
@@ -2444,7 +2550,8 @@ async function selectMethod(): Promise<
 		console.log("");
 		const updateDir = path.join(ROOT, "update");
 		if (!fs.existsSync(updateDir)) {
-			log(I18n("localNotFound", updateDir), "error");
+			ensureDir(updateDir);
+			log(I18n("localCreated", updateDir), "ok");
 			await waitForKeypress();
 			console.clear();
 			return BACK;
@@ -2466,7 +2573,11 @@ async function selectMethod(): Promise<
 			return BACK;
 		}
 		const localVer = getLocalVersion();
-		if (!checkRollbackByFilename(archiveName, localVer)) {
+		// 统一预检：优先读取压缩包内部版本号（不解压），回退到文件名版本号
+		const filenameVer = extractVersionFromFilename(archiveName);
+		const internalVer = await readVersionFromArchive(archive);
+		const updateVer = internalVer || filenameVer;
+		if (updateVer && !checkRollbackCore(updateVer, localVer)) {
 			await waitForKeypress();
 			console.clear();
 			return BACK;
@@ -2504,6 +2615,7 @@ async function checkOnlineVersion(): Promise<GitHubRelease | typeof BACK> {
 		} else {
 			log(I18n("noNetwork"), "error");
 		}
+		console.error(`\x1b[90m${msg}\x1b[0m`);
 		exitNow(1);
 	}
 	const releases = allReleases.filter(
@@ -2521,14 +2633,33 @@ async function checkOnlineVersion(): Promise<GitHubRelease | typeof BACK> {
 	const localParsed = parseVersion(localVer || "");
 	const latestParsed = parseVersion(selectedRelease.tag_name);
 	const cmp = compareVersion(latestParsed, localParsed);
-	if (localParsed && latestParsed && cmp !== null && cmp <= 0) {
-		console.log(`\x1b[32m${I18n("noNewVersion")}\x1b[0m`);
-		console.log(`${I18n("version")}: ${selectedRelease.tag_name}\n`);
-		exitNow(0);
+	if (localParsed && latestParsed && cmp !== null) {
+		if (cmp === 0) {
+			console.log(`\x1b[32m${I18n("noNewVersion")}\x1b[0m`);
+			console.log(`${I18n("version")}: ${selectedRelease.tag_name}\n`);
+			exitNow(0);
+		}
+		if (cmp < 0) {
+			const msg = I18n(
+				"rollbackBlocked",
+				`\x1b[33m${selectedRelease.tag_name}\x1b[31m`,
+				`\x1b[32m${localVer}\x1b[31m`,
+			);
+			console.log(`\x1b[31m${msg}\x1b[0m\n`);
+			exitNow(0);
+		}
 	}
 	console.log(
 		`\x1b[32m${I18n("newVersionFound")}: ${selectedRelease.tag_name}\x1b[0m (${I18n("buildDate")}: ${localVer})`,
 	);
+
+	// 与 tag 检测一起检查 Release 中是否存在合规的升级包附件
+	const downloadInfo = getDownloadInfo(selectedRelease);
+	if (!downloadInfo.url) {
+		console.log();
+		log(I18n("noArchiveInRelease"), "error");
+		exitNow(1);
+	}
 	console.log();
 
 	return selectedRelease;
@@ -2674,15 +2805,11 @@ async function main(): Promise<void> {
 		exitNow(1);
 	}
 
-	if (!isRestoreBackup) {
-		checkRollback(release, localVer);
-	}
-
 	let backupName: string | null = null;
 	if (!isRestoreBackup) {
 		log(I18n("backingUp"), "info");
 		if (hasExistingBackup()) {
-			log(I18n("skipped"), "ok");
+			log(I18n("backupSkippedExisting"), "ok");
 		} else {
 			backupName = await backupProject(localVer, localFiles);
 			await new Promise((resolve) => setImmediate(resolve));
@@ -2765,6 +2892,11 @@ async function main(): Promise<void> {
 
 main().catch((err) => {
 	console.error(`\n\x1b[31m${I18n("upgradeFailed")}\x1b[0m`, err.message, "\n");
+	const stderr = (err as { stderr?: unknown }).stderr;
+	if (stderr) {
+		const stderrStr = String(stderr).trim();
+		if (stderrStr) console.error(`\x1b[90m${stderrStr}\x1b[0m\n`);
+	}
 	if (process.env.DEBUG) console.error(err.stack);
 	exitNow(1);
 });

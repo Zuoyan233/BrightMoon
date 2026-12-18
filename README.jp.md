@@ -15,7 +15,7 @@ BrightMoon は、モダンなミニマリズムと優雅さを兼ね備えた、
 
 💻 私のウェブサイトへようこそ：[こちらをクリック](https://www.zuoyanblog.dpdns.org/)
 
-🌐 README 言語：[简体中文](./README_zh_CN.md) &nbsp;|&nbsp; [繁體中文](./README_zh_Hant.md) &nbsp;|&nbsp; [English](./README.md)
+🌐 README 言語：[简体中文](./README.zh-CN.md) &nbsp;|&nbsp; [繁體中文](./README.zh-Hant.md) &nbsp;|&nbsp; [English](./README.md)
 
 ![BrightMoon preview](./project-preview/images/project-preview.webp)
 

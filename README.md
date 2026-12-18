@@ -15,7 +15,7 @@ BrightMoon is a distinctive anime-aesthetic static blog template that blends mod
 
 💻 Welcome to my website: [Click here](https://www.zuoyanblog.dpdns.org/)
 
-🌐 README Languages：[简体中文](./README_zh_CN.md) &nbsp;|&nbsp; [繁體中文](./README_zh_Hant.md) &nbsp;|&nbsp; [日本語](./README_jp.md)
+🌐 README Languages：[简体中文](./README.zh-CN.md) &nbsp;|&nbsp; [繁體中文](./README.zh-Hant.md) &nbsp;|&nbsp; [日本語](./README.jp.md)
 
 ![BrightMoon preview](./project-preview/images/project-preview.webp)
 

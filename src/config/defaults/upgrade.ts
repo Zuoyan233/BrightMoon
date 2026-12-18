@@ -29,7 +29,7 @@ export const defaultUpgradeConfig: UpgradeConfig = {
 		".npmrc", // npm 配置
 	],
 	ignore: [
-		// 升级时忽略的文件路径
+		// 备份与升级时忽略的文件路径
 		".git/**",
 		"node_modules/**",
 		".astro/**",
