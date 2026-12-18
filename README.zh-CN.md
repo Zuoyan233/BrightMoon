@@ -15,7 +15,7 @@ BrightMoon 是一款兼具现代简约与优雅气质的独特二次元美学静
 
 💻 欢迎进入我的网站参观：[点击进入](https://www.zuoyanblog.dpdns.org/)
 
-🌐 README 语言：[繁體中文](./README_zh_Hant.md) &nbsp;|&nbsp; [English](./README.md) &nbsp;|&nbsp; [日本語](./README_jp.md)
+🌐 README 语言：[繁體中文](./README.zh-Hant.md) &nbsp;|&nbsp; [English](./README.md) &nbsp;|&nbsp; [日本語](./README.jp.md)
 
 ![BrightMoon preview](./project-preview/images/project-preview.webp)
 
