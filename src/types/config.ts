@@ -733,13 +733,9 @@ export type Project = {
 	category: "web" | "mobile" | "desktop" | "other"; // 项目分类
 	techStack: string[]; // 技术栈列表
 	status: "completed" | "in-progress" | "planned"; // 项目状态
-	liveDemo?: string; // 在线演示地址
 	sourceCode?: string; // 源码仓库地址
-	startDate: string; // 项目开始日期
-	endDate?: string; // 项目结束日期
-	featured?: boolean; // 是否为精选项目
-	tags?: string[]; // 项目标签
 	visitUrl?: string; // 项目访问链接
+	featured?: boolean; // 是否为精选项目
 };
 
 export type ProjectsDataConfig = {
