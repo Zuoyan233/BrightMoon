@@ -1543,7 +1543,7 @@ onDestroy(() => {
         {#if sharedShowError}
         <div class="mb-2 transition-all duration-300"
              transition:slide={{ duration: 300, axis: 'y' }}>
-            <div class="bg-(--danger-bg) text-(--danger-color) px-4 py-3 rounded-lg shadow-lg flex items-center gap-3">
+            <div class="bg-(--danger-bg) text-(--danger-color) px-4 py-3 rounded-lg flex items-center gap-3">
                 <Icon icon="material-symbols:error" class="text-xl shrink-0" />
                 <span class="text-sm flex-1">{errorMessage}</span>
                 <button onclick={hideError} class="text-(--danger-color)/80 hover:text-(--danger-color) transition-colors">

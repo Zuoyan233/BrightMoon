@@ -216,7 +216,7 @@ Rules of thumb:
 Do not hand-write inline `<svg>` for icons; use the icon components below. Inline `<svg>` is reserved for custom graphics not available in icon libraries (spinners, decorative waves, progress rings, etc.).
 
 - **`<Icon>` from `astro-icon/components` (static, preferred)**: Icon name is a build-time constant (or computed from config data during SSG). Icons are inlined as plain `<svg>` at build time — zero runtime cost, no network requests. Icon names must exist in locally installed `@iconify-json/*` packages (`material-symbols`, `fa6-brands`, `fa6-regular`, `fa6-solid`, `mdi`, `simple-icons`); unknown names fail the build. Works only in `.astro` templates.
-- **`<iconify-icon>` (dynamic)**: Runtime Web Component for icon names only determined at runtime — e.g. JS-built HTML in `src/scripts/*.js`, weather icons whose name depends on live weather data, or user-configured icon fields rendered client-side. Requires the iconify-icon loader (`src/utils/icon-loader.ts` / `IconifyLoader.astro`) and may fetch from the Iconify CDN unless pre-injected.
+- **`<iconify-icon>` (dynamic)**: Runtime Web Component for icon names only determined at runtime — e.g. JS-built HTML in `src/scripts/*.ts`, weather icons whose name depends on live weather data, or user-configured icon fields rendered client-side. Requires the iconify-icon loader (`src/utils/icon-loader.ts` / `IconifyLoader.astro`) and may fetch from the Iconify CDN unless pre-injected.
 - **Decision rule**: if the icon name is known when writing the code (or resolvable at build time), use `<Icon>`; only fall back to `<iconify-icon>` when the name is a runtime variable or the HTML is assembled in client-side JS.
 - Prefer `-outline` icon variants for UI chrome (tabs, labels, buttons) to match the project's outline icon style.
 
@@ -361,7 +361,7 @@ PR Checklist:
 6. **pnpm strict lockfile** — Must use `pnpm install --frozen-lockfile`; `npm` and `yarn` are not accepted.
 7. **Dependabot ignores major version updates** — `.github/dependabot.yml` groups patch and minor updates; major versions are ignored and require manual handling.
 8. **Swup and anchor navigation** — Swup is configured with `smoothScrolling: false` and `skipPopStateHandling` to skip anchor links. When modifying Swup config, be careful not to break anchor jump behavior.
-9. **Image format** — The project heavily uses WebP and AVIF; `optimize-images.js` auto-converts.
+9. **Image format** — The project heavily uses WebP and AVIF; `optimize-images.ts` auto-converts.
 10. **Live2D models** — `public/pio/` contains Live2D model data (moc/mtn/textures) which is large. Be mindful of build output size when modifying.
 11. **Albums are filesystem-driven (local mode)** — Adding/removing local albums means adding/removing folders under `public/images/albums/`; metadata (including `hidden: true` to hide an album) lives in `src/config/user/albums-data.ts`, and hidden albums are excluded from pages and the sitemap.
 12. **`trailingSlash: "always"`** — All routes end with `/`; pagination pages (`/2/`, `/3/`) are homepage variants and must be handled by path helpers (e.g. `isHomeOrPaginatedHome()`), not exact `/` checks.
