@@ -541,4 +541,16 @@ export const ko: Translation = {
 
 	// 맨 위로 버튼
 	[Key.backToTop]: "맨 위로",
+
+	// 브라우저 엔진 검사
+	[Key.browserUnsupportedTitle]: "브라우저 엔진 버전이 너무 낮습니다",
+	[Key.browserUnsupportedDesc]:
+		"현재 브라우저 엔진 버전이 너무 낮아 일부 기능과 페이지 스타일이 올바르게 표시되지 않을 수 있습니다. 최신 버전의 브라우저로 다시 접속해 주세요.",
+	[Key.browserUnsupportedCurrent]: "현재 브라우저 엔진 버전: ",
+	[Key.browserUnsupportedRequired]: "최소 브라우저 엔진 버전: ",
+	[Key.browserUnsupportedHint]: "권장 브라우저:",
+	[Key.browserUnsupportedChrome]: "Chrome",
+	[Key.browserUnsupportedEdge]: "Edge",
+	[Key.browserUnsupportedFirefox]: "Firefox",
+	[Key.browserUnsupportedSafari]: "Safari",
 };

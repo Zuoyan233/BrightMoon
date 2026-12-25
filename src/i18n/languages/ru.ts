@@ -549,4 +549,16 @@ export const ru: Translation = {
 
 	// Кнопка "Наверх"
 	[Key.backToTop]: "Наверх",
+
+	// Проверка движка браузера
+	[Key.browserUnsupportedTitle]: "Движок браузера слишком старый",
+	[Key.browserUnsupportedDesc]:
+		"Версия движка вашего браузера слишком старая. Некоторые функции и стили страниц могут отображаться некорректно. Пожалуйста, перейдите на более новую версию браузера.",
+	[Key.browserUnsupportedCurrent]: "Текущая версия движка браузера: ",
+	[Key.browserUnsupportedRequired]: "Минимальная версия движка браузера: ",
+	[Key.browserUnsupportedHint]: "Рекомендуемые браузеры:",
+	[Key.browserUnsupportedChrome]: "Chrome",
+	[Key.browserUnsupportedEdge]: "Edge",
+	[Key.browserUnsupportedFirefox]: "Firefox",
+	[Key.browserUnsupportedSafari]: "Safari",
 };

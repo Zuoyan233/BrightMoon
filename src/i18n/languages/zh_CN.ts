@@ -527,4 +527,16 @@ export const zh_CN: Translation = {
 
 	// 回到顶部按钮
 	[Key.backToTop]: "回到顶部",
+
+	// 浏览器内核检测
+	[Key.browserUnsupportedTitle]: "浏览器内核过低",
+	[Key.browserUnsupportedDesc]:
+		"当前浏览器内核版本过低，部分功能与页面样式可能无法正常显示，请更换为最新版本的浏览器后访问。",
+	[Key.browserUnsupportedCurrent]: "当前浏览器内核版本：",
+	[Key.browserUnsupportedRequired]: "最低浏览器内核版本：",
+	[Key.browserUnsupportedHint]: "推荐使用以下主流浏览器：",
+	[Key.browserUnsupportedChrome]: "Chrome",
+	[Key.browserUnsupportedEdge]: "Edge",
+	[Key.browserUnsupportedFirefox]: "Firefox",
+	[Key.browserUnsupportedSafari]: "Safari",
 };

@@ -555,4 +555,16 @@ export const de: Translation = {
 
 	// "Nach oben" Button
 	[Key.backToTop]: "Nach oben",
+
+	// Browser-Engine-Prüfung
+	[Key.browserUnsupportedTitle]: "Browser-Engine zu alt",
+	[Key.browserUnsupportedDesc]:
+		"Die Version der Browser-Engine ist zu alt. Einige Funktionen und Seitenstile werden möglicherweise nicht korrekt angezeigt. Bitte verwenden Sie einen neueren Browser.",
+	[Key.browserUnsupportedCurrent]: "Aktuelle Browser-Engine-Version: ",
+	[Key.browserUnsupportedRequired]: "Minimale Browser-Engine-Version: ",
+	[Key.browserUnsupportedHint]: "Empfohlene Browser:",
+	[Key.browserUnsupportedChrome]: "Chrome",
+	[Key.browserUnsupportedEdge]: "Edge",
+	[Key.browserUnsupportedFirefox]: "Firefox",
+	[Key.browserUnsupportedSafari]: "Safari",
 };

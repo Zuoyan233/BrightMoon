@@ -96,6 +96,9 @@ import { Icon } from "astro-icon/components";
 		const link = (e.target as HTMLElement).closest("a");
 		if (!link || !link.href) return;
 
+		// 浏览器内核检测组件允许外部链接
+		if (link.hasAttribute("data-external-allow")) return;
+
 		try {
 			const targetUrl = new URL(link.href);
 			const currentDomain = window.location.hostname;

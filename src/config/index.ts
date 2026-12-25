@@ -11,6 +11,7 @@ import type {
 	AlbumsDataConfig,
 	AnimeDataConfig,
 	AnnouncementConfig,
+	BrowserSupportConfig,
 	CommentConfig,
 	ContactEmailConfig,
 	ContactMethods,
@@ -45,6 +46,7 @@ import {
 	defaultAlbumsDataConfig,
 	defaultAnimeDataConfig,
 	defaultAnnouncementConfig,
+	defaultBrowserSupportConfig,
 	defaultCommentConfig,
 	defaultContactEmailConfig,
 	defaultContactMethods,
@@ -79,6 +81,7 @@ import {
 	userAlbumsDataConfig,
 	userAnimeDataConfig,
 	userAnnouncementConfig,
+	userBrowserSupportConfig,
 	userCommentConfig,
 	userContactEmailConfig,
 	userContactMethods,
@@ -123,6 +126,7 @@ interface UserConfig {
 	contactMethods?: Partial<ContactMethods>;
 	addpaymentConfig?: Partial<AddpaymentConfig>;
 	announcementConfig?: Partial<AnnouncementConfig>;
+	browserSupportConfig?: Partial<BrowserSupportConfig>;
 	dailyQuoteConfig?: Partial<DailyQuoteConfig>;
 	musicPlayerConfig?: Partial<MusicPlayerConfig>;
 	footerConfig?: Partial<FooterConfig>;
@@ -158,6 +162,7 @@ const userConfig: UserConfig = {
 	contactMethods: userContactMethods,
 	addpaymentConfig: userAddpaymentConfig,
 	announcementConfig: userAnnouncementConfig,
+	browserSupportConfig: userBrowserSupportConfig,
 	dailyQuoteConfig: userDailyQuoteConfig,
 	musicPlayerConfig: userMusicPlayerConfig,
 	footerConfig: userFooterConfig,
@@ -257,6 +262,11 @@ export const permalinkConfig: PermalinkConfig = deepMerge(
 export const expressiveCodeConfig: ExpressiveCodeConfig = deepMerge(
 	defaultExpressiveCodeConfig,
 	userConfig.expressiveCodeConfig,
+);
+
+export const browserSupportConfig: BrowserSupportConfig = deepMerge(
+	defaultBrowserSupportConfig,
+	userConfig.browserSupportConfig,
 );
 
 export const commentConfig: CommentConfig = deepMerge(

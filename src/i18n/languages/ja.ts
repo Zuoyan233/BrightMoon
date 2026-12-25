@@ -542,4 +542,16 @@ export const ja: Translation = {
 
 	// トップへ戻るボタン
 	[Key.backToTop]: "トップへ戻る",
+
+	// ブラウザエンジン検出
+	[Key.browserUnsupportedTitle]: "ブラウザエンジンが古いです",
+	[Key.browserUnsupportedDesc]:
+		"お使いのブラウザエンジンのバージョンが古いため、一部の機能やページの表示が正しく動作しない可能性があります。新しいバージョンのブラウザで再度アクセスしてください。",
+	[Key.browserUnsupportedCurrent]: "現在のブラウザエンジンバージョン：",
+	[Key.browserUnsupportedRequired]: "最低ブラウザエンジンバージョン：",
+	[Key.browserUnsupportedHint]: "推奨ブラウザ：",
+	[Key.browserUnsupportedChrome]: "Chrome",
+	[Key.browserUnsupportedEdge]: "Edge",
+	[Key.browserUnsupportedFirefox]: "Firefox",
+	[Key.browserUnsupportedSafari]: "Safari",
 };

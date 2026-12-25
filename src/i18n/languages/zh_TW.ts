@@ -526,4 +526,16 @@ export const zh_TW: Translation = {
 
 	// 回到頂部按鈕
 	[Key.backToTop]: "回到頂部",
+
+	// 瀏覽器核心檢測
+	[Key.browserUnsupportedTitle]: "瀏覽器核心版本過低",
+	[Key.browserUnsupportedDesc]:
+		"目前瀏覽器核心版本過低，部分功能與頁面樣式可能無法正常顯示，請改用最新版本的瀏覽器後再訪問。",
+	[Key.browserUnsupportedCurrent]: "目前瀏覽器核心版本：",
+	[Key.browserUnsupportedRequired]: "最低瀏覽器核心版本：",
+	[Key.browserUnsupportedHint]: "推薦使用以下主流瀏覽器：",
+	[Key.browserUnsupportedChrome]: "Chrome",
+	[Key.browserUnsupportedEdge]: "Edge",
+	[Key.browserUnsupportedFirefox]: "Firefox",
+	[Key.browserUnsupportedSafari]: "Safari",
 };

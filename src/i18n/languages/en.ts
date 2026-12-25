@@ -547,4 +547,16 @@ export const en: Translation = {
 
 	// Back to Top Button
 	[Key.backToTop]: "Back to Top",
+
+	// Browser engine check
+	[Key.browserUnsupportedTitle]: "Browser Engine Too Old",
+	[Key.browserUnsupportedDesc]:
+		"Your browser engine version is too old. Some features and page styles may not display correctly. Please switch to a newer browser and visit again.",
+	[Key.browserUnsupportedCurrent]: "Current browser engine version: ",
+	[Key.browserUnsupportedRequired]: "Minimum browser engine version: ",
+	[Key.browserUnsupportedHint]: "Recommended browsers:",
+	[Key.browserUnsupportedChrome]: "Chrome",
+	[Key.browserUnsupportedEdge]: "Edge",
+	[Key.browserUnsupportedFirefox]: "Firefox",
+	[Key.browserUnsupportedSafari]: "Safari",
 };

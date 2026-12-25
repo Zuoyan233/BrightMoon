@@ -566,4 +566,18 @@ export const fr: Translation = {
 
 	// Bouton "Retour en haut"
 	[Key.backToTop]: "Retour en haut",
+
+	// Détection du moteur du navigateur
+	[Key.browserUnsupportedTitle]: "Moteur de navigateur trop ancien",
+	[Key.browserUnsupportedDesc]:
+		"La version du moteur de votre navigateur est trop ancienne. Certaines fonctionnalités et styles de page peuvent ne pas s'afficher correctement. Veuillez utiliser un navigateur plus récent.",
+	[Key.browserUnsupportedCurrent]:
+		"Version actuelle du moteur du navigateur : ",
+	[Key.browserUnsupportedRequired]:
+		"Version minimale du moteur du navigateur : ",
+	[Key.browserUnsupportedHint]: "Navigateurs recommandés :",
+	[Key.browserUnsupportedChrome]: "Chrome",
+	[Key.browserUnsupportedEdge]: "Edge",
+	[Key.browserUnsupportedFirefox]: "Firefox",
+	[Key.browserUnsupportedSafari]: "Safari",
 };

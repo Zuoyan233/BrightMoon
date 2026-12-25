@@ -515,6 +515,17 @@ enum I18nKey {
 
 	// 回到顶部按钮
 	backToTop = "backToTop",
+
+	// 浏览器内核检测
+	browserUnsupportedTitle = "browserUnsupportedTitle",
+	browserUnsupportedDesc = "browserUnsupportedDesc",
+	browserUnsupportedCurrent = "browserUnsupportedCurrent",
+	browserUnsupportedRequired = "browserUnsupportedRequired",
+	browserUnsupportedHint = "browserUnsupportedHint",
+	browserUnsupportedChrome = "browserUnsupportedChrome",
+	browserUnsupportedEdge = "browserUnsupportedEdge",
+	browserUnsupportedFirefox = "browserUnsupportedFirefox",
+	browserUnsupportedSafari = "browserUnsupportedSafari",
 }
 
 export default I18nKey;

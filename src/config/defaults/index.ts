@@ -9,6 +9,7 @@ export { defaultAddpaymentConfig } from "./addpayment";
 export { defaultAlbumsDataConfig } from "./albums-data";
 export { defaultAnimeDataConfig } from "./anime-data";
 export { defaultAnnouncementConfig } from "./announcement";
+export { defaultBrowserSupportConfig } from "./browser-support";
 export { defaultCommentConfig } from "./comment";
 export { SITE_LANG, SITE_TIMEZONE } from "./constants";
 export { defaultContactEmailConfig } from "./contact-email";

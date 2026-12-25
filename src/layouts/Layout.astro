@@ -1,5 +1,6 @@
 ---
 import AnalyticsScripts from "@components/AnalyticsScripts.astro";
+import BrowserSupport from "@components/BrowserSupport.astro";
 import ConfigCarrier from "@components/ConfigCarrier.astro";
 import CookieConsent from "@components/CookieConsent.astro";
 import ExternalLinkConfirm from "@components/ExternalLinkConfirm.astro";
@@ -371,6 +372,9 @@ if (siteConfig.font?.fontFamily) {
 		data-is-home={isHomePage}
 		style={bodyFontFamily ? `font-family: ${bodyFontFamily};` : ""}
 	>
+		<!-- 浏览器内核检测：低于最低内核版本时提示更换浏览器（置于最前，先检测再渲染） -->
+		<BrowserSupport />
+
 		<!-- 顶部加载条 -->
 		{siteConfig.progressBar?.enable !== false &&
 			siteConfig.progressBar?.fadeDuration != null && (

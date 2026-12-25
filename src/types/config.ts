@@ -634,9 +634,20 @@ export type DistCompressConfig = {
 
 export type VersionCheckConfig = {
 	enable: boolean; // 是否启用版本检测按钮
+	logo: string; // 版本弹窗中展示的站点 Logo 图片路径
 	autoCheck: boolean; // 是否启用自动检测更新
 	apiUrl: string; // 获取远程仓库 API 地址，用于获取最新版本信息
 	versionPrefixPattern: string; // 版本号前缀正则模式，用于从 Release tag 中提取纯数字版本号
+};
+
+export type BrowserSupportConfig = {
+	enable: boolean; // 是否启用浏览器内核检测
+	logo: string; // 站点 Logo 图片路径
+	minVersions: {
+		chrome: number; // Chrome 最低内核版本号
+		firefox: number; // Firefox 最低内核版本号
+		safari: number; // Safari 最低内核版本号
+	};
 };
 
 export type UpgradeConfig = {

@@ -39,7 +39,7 @@ const methodsToShow = qrCodes
           {methodsToShow.map((method) => (
             <button
               data-tab-id={method.method}
-              class="tab-btn bg-transparent border-2 border-(--primary) text-(--primary) flex-1 max-w-[120px] border-none rounded-lg py-2 px-4 text-sm font-medium cursor-pointer transition-all duration-300 hover:bg-(--btn-plain-bg-hover)"
+              class="tab-btn flex-1 max-w-[120px] text-75 rounded-lg py-2 px-4 text-sm cursor-pointer duration-300"
             >
               <span class="flex items-center justify-center gap-1.5">
                 <Icon name={method.icon} class="text-lg" />
@@ -58,7 +58,7 @@ const methodsToShow = qrCodes
             data-link={method.link || ""}
             class="qr-panel hidden flex-col items-center gap-5"
           >
-            <div class="bg-white p-3 rounded-xl shadow-md">
+            <div class="bg-white p-3 rounded-xl">
               <img
                 src={method.qrCode}
                 class="w-56 h-56 object-contain"
@@ -141,10 +141,19 @@ const methodsToShow = qrCodes
     transition: opacity 0.25s ease;
   }
 
+  .tab-btn:hover {
+    background-color: var(--btn-plain-bg-hover);
+    color: var(--primary);
+  }
+
+  .tab-btn.active {
+    background-color: var(--btn-regular-bg);
+    color: var(--primary);
+  }
+
   .dialog.dialog-show::backdrop {
     opacity: 1;
   }
-
   .qr-panel {
     animation: fadeIn 0.3s ease;
   }
@@ -230,29 +239,9 @@ const methodsToShow = qrCodes
 
         // 更新按钮样式
         tabBtns?.forEach((btn) => {
-          btn.classList.remove(
-            "active",
-            "bg-(--btn-regular-bg)",
-            "text-(--btn-content)",
-          );
-          btn.classList.add(
-            "bg-transparent",
-            "border-2",
-            "border-(--primary)",
-            "text-(--primary)",
-          );
+          btn.classList.remove("active");
         });
-        targetBtn.classList.remove(
-          "bg-transparent",
-          "border-2",
-          "border-(--primary)",
-          "text-(--primary)",
-        );
-        targetBtn.classList.add(
-          "active",
-          "bg-(--btn-regular-bg)",
-          "text-(--btn-content)",
-        );
+        targetBtn.classList.add("active");
 
         // 更新面板显示
         panels?.forEach((panel) => {
@@ -342,29 +331,9 @@ const methodsToShow = qrCodes
 
             // 重置按钮样式
             tabBtns.forEach((btn) => {
-              btn.classList.remove(
-                "active",
-                "bg-(--btn-regular-bg)",
-                "text-(--btn-content)",
-              );
-              btn.classList.add(
-                "bg-transparent",
-                "border-2",
-                "border-(--primary)",
-                "text-(--primary)",
-              );
+              btn.classList.remove("active");
             });
-            firstTab.classList.remove(
-              "bg-transparent",
-              "border-2",
-              "border-(--primary)",
-              "text-(--primary)",
-            );
-            firstTab.classList.add(
-              "active",
-              "bg-(--btn-regular-bg)",
-              "text-(--btn-content)",
-            );
+            firstTab.classList.add("active");
 
             // 重置面板显示
             panels.forEach((panel) => {

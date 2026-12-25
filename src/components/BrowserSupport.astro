@@ -1,0 +1,290 @@
+---
+import { Icon } from "astro-icon/components";
+import { browserSupportConfig, siteConfig } from "@/config";
+import I18nKey from "../i18n/i18nKey";
+import { i18n } from "../i18n/translation";
+import type { BrowserSupportConfig } from "../types/config";
+
+// 浏览器内核支持组件属性
+interface Props {
+	config?: BrowserSupportConfig;
+	enable?: boolean;
+	logo?: string;
+	minVersions?: BrowserSupportConfig["minVersions"];
+}
+
+// 浏览器内核支持组件属性默认值
+const {
+	config = browserSupportConfig,
+	enable = config.enable,
+	logo = config.logo,
+	minVersions = config.minVersions,
+} = Astro.props;
+
+// 浏览器内核支持组件默认值
+const title = i18n(I18nKey.browserUnsupportedTitle);
+const description = i18n(I18nKey.browserUnsupportedDesc);
+const currentLabel = i18n(I18nKey.browserUnsupportedCurrent);
+const requiredLabel = i18n(I18nKey.browserUnsupportedRequired);
+const hint = i18n(I18nKey.browserUnsupportedHint);
+
+// 浏览器内核支持组件浏览器列表
+const browsers = [
+	{
+		name: i18n(I18nKey.browserUnsupportedChrome),
+		icon: "simple-icons:googlechrome",
+		url: "https://www.google.com/chrome/",
+	},
+	{
+		name: i18n(I18nKey.browserUnsupportedEdge),
+		icon: "simple-icons:microsoftedge",
+		url: "https://www.microsoft.com/edge",
+	},
+	{
+		name: i18n(I18nKey.browserUnsupportedFirefox),
+		icon: "simple-icons:firefox",
+		url: "https://www.mozilla.org/firefox/",
+	},
+	{
+		name: i18n(I18nKey.browserUnsupportedSafari),
+		icon: "simple-icons:safari",
+		url: "https://www.apple.com/safari/",
+	},
+];
+
+// 浏览器内核支持组件默认值
+const thresholds = {
+	chrome: minVersions.chrome,
+	firefox: minVersions.firefox,
+	safari: minVersions.safari,
+};
+---
+
+{enable && <script
+    is:inline
+    define:vars={{
+        bsMin: thresholds,
+        bsTitle: title,
+    }}
+>
+    (function () {
+        var ua = navigator.userAgent;
+
+        // 将版本号字符串转成数字数组，便于逐段比较
+        function parse(v) {
+            var parts = String(v || "")
+                .split(".")
+                .map(function (x) {
+                    var n = parseInt(x, 10);
+                    return isNaN(n) ? 0 : n;
+                });
+            while (parts.length < 2) parts.push(0);
+            return parts;
+        }
+
+        // a 是否低于 b（逐段数值比较，缺失段按 0 处理）
+        function isLower(a, b) {
+            var x = parse(a);
+            var y = parse(b);
+            var len = Math.max(x.length, y.length);
+            for (var i = 0; i < len; i++) {
+                if ((x[i] || 0) < (y[i] || 0)) return true;
+                if ((x[i] || 0) > (y[i] || 0)) return false;
+            }
+            return false;
+        }
+
+        // 从 UA 中识别浏览器名称与内核，找不到返回 null（未知浏览器不拦截）
+        function detect(s) {
+            var m;
+
+            // Chrome
+            m = s.match(/CriOS\/([0-9.]+)/); // Chrome iOS 版
+            if (m) return { name: "Chrome", engine: "chrome", version: m[1] };
+
+            // Chromium
+            m = s.match(/Chrom(?:e|ium)\/([0-9.]+)/);
+            if (m) {
+                // 其它 Chromium 衍生浏览器会追加自己的品牌标识，统一按 Chromium 判定
+                var pureChrome = /Chrome\/[0-9.]+\s+Safari\/[0-9.]+\s*$/.test(
+                    s,
+                );
+                return {
+                    name: pureChrome ? "Chrome" : "Chromium",
+                    engine: "chrome",
+                    version: m[1],
+                };
+            }
+
+            // Firefox
+            if (/Firefox\/|FxiOS\//.test(s)) {
+                m =
+                    s.match(/Firefox\/([0-9.]+)/) ||
+                    s.match(/FxiOS\/([0-9.]+)/);
+                if (m)
+                    return {
+                        name: "Firefox",
+                        engine: "firefox",
+                        version: m[1],
+                    };
+            }
+
+            // Safari
+            if (/Safari\//.test(s) && /Apple/.test(s)) {
+                m = s.match(/Version\/([0-9.]+)/);
+                if (m)
+                    return {
+                        name: "Safari",
+                        engine: "safari",
+                        version: m[1],
+                    };
+            }
+
+            return null;
+        }
+
+        // 命中不支持条件：给 <html> 打标记、改标题、填充提示内容
+        function fail(browser, reason) {
+
+            // 给 <html> 打标记，标识为不支持
+            document.documentElement.setAttribute(
+                "data-browser-unsupported",
+                reason || "1",
+            );
+
+            // 同步标题
+            function syncTitle() {
+                document.title = bsTitle;
+            }
+
+            // 填充提示内容
+            function fill() {
+                var cur = document.querySelector("[data-browser-current]");
+                var req = document.querySelector("[data-browser-required]");
+
+                if (browser) {
+                    if (cur)
+                        cur.textContent = browser.name + " " + browser.version;
+                    if (req && bsMin[browser.engine])
+                        req.textContent =
+                            browser.name + " " + bsMin[browser.engine] + "+";
+                }
+
+                syncTitle();
+            }
+
+            // 同步标题
+            syncTitle();
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", fill, {
+                    once: true,
+                });
+            } else {
+                fill();
+            }
+        }
+
+        // Internet Explorer 内核拦截
+        if (/MSIE|Trident/.test(ua)) {
+            fail(null, "ie");
+            return;
+        }
+
+        // 识别 UA 中的浏览器名称与内核
+        var browser = detect(ua);
+        if (!browser) return;
+
+        // 获取当前浏览器内核的最低版本要求
+        var limit = bsMin[browser.engine];
+
+        // Safari 保留完整次版本号，其余内核仅取主版本号
+        if (browser.engine !== "safari") {
+            browser.version = String(parseInt(browser.version, 10) || 0);
+        }
+
+        // 检查浏览器版本是否低于最低要求
+        if (limit && isLower(browser.version, limit)) {
+            fail(browser, "version");
+        }
+    })();
+</script>}
+
+{enable && (
+    <>
+        <div
+            class="hidden fixed inset-0 z-2147483647 overflow-auto bg-(--page-bg) text-(--deep-text)"
+            data-browser-support
+        >
+            <div class="flex min-h-full w-full flex-col items-center justify-center gap-5 px-6 py-10 text-center box-border">
+                <div class="flex w-full max-w-[40rem] flex-col items-center gap-5 rounded-2xl bg-(--float-panel-bg) px-10 py-10">
+                    <div class="flex flex-col items-center gap-3">
+                        <div class="flex flex-row items-center justify-center gap-2.5 text-(--primary)">
+                            <Icon
+                                name="material-symbols:warning-rounded"
+                                class="text-3xl"
+                            />
+                            <h2 class="m-0 text-xl font-bold text-(--btn-plain)">
+                                {title}
+                            </h2>
+                        </div>
+                        <img
+                            class="mx-auto block h-auto"
+                            src={logo}
+                            width="200"
+                            height="69"
+                            alt={siteConfig.title}
+                        />
+                        <p class="m-0 max-w-[40rem] text-sm leading-[1.7] text-(--content-meta)">
+                            {description}
+                        </p>
+                    </div>
+                    <div class="flex flex-col gap-1.5 text-[0.8125rem] text-(--content-meta)">
+                        <div class="flex flex-wrap items-center justify-center gap-1.5">
+                            <span>{currentLabel}</span>
+                            <span
+                                data-browser-current
+                                class="font-mono text-(--inline-code-color) break-all"
+                            />
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-1.5">
+                            <span>{requiredLabel}</span>
+                            <span
+                                data-browser-required
+                                class="font-mono text-(--inline-code-color) break-all"
+                            />
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center gap-2.5">
+                        <p class="m-0 text-base font-bold text-75">{hint}</p>
+                        <div class="flex flex-wrap items-center justify-center gap-2.5">
+                            {browsers.map((browser) => (
+                                <a
+                                    href={browser.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    data-external-allow
+                                    class="ignore inline-flex items-center gap-2 rounded-[8px] bg-(--btn-regular-bg) px-3.5 py-2 text-sm text-(--btn-content) dark:text-75 no-underline transition-colors duration-300 hover:bg-(--btn-regular-bg-hover)"
+                                >
+                                    <Icon name={browser.icon} class="text-lg" />
+                                    {browser.name}
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </>
+)}
+
+<style is:global>
+    :root[data-browser-unsupported] [data-browser-support] {
+        display: block;
+    }
+    :root[data-browser-unsupported] body {
+        overflow: hidden;
+    }
+    :root[data-browser-unsupported] body > :not([data-browser-support]) {
+        display: none !important;
+    }
+</style>

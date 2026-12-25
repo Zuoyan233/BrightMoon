@@ -9,6 +9,7 @@ export { userAddpaymentConfig } from "./addpayment";
 export { userAlbumsDataConfig } from "./albums-data";
 export { userAnimeDataConfig } from "./anime-data";
 export { userAnnouncementConfig } from "./announcement";
+export { userBrowserSupportConfig } from "./browser-support";
 export { userCommentConfig } from "./comment";
 export { SITE_LANG, SITE_TIMEZONE } from "./constants";
 export { userContactEmailConfig } from "./contact-email";
