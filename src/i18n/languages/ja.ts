@@ -90,8 +90,8 @@ export const ja: Translation = {
 	// アニメページ
 	[Key.animeSubtitle]: "アニメの記録",
 	[Key.animeStatusWatching]: "視聴中",
-	[Key.animeStatusCompleted]: "完了",
-	[Key.animeStatusPlanned]: "計画中",
+	[Key.animeStatusCompleted]: "視聴済み",
+	[Key.animeStatusPlanned]: "視聴予定",
 	[Key.animeStatusOnHold]: "一時停止",
 	[Key.animeStatusDropped]: "視聴中止",
 	[Key.animeFilterAll]: "すべて",

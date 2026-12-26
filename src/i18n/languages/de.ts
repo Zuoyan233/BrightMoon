@@ -90,8 +90,8 @@ export const de: Translation = {
 	// Anime-Seite
 	[Key.animeSubtitle]: "Dokumentiere meine Anime-Reise",
 	[Key.animeStatusWatching]: "Schaut",
-	[Key.animeStatusCompleted]: "Abgeschlossen",
-	[Key.animeStatusPlanned]: "Geplant",
+	[Key.animeStatusCompleted]: "Gesehen",
+	[Key.animeStatusPlanned]: "Geplant zu schauen",
 	[Key.animeStatusOnHold]: "Pausiert",
 	[Key.animeStatusDropped]: "Abgebrochen",
 	[Key.animeFilterAll]: "Alle",

@@ -1,16 +1,22 @@
 <script lang="ts">
 import Icon from "@iconify/svelte";
-import { onMount } from "svelte";
+import { onMount, untrack } from "svelte";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 
-export let tags: string[];
-export let categories: string[];
-export let sortedPosts: Post[] = [];
+let {
+	tags = [] as string[],
+	categories = [] as string[],
+	sortedPosts = [] as Post[],
+} = $props();
 
 const params = new URLSearchParams(window.location.search);
-tags = params.has("tag") ? params.getAll("tag") : [];
-categories = params.has("category") ? params.getAll("category") : [];
+const activeTags = params.has("tag")
+	? params.getAll("tag")
+	: untrack(() => tags);
+const activeCategories = params.has("category")
+	? params.getAll("category")
+	: untrack(() => categories);
 const uncategorized = params.get("uncategorized");
 
 interface Post {
@@ -34,7 +40,7 @@ interface Group {
 	posts: Post[];
 }
 
-let groups: Group[] = [];
+let groups = $state<Group[]>([]);
 
 // 格式化日期
 function formatDate(date: Date) {
@@ -52,17 +58,18 @@ function formatTag(tagList: string[]) {
 onMount(async () => {
 	let filteredPosts: Post[] = sortedPosts;
 
-	if (tags.length > 0) {
+	if (activeTags.length > 0) {
 		filteredPosts = filteredPosts.filter(
 			(post) =>
 				Array.isArray(post.data.tags) &&
-				post.data.tags.some((tag) => tags.includes(tag)),
+				post.data.tags.some((tag) => activeTags.includes(tag)),
 		);
 	}
 
-	if (categories.length > 0) {
+	if (activeCategories.length > 0) {
 		filteredPosts = filteredPosts.filter(
-			(post) => post.data.category && categories.includes(post.data.category),
+			(post) =>
+				post.data.category && activeCategories.includes(post.data.category),
 		);
 	}
 

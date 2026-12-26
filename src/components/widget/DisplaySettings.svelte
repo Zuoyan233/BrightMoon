@@ -63,61 +63,63 @@ function isHomeOrPaginatedHome(): boolean {
 	return /^\d+$/.test(cleaned);
 }
 
-let hue = 250;
-let defaultHue = 250;
-let isMounted = false;
+let hue = $state(250);
+let defaultHue = $state(250);
+let isMounted = $state(false);
 
 // 樱花状态
-let sakuraEnabled = false;
+let sakuraEnabled = $state(false);
 // 樱花功能是否可用（由 sakuraConfig.enable 控制）
-let sakuraAvailable = true;
+let sakuraAvailable = $state(true);
 
 // 水波纹状态
-let wavesEnabled = false;
-let wavesPerformanceMode = true;
+let wavesEnabled = $state(false);
+let wavesPerformanceMode = $state(true);
 // 水波纹功能是否可用（由 config 控制）
-let wavesAvailable = true;
+let wavesAvailable = $state(true);
 
 // 横幅显示状态
-let homeTextEnabled = false;
+let homeTextEnabled = $state(false);
 // 横幅显示功能是否可用（由 config 控制）
-let homeTextAvailable = true;
+let homeTextAvailable = $state(true);
 
 // 壁纸模式
-let currentWallpaperMode: WALLPAPER_MODE = WALLPAPER_BANNER;
+let currentWallpaperMode = $state<WALLPAPER_MODE>(WALLPAPER_BANNER);
 
 // 节日强制模式（节日期间禁用樱花和横幅显示开关）
-let isFestivalForced = false;
+let isFestivalForced = $state(false);
 
 // 横幅位置（banner模式时有效）
-let currentBannerPosition: WALLPAPER_POSITION = "center";
+let currentBannerPosition = $state<WALLPAPER_POSITION>("center");
 
 // 壁纸位置（全屏壁纸时有效）
-let currentWallpaperPosition: WALLPAPER_POSITION = "center";
+let currentWallpaperPosition = $state<WALLPAPER_POSITION>("center");
 
 // 壁纸透明度（全屏壁纸时有效）
-let currentWallpaperOpacity = 1;
-let defaultWallpaperOpacity = 100;
+let currentWallpaperOpacity = $state(1);
+let defaultWallpaperOpacity = $state(100);
 
 // 壁纸模糊程度（全屏壁纸时有效）
-let currentWallpaperBlur = 20;
-let defaultWallpaperBlur = 20;
+let currentWallpaperBlur = $state(20);
+let defaultWallpaperBlur = $state(20);
 
 // 卡片透明度（全屏壁纸时有效）
-let currentCardOpacity = 80;
-let defaultCardOpacity = 80;
+let currentCardOpacity = $state(80);
+let defaultCardOpacity = $state(80);
 
 // 壁纸切换按钮在面板中的显示控制
-let wallpaperShowSwitch = "both";
+let wallpaperShowSwitch = $state("both");
 
 // 文章列表布局
-let postListLayout: POST_LIST_LAYOUT_MODE = "list";
+let postListLayout = $state<POST_LIST_LAYOUT_MODE>("list");
 
 // 文章列表布局开关（由 config 控制）
-let postListLayoutAllowSwitch = true;
+let postListLayoutAllowSwitch = $state(true);
 
 // 导航栏透明模式
-let navbarTransparentMode: NAVBAR_TRANSPARENT_MODE = NAVBAR_TRANSPARENT_SEMI;
+let navbarTransparentMode = $state<NAVBAR_TRANSPARENT_MODE>(
+	NAVBAR_TRANSPARENT_SEMI,
+);
 
 function selectNavbarTransparentMode(mode: NAVBAR_TRANSPARENT_MODE) {
 	navbarTransparentMode = mode;
@@ -402,7 +404,7 @@ function selectPostListLayout(mode: POST_LIST_LAYOUT_MODE) {
 }
 
 // 检查壁纸切换是否应该在当前设备上显示
-let showWallpaperSection = true;
+let showWallpaperSection = $state(true);
 function checkWallpaperVisibility() {
 	switch (wallpaperShowSwitch) {
 		case "off":
@@ -620,45 +622,53 @@ onMount(() => {
 
 // 壁纸模式变化时，刷新翻译以确保新出现的 UI 元素被正确翻译
 let lastWallpaperModeForTranslation: WALLPAPER_MODE | null = null;
-$: if (isMounted && currentWallpaperMode !== lastWallpaperModeForTranslation) {
-	lastWallpaperModeForTranslation = currentWallpaperMode;
-	void tick().then(() => {
-		translationManager.refresh();
-	});
-}
+$effect(() => {
+	if (isMounted && currentWallpaperMode !== lastWallpaperModeForTranslation) {
+		lastWallpaperModeForTranslation = currentWallpaperMode;
+		void tick().then(() => {
+			translationManager.refresh();
+		});
+	}
+});
 
 // 水波纹开关变化时，刷新翻译以确保新出现的性能模式 UI 元素被正确翻译
 let lastWavesEnabledForTranslation: boolean | null = null;
-$: if (isMounted && wavesEnabled !== lastWavesEnabledForTranslation) {
-	lastWavesEnabledForTranslation = wavesEnabled;
-	void tick().then(() => {
-		translationManager.refresh();
-	});
-}
+$effect(() => {
+	if (isMounted && wavesEnabled !== lastWavesEnabledForTranslation) {
+		lastWavesEnabledForTranslation = wavesEnabled;
+		void tick().then(() => {
+			translationManager.refresh();
+		});
+	}
+});
 
 // 横幅显示开关或壁纸模式变化时，刷新翻译以确保新出现的 UI 元素被正确翻译
 let lastHomeTextVisibleForTranslation: boolean | null = null;
-$: if (
-	isMounted &&
-	homeTextAvailable &&
-	(currentWallpaperMode === WALLPAPER_BANNER ||
-		currentWallpaperMode === WALLPAPER_FULLSCREEN_BANNER) !==
-		lastHomeTextVisibleForTranslation
-) {
-	lastHomeTextVisibleForTranslation =
-		currentWallpaperMode === WALLPAPER_BANNER ||
-		currentWallpaperMode === WALLPAPER_FULLSCREEN_BANNER;
-	void tick().then(() => {
-		translationManager.refresh();
-	});
-}
+$effect(() => {
+	if (
+		isMounted &&
+		homeTextAvailable &&
+		(currentWallpaperMode === WALLPAPER_BANNER ||
+			currentWallpaperMode === WALLPAPER_FULLSCREEN_BANNER) !==
+			lastHomeTextVisibleForTranslation
+	) {
+		lastHomeTextVisibleForTranslation =
+			currentWallpaperMode === WALLPAPER_BANNER ||
+			currentWallpaperMode === WALLPAPER_FULLSCREEN_BANNER;
+		void tick().then(() => {
+			translationManager.refresh();
+		});
+	}
+});
 
-$: if (isMounted && (hue || hue === 0)) {
-	setHue(hue);
-}
+$effect(() => {
+	if (isMounted && (hue || hue === 0)) {
+		setHue(hue);
+	}
+});
 </script>
 
-<svelte:window on:mousemove={handleSliderMove} on:mouseup={handleSliderEnd} />
+<svelte:window onmousemove={handleSliderMove} onmouseup={handleSliderEnd} />
 
 <div id="display-setting" class="float-panel float-panel-closed absolute transition-all w-80 right-4 px-4 py-4">
 	<!-- 标题 -->
@@ -681,8 +691,7 @@ $: if (isMounted && (hue || hue === 0)) {
 				</span>
 			</div>
 			<div class="flex gap-1">
-				<button aria-label="Reset to Default" class="btn-regular w-7 h-7 rounded-lg active:scale-90"
-					class:opacity-0={hue === defaultHue} class:pointer-events-none={hue === defaultHue} on:click={resetHue}>
+				<button aria-label="Reset to Default" class={{ "btn-regular w-7 h-7 rounded-lg active:scale-90": true, "opacity-0": hue === defaultHue, "pointer-events-none": hue === defaultHue }} onclick={resetHue}>
 					<div class="text-(--btn-content)">
 						<Icon icon="fa6-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
 					</div>
@@ -709,21 +718,14 @@ $: if (isMounted && (hue || hue === 0)) {
 			</span>
 		</div>
 		<button
-			class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300
-				focus:outline-none"
-			class:bg-[var(--primary)]={sakuraEnabled}
-			class:bg-(--btn-regular-bg)={!sakuraEnabled}
-			on:click={toggleSakuraEffect}
+			class={{ "relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300 focus:outline-none": true, "bg-(--primary)": sakuraEnabled, "bg-(--btn-regular-bg)": !sakuraEnabled }}
+			onclick={toggleSakuraEffect}
 			aria-label={i18n(I18nKey.sakuraEffect)}
 			role="switch"
 			aria-checked={sakuraEnabled}
 		>
 			<span
-				class="inline-block h-4 w-4 transform rounded-full bg-white dark:bg-(--card-bg) transition-all duration-300"
-				class:!bg-[var(--primary)]={!sakuraEnabled}
-				class:dark:!bg-white={!sakuraEnabled}
-				class:translate-x-6={sakuraEnabled}
-				class:translate-x-1={!sakuraEnabled}
+				class={{ "inline-block h-4 w-4 transform rounded-full bg-white dark:bg-(--card-bg) transition-all duration-300": true, "bg-(--primary)!": !sakuraEnabled, "dark:bg-white": !sakuraEnabled, "translate-x-6": sakuraEnabled, "translate-x-1": !sakuraEnabled }}
 			></span>
 		</button>
 	</div>
@@ -739,21 +741,14 @@ $: if (isMounted && (hue || hue === 0)) {
 			</span>
 		</div>
 		<button
-			class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300
-				focus:outline-none"
-			class:bg-[var(--primary)]={wavesEnabled}
-			class:bg-(--btn-regular-bg)={!wavesEnabled}
-			on:click={toggleWavesEffect}
+			class={{ "relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300 focus:outline-none": true, "bg-(--primary)": wavesEnabled, "bg-(--btn-regular-bg)": !wavesEnabled }}
+			onclick={toggleWavesEffect}
 			aria-label={i18n(I18nKey.wavesEffect)}
 			role="switch"
 			aria-checked={wavesEnabled}
 		>
 			<span
-				class="inline-block h-4 w-4 transform rounded-full bg-white dark:bg-(--card-bg) transition-all duration-300"
-				class:!bg-[var(--primary)]={!wavesEnabled}
-				class:dark:!bg-white={!wavesEnabled}
-				class:translate-x-6={wavesEnabled}
-				class:translate-x-1={!wavesEnabled}
+				class={{ "inline-block h-4 w-4 transform rounded-full bg-white dark:bg-(--card-bg) transition-all duration-300": true, "bg-(--primary)!": !wavesEnabled, "dark:bg-white": !wavesEnabled, "translate-x-6": wavesEnabled, "translate-x-1": !wavesEnabled }}
 			></span>
 		</button>
 	</div>
@@ -768,21 +763,14 @@ $: if (isMounted && (hue || hue === 0)) {
 			</span>
 		</div>
 		<button
-			class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300
-				focus:outline-none"
-			class:bg-[var(--primary)]={wavesPerformanceMode}
-			class:bg-(--btn-regular-bg)={!wavesPerformanceMode}
-			on:click={toggleWavesPerformanceMode}
+			class={{ "relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300 focus:outline-none": true, "bg-(--primary)": wavesPerformanceMode, "bg-(--btn-regular-bg)": !wavesPerformanceMode }}
+			onclick={toggleWavesPerformanceMode}
 			aria-label={i18n(I18nKey.wavesPerformanceMode)}
 			role="switch"
 			aria-checked={wavesPerformanceMode}
 		>
 			<span
-				class="inline-block h-4 w-4 transform rounded-full bg-white dark:bg-(--card-bg) transition-all duration-300"
-				class:!bg-[var(--primary)]={!wavesPerformanceMode}
-				class:dark:!bg-white={!wavesPerformanceMode}
-				class:translate-x-6={wavesPerformanceMode}
-				class:translate-x-1={!wavesPerformanceMode}
+				class={{ "inline-block h-4 w-4 transform rounded-full bg-white dark:bg-(--card-bg) transition-all duration-300": true, "bg-(--primary)!": !wavesPerformanceMode, "dark:bg-white": !wavesPerformanceMode, "translate-x-6": wavesPerformanceMode, "translate-x-1": !wavesPerformanceMode }}
 			></span>
 		</button>
 	</div>
@@ -799,21 +787,14 @@ $: if (isMounted && (hue || hue === 0)) {
 			</span>
 		</div>
 		<button
-			class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300
-				focus:outline-none"
-			class:bg-[var(--primary)]={homeTextEnabled}
-			class:bg-(--btn-regular-bg)={!homeTextEnabled}
-			on:click={toggleHomeText}
+			class={{ "relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300 focus:outline-none": true, "bg-(--primary)": homeTextEnabled, "bg-(--btn-regular-bg)": !homeTextEnabled }}
+			onclick={toggleHomeText}
 			aria-label={i18n(I18nKey.homeText)}
 			role="switch"
 			aria-checked={homeTextEnabled}
 		>
 			<span
-				class="inline-block h-4 w-4 transform rounded-full bg-white dark:bg-(--card-bg) transition-all duration-300"
-				class:!bg-[var(--primary)]={!homeTextEnabled}
-				class:dark:!bg-white={!homeTextEnabled}
-				class:translate-x-6={homeTextEnabled}
-				class:translate-x-1={!homeTextEnabled}
+				class={{ "inline-block h-4 w-4 transform rounded-full bg-white dark:bg-(--card-bg) transition-all duration-300": true, "bg-(--primary)!": !homeTextEnabled, "dark:bg-white": !homeTextEnabled, "translate-x-6": homeTextEnabled, "translate-x-1": !homeTextEnabled }}
 			></span>
 		</button>
 	</div>
@@ -830,49 +811,29 @@ $: if (isMounted && (hue || hue === 0)) {
 		<div class="mb-2">
 			<div class="grid grid-cols-2 gap-2">
 			<button
-				class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-					relative text-60"
-				class:bg-(--btn-plain-bg-hover)={currentWallpaperMode === WALLPAPER_BANNER}
-				class:hover:bg-(--btn-plain-bg-hover)={currentWallpaperMode !== WALLPAPER_BANNER}
-				class:hover:text-[var(--primary)]={currentWallpaperMode !== WALLPAPER_BANNER}
-				class:dark:hover:text-[var(--primary)]={currentWallpaperMode !== WALLPAPER_BANNER}
-				on:click={() => selectWallpaperMode(WALLPAPER_BANNER)}
+				class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": currentWallpaperMode === WALLPAPER_BANNER, "hover:bg-(--btn-plain-bg-hover)": currentWallpaperMode !== WALLPAPER_BANNER, "hover:text-(--primary)": currentWallpaperMode !== WALLPAPER_BANNER, "dark:hover:text-(--primary)": currentWallpaperMode !== WALLPAPER_BANNER }}
+				onclick={() => selectWallpaperMode(WALLPAPER_BANNER)}
 			>
 				<Icon icon="material-symbols:image-outline" class="text-lg {currentWallpaperMode === WALLPAPER_BANNER ? 'text-(--primary)' : ''}" />
 				<span class={currentWallpaperMode === WALLPAPER_BANNER ? 'text-(--primary)' : ''}>{wallpaperModeLabel(WALLPAPER_BANNER)}</span>
 			</button>
 			<button
-				class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-					relative text-60"
-				class:bg-(--btn-plain-bg-hover)={currentWallpaperMode === WALLPAPER_FULLSCREEN}
-				class:hover:bg-(--btn-plain-bg-hover)={currentWallpaperMode !== WALLPAPER_FULLSCREEN}
-				class:hover:text-[var(--primary)]={currentWallpaperMode !== WALLPAPER_FULLSCREEN}
-				class:dark:hover:text-[var(--primary)]={currentWallpaperMode !== WALLPAPER_FULLSCREEN}
-				on:click={() => selectWallpaperMode(WALLPAPER_FULLSCREEN)}
+				class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": currentWallpaperMode === WALLPAPER_FULLSCREEN, "hover:bg-(--btn-plain-bg-hover)": currentWallpaperMode !== WALLPAPER_FULLSCREEN, "hover:text-(--primary)": currentWallpaperMode !== WALLPAPER_FULLSCREEN, "dark:hover:text-(--primary)": currentWallpaperMode !== WALLPAPER_FULLSCREEN }}
+				onclick={() => selectWallpaperMode(WALLPAPER_FULLSCREEN)}
 			>
 				<Icon icon="material-symbols:wallpaper" class="text-lg {currentWallpaperMode === WALLPAPER_FULLSCREEN ? 'text-(--primary)' : ''}" />
 				<span class={currentWallpaperMode === WALLPAPER_FULLSCREEN ? 'text-(--primary)' : ''}>{wallpaperModeLabel(WALLPAPER_FULLSCREEN)}</span>
 			</button>
 			<button
-				class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-					relative text-60"
-				class:bg-(--btn-plain-bg-hover)={currentWallpaperMode === WALLPAPER_FULLSCREEN_BANNER}
-				class:hover:bg-(--btn-plain-bg-hover)={currentWallpaperMode !== WALLPAPER_FULLSCREEN_BANNER}
-				class:hover:text-[var(--primary)]={currentWallpaperMode !== WALLPAPER_FULLSCREEN_BANNER}
-				class:dark:hover:text-[var(--primary)]={currentWallpaperMode !== WALLPAPER_FULLSCREEN_BANNER}
-				on:click={() => selectWallpaperMode(WALLPAPER_FULLSCREEN_BANNER)}
+				class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": currentWallpaperMode === WALLPAPER_FULLSCREEN_BANNER, "hover:bg-(--btn-plain-bg-hover)": currentWallpaperMode !== WALLPAPER_FULLSCREEN_BANNER, "hover:text-(--primary)": currentWallpaperMode !== WALLPAPER_FULLSCREEN_BANNER, "dark:hover:text-(--primary)": currentWallpaperMode !== WALLPAPER_FULLSCREEN_BANNER }}
+				onclick={() => selectWallpaperMode(WALLPAPER_FULLSCREEN_BANNER)}
 			>
 				<Icon icon="material-symbols:panorama-outline" class="text-lg {currentWallpaperMode === WALLPAPER_FULLSCREEN_BANNER ? 'text-(--primary)' : ''}" />
 				<span class={currentWallpaperMode === WALLPAPER_FULLSCREEN_BANNER ? 'text-(--primary)' : ''}>{wallpaperModeLabel(WALLPAPER_FULLSCREEN_BANNER)}</span>
 			</button>
 			<button
-				class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-					relative text-60"
-				class:bg-(--btn-plain-bg-hover)={currentWallpaperMode === WALLPAPER_NONE}
-				class:hover:bg-(--btn-plain-bg-hover)={currentWallpaperMode !== WALLPAPER_NONE}
-				class:hover:text-[var(--primary)]={currentWallpaperMode !== WALLPAPER_NONE}
-				class:dark:hover:text-[var(--primary)]={currentWallpaperMode !== WALLPAPER_NONE}
-				on:click={() => selectWallpaperMode(WALLPAPER_NONE)}
+				class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": currentWallpaperMode === WALLPAPER_NONE, "hover:bg-(--btn-plain-bg-hover)": currentWallpaperMode !== WALLPAPER_NONE, "hover:text-(--primary)": currentWallpaperMode !== WALLPAPER_NONE, "dark:hover:text-(--primary)": currentWallpaperMode !== WALLPAPER_NONE }}
+				onclick={() => selectWallpaperMode(WALLPAPER_NONE)}
 			>
 				<Icon icon="material-symbols:hide-image-outline" class="text-lg {currentWallpaperMode === WALLPAPER_NONE ? 'text-(--primary)' : ''}" />
 				<span class={currentWallpaperMode === WALLPAPER_NONE ? 'text-(--primary)' : ''}>{wallpaperModeLabel(WALLPAPER_NONE)}</span>
@@ -893,37 +854,22 @@ $: if (isMounted && (hue || hue === 0)) {
 			<div class="mb-2">
 				<div class="grid grid-cols-3 gap-2">
 				<button
-					class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-						relative text-60"
-					class:bg-(--btn-plain-bg-hover)={currentBannerPosition === "top"}
-					class:hover:bg-(--btn-plain-bg-hover)={currentBannerPosition !== "top"}
-					class:hover:text-[var(--primary)]={currentBannerPosition !== "top"}
-					class:dark:hover:text-[var(--primary)]={currentBannerPosition !== "top"}
-					on:click={() => selectBannerPosition("top")}
+					class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": currentBannerPosition === "top", "hover:bg-(--btn-plain-bg-hover)": currentBannerPosition !== "top", "hover:text-(--primary)": currentBannerPosition !== "top", "dark:hover:text-(--primary)": currentBannerPosition !== "top" }}
+					onclick={() => selectBannerPosition("top")}
 				>
 					<Icon icon="material-symbols:vertical-align-top" class="text-lg {currentBannerPosition === 'top' ? 'text-(--primary)' : ''}" />
 					<span class={currentBannerPosition === "top" ? "text-(--primary)" : ""}>{wallpaperPositionLabel("top")}</span>
 				</button>
 				<button
-					class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-						relative text-60"
-					class:bg-(--btn-plain-bg-hover)={currentBannerPosition === "center"}
-					class:hover:bg-(--btn-plain-bg-hover)={currentBannerPosition !== "center"}
-					class:hover:text-[var(--primary)]={currentBannerPosition !== "center"}
-					class:dark:hover:text-[var(--primary)]={currentBannerPosition !== "center"}
-					on:click={() => selectBannerPosition("center")}
+					class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": currentBannerPosition === "center", "hover:bg-(--btn-plain-bg-hover)": currentBannerPosition !== "center", "hover:text-(--primary)": currentBannerPosition !== "center", "dark:hover:text-(--primary)": currentBannerPosition !== "center" }}
+					onclick={() => selectBannerPosition("center")}
 				>
 					<Icon icon="material-symbols:vertical-align-center" class="text-lg {currentBannerPosition === 'center' ? 'text-(--primary)' : ''}" />
 					<span class={currentBannerPosition === "center" ? "text-(--primary)" : ""}>{wallpaperPositionLabel("center")}</span>
 				</button>
 				<button
-					class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-						relative text-60"
-					class:bg-(--btn-plain-bg-hover)={currentBannerPosition === "bottom"}
-					class:hover:bg-(--btn-plain-bg-hover)={currentBannerPosition !== "bottom"}
-					class:hover:text-[var(--primary)]={currentBannerPosition !== "bottom"}
-					class:dark:hover:text-[var(--primary)]={currentBannerPosition !== "bottom"}
-					on:click={() => selectBannerPosition("bottom")}
+					class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": currentBannerPosition === "bottom", "hover:bg-(--btn-plain-bg-hover)": currentBannerPosition !== "bottom", "hover:text-(--primary)": currentBannerPosition !== "bottom", "dark:hover:text-(--primary)": currentBannerPosition !== "bottom" }}
+					onclick={() => selectBannerPosition("bottom")}
 				>
 					<Icon icon="material-symbols:vertical-align-bottom" class="text-lg {currentBannerPosition === 'bottom' ? 'text-(--primary)' : ''}" />
 					<span class={currentBannerPosition === "bottom" ? "text-(--primary)" : ""}>{wallpaperPositionLabel("bottom")}</span>
@@ -945,37 +891,22 @@ $: if (isMounted && (hue || hue === 0)) {
 			<div class="mb-2">
 				<div class="grid grid-cols-3 gap-2">
 				<button
-					class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-						relative text-60"
-					class:bg-(--btn-plain-bg-hover)={currentWallpaperPosition === "top"}
-					class:hover:bg-(--btn-plain-bg-hover)={currentWallpaperPosition !== "top"}
-					class:hover:text-[var(--primary)]={currentWallpaperPosition !== "top"}
-					class:dark:hover:text-[var(--primary)]={currentWallpaperPosition !== "top"}
-					on:click={() => selectWallpaperPosition("top")}
+					class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": currentWallpaperPosition === "top", "hover:bg-(--btn-plain-bg-hover)": currentWallpaperPosition !== "top", "hover:text-(--primary)": currentWallpaperPosition !== "top", "dark:hover:text-(--primary)": currentWallpaperPosition !== "top" }}
+					onclick={() => selectWallpaperPosition("top")}
 				>
 					<Icon icon="material-symbols:vertical-align-top" class="text-lg {currentWallpaperPosition === 'top' ? 'text-(--primary)' : ''}" />
 					<span class={currentWallpaperPosition === "top" ? "text-(--primary)" : ""}>{wallpaperPositionLabel("top")}</span>
 				</button>
 				<button
-					class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-						relative text-60"
-					class:bg-(--btn-plain-bg-hover)={currentWallpaperPosition === "center"}
-					class:hover:bg-(--btn-plain-bg-hover)={currentWallpaperPosition !== "center"}
-					class:hover:text-[var(--primary)]={currentWallpaperPosition !== "center"}
-					class:dark:hover:text-[var(--primary)]={currentWallpaperPosition !== "center"}
-					on:click={() => selectWallpaperPosition("center")}
+					class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": currentWallpaperPosition === "center", "hover:bg-(--btn-plain-bg-hover)": currentWallpaperPosition !== "center", "hover:text-(--primary)": currentWallpaperPosition !== "center", "dark:hover:text-(--primary)": currentWallpaperPosition !== "center" }}
+					onclick={() => selectWallpaperPosition("center")}
 				>
 					<Icon icon="material-symbols:vertical-align-center" class="text-lg {currentWallpaperPosition === 'center' ? 'text-(--primary)' : ''}" />
 					<span class={currentWallpaperPosition === "center" ? "text-(--primary)" : ""}>{wallpaperPositionLabel("center")}</span>
 				</button>
 				<button
-					class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-						relative text-60"
-					class:bg-(--btn-plain-bg-hover)={currentWallpaperPosition === "bottom"}
-					class:hover:bg-(--btn-plain-bg-hover)={currentWallpaperPosition !== "bottom"}
-					class:hover:text-[var(--primary)]={currentWallpaperPosition !== "bottom"}
-					class:dark:hover:text-[var(--primary)]={currentWallpaperPosition !== "bottom"}
-					on:click={() => selectWallpaperPosition("bottom")}
+					class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": currentWallpaperPosition === "bottom", "hover:bg-(--btn-plain-bg-hover)": currentWallpaperPosition !== "bottom", "hover:text-(--primary)": currentWallpaperPosition !== "bottom", "dark:hover:text-(--primary)": currentWallpaperPosition !== "bottom" }}
+					onclick={() => selectWallpaperPosition("bottom")}
 				>
 					<Icon icon="material-symbols:vertical-align-bottom" class="text-lg {currentWallpaperPosition === 'bottom' ? 'text-(--primary)' : ''}" />
 					<span class={currentWallpaperPosition === "bottom" ? "text-(--primary)" : ""}>{wallpaperPositionLabel("bottom")}</span>
@@ -993,8 +924,7 @@ $: if (isMounted && (hue || hue === 0)) {
 				{i18n(I18nKey.wallpaperOpacity)}
 			</span>
 			<div class="ml-auto flex gap-1">
-				<button aria-label="Reset to Default" class="btn-regular w-7 h-7 rounded-lg active:scale-90"
-					class:opacity-0={currentWallpaperOpacity === defaultWallpaperOpacity} class:pointer-events-none={currentWallpaperOpacity === defaultWallpaperOpacity} on:click={resetWallpaperOpacity}>
+				<button aria-label="Reset to Default" class={{ "btn-regular w-7 h-7 rounded-lg active:scale-90": true, "opacity-0": currentWallpaperOpacity === defaultWallpaperOpacity, "pointer-events-none": currentWallpaperOpacity === defaultWallpaperOpacity }} onclick={resetWallpaperOpacity}>
 					<div class="text-(--btn-content)">
 						<Icon icon="fa6-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
 					</div>
@@ -1007,7 +937,7 @@ $: if (isMounted && (hue || hue === 0)) {
 				aria-label={i18n(I18nKey.wallpaperOpacity)}
 				aria-valuenow={currentWallpaperOpacity}
 				aria-valuemin="20" aria-valuemax="100"
-				on:mousedown={(e) => handleSliderStart(e, "opacity")}
+				onmousedown={(e) => handleSliderStart(e, "opacity")}
 			>
 				<div data-fill class="h-full rounded select-none bg-(--primary)"
 					style="width: {sliderFillPercent('opacity')}%"
@@ -1026,8 +956,7 @@ $: if (isMounted && (hue || hue === 0)) {
 				{i18n(I18nKey.wallpaperBlur)}
 			</span>
 			<div class="ml-auto flex gap-1">
-				<button aria-label="Reset to Default" class="btn-regular w-7 h-7 rounded-lg active:scale-90"
-					class:opacity-0={currentWallpaperBlur === defaultWallpaperBlur} class:pointer-events-none={currentWallpaperBlur === defaultWallpaperBlur} on:click={resetWallpaperBlur}>
+				<button aria-label="Reset to Default" class={{ "btn-regular w-7 h-7 rounded-lg active:scale-90": true, "opacity-0": currentWallpaperBlur === defaultWallpaperBlur, "pointer-events-none": currentWallpaperBlur === defaultWallpaperBlur }} onclick={resetWallpaperBlur}>
 					<div class="text-(--btn-content)">
 						<Icon icon="fa6-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
 					</div>
@@ -1040,7 +969,7 @@ $: if (isMounted && (hue || hue === 0)) {
 				aria-label={i18n(I18nKey.wallpaperBlur)}
 				aria-valuenow={currentWallpaperBlur}
 				aria-valuemin="0" aria-valuemax="100"
-				on:mousedown={(e) => handleSliderStart(e, "blur")}
+				onmousedown={(e) => handleSliderStart(e, "blur")}
 			>
 				<div data-fill class="h-full rounded select-none bg-(--primary)"
 					style="width: {sliderFillPercent('blur')}%"
@@ -1059,8 +988,7 @@ $: if (isMounted && (hue || hue === 0)) {
 				{i18n(I18nKey.cardOpacity)}
 			</span>
 			<div class="ml-auto flex gap-1">
-				<button aria-label="Reset to Default" class="btn-regular w-7 h-7 rounded-lg active:scale-90"
-					class:opacity-0={currentCardOpacity === defaultCardOpacity} class:pointer-events-none={currentCardOpacity === defaultCardOpacity} on:click={resetCardOpacity}>
+				<button aria-label="Reset to Default" class={{ "btn-regular w-7 h-7 rounded-lg active:scale-90": true, "opacity-0": currentCardOpacity === defaultCardOpacity, "pointer-events-none": currentCardOpacity === defaultCardOpacity }} onclick={resetCardOpacity}>
 					<div class="text-(--btn-content)">
 						<Icon icon="fa6-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
 					</div>
@@ -1073,7 +1001,7 @@ $: if (isMounted && (hue || hue === 0)) {
 				aria-label={i18n(I18nKey.cardOpacity)}
 				aria-valuenow={currentCardOpacity}
 				aria-valuemin="20" aria-valuemax="100"
-				on:mousedown={(e) => handleSliderStart(e, "cardOpacity")}
+				onmousedown={(e) => handleSliderStart(e, "cardOpacity")}
 			>
 				<div data-fill class="h-full rounded select-none bg-(--primary)"
 					style="width: {sliderFillPercent('cardOpacity')}%"
@@ -1098,37 +1026,22 @@ $: if (isMounted && (hue || hue === 0)) {
 	</div>
 	<div class="grid grid-cols-3 gap-2">
 		<button
-			class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-				relative text-60"
-			class:bg-(--btn-plain-bg-hover)={navbarTransparentMode === NAVBAR_TRANSPARENT_SEMI}
-			class:hover:bg-(--btn-plain-bg-hover)={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMI}
-			class:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMI}
-			class:dark:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMI}
-			on:click={() => selectNavbarTransparentMode(NAVBAR_TRANSPARENT_SEMI)}
+			class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": navbarTransparentMode === NAVBAR_TRANSPARENT_SEMI, "hover:bg-(--btn-plain-bg-hover)": navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMI, "hover:text-(--primary)": navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMI, "dark:hover:text-(--primary)": navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMI }}
+			onclick={() => selectNavbarTransparentMode(NAVBAR_TRANSPARENT_SEMI)}
 		>
 			<Icon icon="material-symbols:blur-on" class="text-lg {navbarTransparentMode === NAVBAR_TRANSPARENT_SEMI ? 'text-(--primary)' : ''}" />
 			<span class={navbarTransparentMode === NAVBAR_TRANSPARENT_SEMI ? "text-(--primary)" : ""}>{navbarTransparentModeLabel(NAVBAR_TRANSPARENT_SEMI)}</span>
 		</button>
 		<button
-			class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-				relative text-60"
-			class:bg-(--btn-plain-bg-hover)={navbarTransparentMode === NAVBAR_TRANSPARENT_FULL}
-			class:hover:bg-(--btn-plain-bg-hover)={navbarTransparentMode !== NAVBAR_TRANSPARENT_FULL}
-			class:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_FULL}
-			class:dark:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_FULL}
-			on:click={() => selectNavbarTransparentMode(NAVBAR_TRANSPARENT_FULL)}
+			class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": navbarTransparentMode === NAVBAR_TRANSPARENT_FULL, "hover:bg-(--btn-plain-bg-hover)": navbarTransparentMode !== NAVBAR_TRANSPARENT_FULL, "hover:text-(--primary)": navbarTransparentMode !== NAVBAR_TRANSPARENT_FULL, "dark:hover:text-(--primary)": navbarTransparentMode !== NAVBAR_TRANSPARENT_FULL }}
+			onclick={() => selectNavbarTransparentMode(NAVBAR_TRANSPARENT_FULL)}
 		>
 			<Icon icon="material-symbols:blur-off" class="text-lg {navbarTransparentMode === NAVBAR_TRANSPARENT_FULL ? 'text-(--primary)' : ''}" />
 			<span class={navbarTransparentMode === NAVBAR_TRANSPARENT_FULL ? "text-(--primary)" : ""}>{navbarTransparentModeLabel(NAVBAR_TRANSPARENT_FULL)}</span>
 		</button>
 		<button
-			class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-				relative text-60"
-			class:bg-(--btn-plain-bg-hover)={navbarTransparentMode === NAVBAR_TRANSPARENT_SEMIFULL}
-			class:hover:bg-(--btn-plain-bg-hover)={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMIFULL}
-			class:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMIFULL}
-			class:dark:hover:text-[var(--primary)]={navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMIFULL}
-			on:click={() => selectNavbarTransparentMode(NAVBAR_TRANSPARENT_SEMIFULL)}
+			class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": navbarTransparentMode === NAVBAR_TRANSPARENT_SEMIFULL, "hover:bg-(--btn-plain-bg-hover)": navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMIFULL, "hover:text-(--primary)": navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMIFULL, "dark:hover:text-(--primary)": navbarTransparentMode !== NAVBAR_TRANSPARENT_SEMIFULL }}
+			onclick={() => selectNavbarTransparentMode(NAVBAR_TRANSPARENT_SEMIFULL)}
 		>
 			<Icon icon="material-symbols:blur-circular" class="text-lg {navbarTransparentMode === NAVBAR_TRANSPARENT_SEMIFULL ? 'text-(--primary)' : ''}" />
 			<span class={navbarTransparentMode === NAVBAR_TRANSPARENT_SEMIFULL ? "text-(--primary)" : ""}>{navbarTransparentModeLabel(NAVBAR_TRANSPARENT_SEMIFULL)}</span>
@@ -1150,25 +1063,15 @@ $: if (isMounted && (hue || hue === 0)) {
 </div>
 <div class="mb-2 grid grid-cols-2 gap-2">
 	<button
-		class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-			relative text-60"
-		class:bg-(--btn-plain-bg-hover)={postListLayout === "list"}
-		class:hover:bg-(--btn-plain-bg-hover)={postListLayout !== "list"}
-		class:hover:text-[var(--primary)]={postListLayout !== "list"}
-		class:dark:hover:text-[var(--primary)]={postListLayout !== "list"}
-		on:click={() => selectPostListLayout("list")}
+		class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": postListLayout === "list", "hover:bg-(--btn-plain-bg-hover)": postListLayout !== "list", "hover:text-(--primary)": postListLayout !== "list", "dark:hover:text-(--primary)": postListLayout !== "list" }}
+		onclick={() => selectPostListLayout("list")}
 	>
 		<Icon icon="material-symbols:format-list-bulleted" class="text-lg {postListLayout === 'list' ? 'text-(--primary)' : ''}" />
 		<span class={postListLayout === "list" ? "text-(--primary)" : ""}>{i18n(I18nKey.listMode)}</span>
 	</button>
 	<button
-		class="flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300
-			relative text-60"
-		class:bg-(--btn-plain-bg-hover)={postListLayout === "grid"}
-		class:hover:bg-(--btn-plain-bg-hover)={postListLayout !== "grid"}
-		class:hover:text-[var(--primary)]={postListLayout !== "grid"}
-		class:dark:hover:text-[var(--primary)]={postListLayout !== "grid"}
-		on:click={() => selectPostListLayout("grid")}
+		class={{ "flex flex-col items-center gap-1 py-2 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative text-60": true, "bg-(--btn-plain-bg-hover)": postListLayout === "grid", "hover:bg-(--btn-plain-bg-hover)": postListLayout !== "grid", "hover:text-(--primary)": postListLayout !== "grid", "dark:hover:text-(--primary)": postListLayout !== "grid" }}
+		onclick={() => selectPostListLayout("grid")}
 	>
 		<Icon icon="material-symbols:grid-view-outline" class="text-lg {postListLayout === 'grid' ? 'text-(--primary)' : ''}" />
 		<span class={postListLayout === "grid" ? "text-(--primary)" : ""}>{i18n(I18nKey.gridMode)}</span>

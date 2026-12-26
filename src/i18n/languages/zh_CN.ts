@@ -90,8 +90,8 @@ export const zh_CN: Translation = {
 	// 番剧页面
 	[Key.animeSubtitle]: "记录我的二次元之旅",
 	[Key.animeStatusWatching]: "在看",
-	[Key.animeStatusCompleted]: "看过",
-	[Key.animeStatusPlanned]: "想看",
+	[Key.animeStatusCompleted]: "已看完",
+	[Key.animeStatusPlanned]: "计划观看",
 	[Key.animeStatusOnHold]: "搁置",
 	[Key.animeStatusDropped]: "抛弃",
 	[Key.animeFilterAll]: "全部",

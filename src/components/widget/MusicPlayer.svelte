@@ -1460,8 +1460,8 @@ onDestroy(() => {
 </script>
 
 <svelte:window 
-    on:pointermove={(e) => { handleProgressMove(e); handleVolumeMove(e); }} 
-    on:pointerup={(e) => { stopProgressDrag(e); stopVolumeDrag(e); }} 
+    onpointermove={(e) => { handleProgressMove(e); handleVolumeMove(e); }} 
+    onpointerup={(e) => { stopProgressDrag(e); stopVolumeDrag(e); }} 
 />
 
 {#if musicPlayerConfig.enable}
@@ -1559,9 +1559,7 @@ onDestroy(() => {
         <div class="flex items-center gap-4 mb-4">
             <div class="cover-container relative w-16 h-16 rounded-full overflow-hidden shrink-0">
                 <img src={getAssetPath(sharedCurrentSong.cover)} alt={i18n(Key.musicPlayerCover)} title={i18n(Key.musicPlayerCover)}
-                     class="w-full h-full object-cover transition-transform duration-300"
-                     class:spinning={sharedIsPlaying && !sharedIsLoading}
-                     class:animate-pulse={sharedIsLoading} />
+                     class={{ "w-full h-full object-cover transition-transform duration-300": true, spinning: sharedIsPlaying && !sharedIsLoading, "animate-pulse": sharedIsLoading }} />
             </div>
             <div class="flex-1 min-w-0">
                 <div class="ignore song-title text-lg font-bold text-90 truncate mb-1" title={sharedCurrentSong.title}>{sharedCurrentSong.title}</div>
@@ -1597,9 +1595,7 @@ onDestroy(() => {
                  aria-valuemin="0"
                  aria-valuemax="100"
                  aria-valuenow={sharedDuration > 0 ? Math.min(sharedCurrentTime / sharedDuration * 100, 100) : 0}>
-                <div class="h-full bg-(--primary) rounded-full transition-all"
-                     class:duration-300={!isProgressDragging}
-                     class:duration-0={isProgressDragging}
+                <div class={{ "h-full bg-(--primary) rounded-full transition-all": true, "duration-300": !isProgressDragging, "duration-0": isProgressDragging }}
                      style="width: {sharedDuration > 0 ? Math.min((sharedCurrentTime / sharedDuration) * 100, 100) : 0}%"></div>
 
             </div>
@@ -1626,12 +1622,7 @@ onDestroy(() => {
                 {:else if sharedLyrics.length > 0}
                     <div class="lyrics-scroll overflow-y-auto hide-scrollbar py-3 px-2 max-h-[200px]">
                         {#each sharedLyrics as line, index}
-                            <div class="lyric-line px-3 py-1.5 rounded-lg transition-all duration-300 text-sm text-center leading-normal whitespace-normal wrap-break-word hover:text-(--primary)"
-                                 class:text-[var(--primary)]={index === sharedCurrentLyricIndex}
-                                 class:text-90={index !== sharedCurrentLyricIndex}
-                                 class:font-bold={index === sharedCurrentLyricIndex}
-                                 class:scale-105={index === sharedCurrentLyricIndex}
-                                 class:opacity-50={index !== sharedCurrentLyricIndex && Math.abs(index - sharedCurrentLyricIndex) > 2}
+                            <div class={{ "lyric-line px-3 py-1.5 rounded-lg transition-all duration-300 text-sm text-center leading-normal whitespace-normal wrap-break-word hover:text-(--primary)": true, "text-(--primary)": index === sharedCurrentLyricIndex, "text-90": index !== sharedCurrentLyricIndex, "font-bold": index === sharedCurrentLyricIndex, "scale-105": index === sharedCurrentLyricIndex, "opacity-50": index !== sharedCurrentLyricIndex && Math.abs(index - sharedCurrentLyricIndex) > 2 }}
                                  role="button"
                                  tabindex="0"
                                  onclick={() => {
@@ -1653,9 +1644,7 @@ onDestroy(() => {
 
 		<!-- 控制按钮 -->
         <div class="controls flex items-center justify-center gap-2 mb-4">
-            <button class="w-10 h-10 rounded-lg"
-                    class:btn-regular={sharedIsShuffled}
-                    class:btn-plain={!sharedIsShuffled}
+            <button class={{ "w-10 h-10 rounded-lg": true, "btn-regular": sharedIsShuffled, "btn-plain": !sharedIsShuffled }}
                     onclick={toggleShuffle}
                     title={shuffleTitle}
                     disabled={sharedPlaylist.length <= 1}>
@@ -1666,8 +1655,7 @@ onDestroy(() => {
                     disabled={sharedPlaylist.length <= 1}>
                 <Icon icon="material-symbols:skip-previous" class="text-xl" />
             </button>
-            <button class="btn-regular w-12 h-12 rounded-full"
-                    class:opacity-50={sharedIsLoading}
+            <button class={{ "btn-regular w-12 h-12 rounded-full": true, "opacity-50": sharedIsLoading }}
                     disabled={sharedIsLoading}
                     title={playTitle}
                     onclick={togglePlay}>
@@ -1689,9 +1677,7 @@ onDestroy(() => {
                     disabled={sharedPlaylist.length <= 1}>
                 <Icon icon="material-symbols:skip-next" class="text-xl" />
             </button>
-            <button class="w-10 h-10 rounded-lg"
-                    class:btn-regular={sharedIsRepeating > 0}
-                    class:btn-plain={sharedIsRepeating === 0}
+            <button class={{ "w-10 h-10 rounded-lg": true, "btn-regular": sharedIsRepeating > 0, "btn-plain": sharedIsRepeating === 0 }}
                     title={repeatTitle}
                     onclick={(e) => { e.stopPropagation(); toggleRepeat(); }}>
                 {#if sharedIsRepeating === 1}
@@ -1713,9 +1699,7 @@ onDestroy(() => {
                     <Icon icon="material-symbols:volume-up" class="text-lg" />
                 {/if}
             </button>
-            <div class="flex-1 h-2 bg-(--btn-regular-bg) rounded-full cursor-pointer touch-none transition-opacity duration-300"
-                 class:opacity-50={sharedIsMuted}
-                 class:pointer-events-none={sharedIsMuted}
+            <div class={{ "flex-1 h-2 bg-(--btn-regular-bg) rounded-full cursor-pointer touch-none transition-opacity duration-300": true, "opacity-50": sharedIsMuted, "pointer-events-none": sharedIsMuted }}
                  bind:this={volumeBar}
                  onpointerdown={startVolumeDrag}
                  onkeydown={(e) => {
@@ -1730,14 +1714,10 @@ onDestroy(() => {
                  aria-valuemin="0"
                  aria-valuemax="100"
                  aria-valuenow={sharedVolume * 100}>
-                <div class="h-full bg-(--primary) rounded-full"
-                     class:transition-all={!isVolumeDragging}
-                     class:duration-300={!isVolumeDragging}
-                     class:opacity-50={sharedIsMuted}
+                <div class={{ "h-full bg-(--primary) rounded-full": true, "transition-all": !isVolumeDragging, "duration-300": !isVolumeDragging, "opacity-50": sharedIsMuted }}
                      style="width: {sharedVolume * 100}%"></div>
             </div>
-            <button class="btn-plain w-8 h-8 rounded-lg flex items-center justify-center disabled:cursor-not-allowed disabled:text-40 disabled:hover:bg-transparent disabled:hover:text-40 disabled:hover:dark:text-60"
-                    class:btn-active={showLyrics}
+            <button class={{ "btn-plain w-8 h-8 rounded-lg flex items-center justify-center disabled:cursor-not-allowed disabled:text-40 disabled:hover:bg-transparent disabled:hover:text-40 disabled:hover:dark:text-60": true, "btn-active": showLyrics }}
                     disabled={sharedIsLoading || sharedPlaylist.length === 0}
                     onclick={toggleLyrics}
                     title={lyricsTitle}>
@@ -1749,8 +1729,7 @@ onDestroy(() => {
                     title={downloadTitle}>
                 <Icon icon="material-symbols:cloud-download" class="text-lg" />
             </button>
-            <button class="btn-plain w-8 h-8 rounded-lg flex items-center justify-center disabled:cursor-not-allowed disabled:text-40 disabled:hover:bg-transparent disabled:hover:text-40 disabled:hover:dark:text-60"
-                    class:btn-active={showPlaylist}
+            <button class={{ "btn-plain w-8 h-8 rounded-lg flex items-center justify-center disabled:cursor-not-allowed disabled:text-40 disabled:hover:bg-transparent disabled:hover:text-40 disabled:hover:dark:text-60": true, "btn-active": showPlaylist }}
                     disabled={sharedIsLoading || sharedPlaylist.length === 0}
                     onclick={togglePlaylist}
                     title={playlistTitle}>
@@ -1761,8 +1740,7 @@ onDestroy(() => {
             <div class="playlist-section relative mt-4 overflow-hidden rounded-lg max-h-[240px] bg-(--btn-regular-bg)" transition:slide={{ duration: 300, axis: 'y' }}>
                 <div class="playlist-inline overflow-y-auto hide-scrollbar py-2" style="max-height: 240px;">
                     {#each sharedPlaylist as song, index}
-                        <div class="playlist-item group flex items-center gap-3 px-3 py-2"
-                             class:bg-[var(--btn-plain-bg)]={index === sharedCurrentIndex}
+                        <div class={{ "playlist-item group flex items-center gap-3 px-3 py-2": true, "bg-(--btn-plain-bg)": index === sharedCurrentIndex }}
                              data-current={index === sharedCurrentIndex ? "true" : undefined}
                              onclick={() => playSong(index)}
                              onkeydown={(e) => {
@@ -1789,10 +1767,10 @@ onDestroy(() => {
                                 {/if}
                             </div>
                             <div class="flex-1 min-w-0">
-                                <div class="font-bold truncate text-sm ignore transition-colors duration-300 group-hover:text-(--primary)" class:text-[var(--primary)]={index === sharedCurrentIndex} class:text-90={index !== sharedCurrentIndex} title={song.title}>
+                                <div class={{ "font-bold truncate text-sm ignore transition-colors duration-300 group-hover:text-(--primary)": true, "text-(--primary)": index === sharedCurrentIndex, "text-90": index !== sharedCurrentIndex }} title={song.title}>
                                     {song.title}
                                 </div>
-                                <div class="text-xs truncate ignore transition-colors duration-300 group-hover:text-(--primary)" class:text-[var(--primary)]={index === sharedCurrentIndex} class:text-60={index !== sharedCurrentIndex} title={song.artist}>
+                                <div class={{ "text-xs truncate ignore transition-colors duration-300 group-hover:text-(--primary)": true, "text-(--primary)": index === sharedCurrentIndex, "text-60": index !== sharedCurrentIndex }} title={song.artist}>
                                     {song.artist}
                                 </div>
                             </div>

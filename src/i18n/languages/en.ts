@@ -91,8 +91,8 @@ export const en: Translation = {
 	// Anime Page
 	[Key.animeSubtitle]: "Record my anime journey",
 	[Key.animeStatusWatching]: "Watching",
-	[Key.animeStatusCompleted]: "Completed",
-	[Key.animeStatusPlanned]: "Planned",
+	[Key.animeStatusCompleted]: "Watched",
+	[Key.animeStatusPlanned]: "Plan to Watch",
 	[Key.animeStatusOnHold]: "On Hold",
 	[Key.animeStatusDropped]: "Dropped",
 	[Key.animeFilterAll]: "All",

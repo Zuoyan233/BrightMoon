@@ -91,7 +91,7 @@ export const ru: Translation = {
 	[Key.animeSubtitle]: "Записываю мой путь в мире аниме",
 	[Key.animeStatusWatching]: "Смотрю",
 	[Key.animeStatusCompleted]: "Просмотрено",
-	[Key.animeStatusPlanned]: "Запланировано",
+	[Key.animeStatusPlanned]: "Планирую смотреть",
 	[Key.animeStatusOnHold]: "Отложено",
 	[Key.animeStatusDropped]: "Брошено",
 	[Key.animeFilterAll]: "Все",

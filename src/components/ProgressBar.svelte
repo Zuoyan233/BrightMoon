@@ -58,8 +58,7 @@ $effect(() => {
 {#if visible}
   <div class="progress-bar-container">
     <div
-      class="progress-bar"
-      class:complete={progress >= 1}
+      class={{ "progress-bar": true, complete: progress >= 1 }}
       style="width: {progress * 100}%; --fade-duration: {fadeDuration}ms"
     ></div>
   </div>

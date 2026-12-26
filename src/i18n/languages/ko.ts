@@ -90,8 +90,8 @@ export const ko: Translation = {
 	// 애니메이션 페이지
 	[Key.animeSubtitle]: "나의 애니메이션 여정을 기록합니다",
 	[Key.animeStatusWatching]: "시청 중",
-	[Key.animeStatusCompleted]: "완료",
-	[Key.animeStatusPlanned]: "보고 싶은",
+	[Key.animeStatusCompleted]: "시청 완료",
+	[Key.animeStatusPlanned]: "시청 예정",
 	[Key.animeStatusOnHold]: "보류",
 	[Key.animeStatusDropped]: "시청 중단",
 	[Key.animeFilterAll]: "전체",

@@ -9,14 +9,25 @@ import { getConfigLanguageFromTranslate } from "../../utils/language-utils";
 import { translationManager } from "../../utils/translation-manager";
 
 // 组件属性接口
-export let title: string;
-export let author: string;
-export let description = "";
-export let pubDate: string;
-export let coverImage: string | null = null;
-export let url: string;
-export let siteTitle: string;
-export let avatar: string | null = null;
+let {
+	title,
+	author,
+	description = "",
+	pubDate,
+	coverImage = null,
+	url,
+	siteTitle,
+	avatar = null,
+}: {
+	title: string;
+	author: string;
+	description?: string;
+	pubDate: string;
+	coverImage?: string | null;
+	url: string;
+	siteTitle: string;
+	avatar?: string | null;
+} = $props();
 
 // 常量
 const SCALE = 2;
@@ -26,10 +37,10 @@ const CONTENT_WIDTH = WIDTH - PADDING * 2;
 const FONT_FAMILY = "'Roboto', sans-serif";
 
 // 状态变量
-let showModal = false;
-let posterImage: string | null = null;
-let themeColor = "";
-let copied = false;
+let showModal = $state(false);
+let posterImage = $state<string | null>(null);
+let themeColor = $state("");
+let copied = $state(false);
 let modalElement: HTMLElement;
 let shareRootEl: HTMLElement;
 let unregisterTranslationRenderer = () => {};
@@ -83,13 +94,15 @@ onDestroy(() => {
 });
 
 // 刷新分享海报内容
-$: if (showModal) {
-	void tick().then(() => {
-		if (modalElement) {
-			void translationManager.refresh();
-		}
-	});
-}
+$effect(() => {
+	if (showModal) {
+		void tick().then(() => {
+			if (modalElement) {
+				void translationManager.refresh();
+			}
+		});
+	}
+});
 
 // 加载图片
 async function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -510,12 +523,10 @@ async function copyLink() {
 function portal(node: HTMLElement) {
 	document.body.appendChild(node);
 	modalElement = node;
-	return {
-		destroy() {
-			if (node.parentNode) {
-				node.parentNode.removeChild(node);
-			}
-		},
+	return () => {
+		if (node.parentNode) {
+			node.parentNode.removeChild(node);
+		}
 	};
 }
 </script>
@@ -523,7 +534,7 @@ function portal(node: HTMLElement) {
 <div bind:this={shareRootEl} class="inline-flex items-center gap-3">
   <button 
     class="btn-regular px-6 py-3 rounded-lg inline-flex items-center gap-2"
-    on:click={generatePoster}
+    onclick={generatePoster}
     aria-label="Generate Share Poster"
   >
     <span>{i18n(I18nKey.shareArticle)}</span>
@@ -542,20 +553,17 @@ function portal(node: HTMLElement) {
   <!-- 分享海报弹窗 -->
   <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
   <div 
-    use:portal 
-    class="fixed inset-0 z-9999 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 transition-opacity duration-300 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 modal-show:opacity-100"
-    class:modal-show={false} 
-    on:click={closeModal}
-    on:keydown={(e) => { if (e.key === 'Escape') closeModal(); }}
+    {@attach portal}
+    class={{ "fixed inset-0 z-9999 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 transition-opacity duration-300 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 modal-show:opacity-100": true, "modal-show": false }}
+    onclick={(e) => { if (e.target === e.currentTarget) closeModal(); }}
+    onkeydown={(e) => { if (e.key === 'Escape') closeModal(); }}
     role="dialog"
     tabindex="-1"
   >
 
   <!-- 分享海报弹窗内容 -->
-  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
     <div 
       class="bg-(--float-panel-bg) rounded-2xl max-w-sm w-full max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] opacity-0 scale-95 translate-y-2.5 modal-show:opacity-100 modal-show:scale-100 modal-show:translate-y-0"
-      on:click|stopPropagation
     >
       <div class="p-6 flex justify-center bg-(--btn-regular-bg) min-h-[200px] items-center">
         {#if posterImage}
@@ -576,7 +584,7 @@ function portal(node: HTMLElement) {
       <div class="p-4 border-t border-(--line-divider) bg-(--float-panel-bg) grid grid-cols-2 gap-3">
         <button 
           class="py-3 btn-regular text-(--btn-content) rounded-xl font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-          on:click={copyLink}
+          onclick={copyLink}
         >
           {#if copied}
             <Icon icon="material-symbols:check" width="20" height="20" />
@@ -588,7 +596,7 @@ function portal(node: HTMLElement) {
         </button>
         <button 
           class="py-3 btn-regular text-(--btn-content) rounded-xl font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-          on:click={downloadPoster}
+          onclick={downloadPoster}
           disabled={!posterImage}
         >
           <Icon icon="material-symbols:download" width="20" height="20" />

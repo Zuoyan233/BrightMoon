@@ -76,6 +76,9 @@ export default defineConfig({
 		}),
 		expressiveCode({
 			themes: ["github-light", "github-dark"], // 自定义代码块主题
+			shiki: {
+				langs: [import("shiki/langs/elixir-heex.mjs")], // markdown 内嵌语言 elixir-heex 依赖链
+			},
 			plugins: [
 				pluginCollapsibleSections(), // 自定义可折叠代码块插件
 				pluginLineNumbers(), // 自定义行号插件
