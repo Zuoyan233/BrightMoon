@@ -210,6 +210,7 @@ export const ja: Translation = {
 	[Key.projectsInProgress]: "進行中",
 	[Key.projectsTechStack]: "技術スタック統計",
 	[Key.projectsFeatured]: "注目プロジェクト",
+	[Key.projectsFilterEmpty]: "このカテゴリにはプロジェクトがありません",
 	[Key.projectsPlanned]: "計画中",
 	[Key.projectsDemo]: "ライブデモ",
 	[Key.projectsSource]: "ソースコード",

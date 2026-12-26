@@ -206,6 +206,7 @@ export const zh_CN: Translation = {
 	[Key.projectsInProgress]: "进行中",
 	[Key.projectsTechStack]: "技术栈统计",
 	[Key.projectsFeatured]: "精选项目",
+	[Key.projectsFilterEmpty]: "该分类下暂无项目",
 	[Key.projectsPlanned]: "计划中",
 	[Key.projectsDemo]: "在线演示",
 	[Key.projectsSource]: "源代码",

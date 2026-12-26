@@ -211,6 +211,7 @@ enum I18nKey {
 	projectsInProgress = "projectsInProgress",
 	projectsTechStack = "projectsTechStack",
 	projectsFeatured = "projectsFeatured",
+	projectsFilterEmpty = "projectsFilterEmpty",
 	projectsPlanned = "projectsPlanned",
 	projectsDemo = "projectsDemo",
 	projectsSource = "projectsSource",

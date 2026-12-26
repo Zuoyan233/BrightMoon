@@ -210,6 +210,7 @@ export const de: Translation = {
 	[Key.projectsInProgress]: "In Bearbeitung",
 	[Key.projectsTechStack]: "Technologie-Stack-Statistiken",
 	[Key.projectsFeatured]: "Ausgewählte Projekte",
+	[Key.projectsFilterEmpty]: "Keine Projekte in dieser Kategorie",
 	[Key.projectsPlanned]: "Geplant",
 	[Key.projectsDemo]: "Live-Demo",
 	[Key.projectsSource]: "Quellcode",

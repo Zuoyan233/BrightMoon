@@ -209,6 +209,7 @@ export const ko: Translation = {
 	[Key.projectsInProgress]: "진행 중",
 	[Key.projectsTechStack]: "기술 스택 통계",
 	[Key.projectsFeatured]: "주요 프로젝트",
+	[Key.projectsFilterEmpty]: "이 카테고리에 프로젝트가 없습니다",
 	[Key.projectsPlanned]: "계획됨",
 	[Key.projectsDemo]: "라이브 데모",
 	[Key.projectsSource]: "소스 코드",

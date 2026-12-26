@@ -214,6 +214,7 @@ export const fr: Translation = {
 	[Key.projectsInProgress]: "En cours",
 	[Key.projectsTechStack]: "Statistiques des stacks techniques",
 	[Key.projectsFeatured]: "Projets en vedette",
+	[Key.projectsFilterEmpty]: "Aucun projet dans cette catégorie",
 	[Key.projectsPlanned]: "Planifiés",
 	[Key.projectsDemo]: "Démo en ligne",
 	[Key.projectsSource]: "Code source",

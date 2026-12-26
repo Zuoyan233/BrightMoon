@@ -210,6 +210,7 @@ export const ru: Translation = {
 	[Key.projectsInProgress]: "В процессе",
 	[Key.projectsTechStack]: "Статистика по стекам",
 	[Key.projectsFeatured]: "Избранные проекты",
+	[Key.projectsFilterEmpty]: "В этой категории нет проектов",
 	[Key.projectsPlanned]: "Запланировано",
 	[Key.projectsDemo]: "Демо",
 	[Key.projectsSource]: "Исходный код",

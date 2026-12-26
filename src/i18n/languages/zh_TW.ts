@@ -205,6 +205,7 @@ export const zh_TW: Translation = {
 	[Key.projectsInProgress]: "進行中",
 	[Key.projectsTechStack]: "技術棧統計",
 	[Key.projectsFeatured]: "精選專案",
+	[Key.projectsFilterEmpty]: "該分類下暫無專案",
 	[Key.projectsPlanned]: "計劃中",
 	[Key.projectsDemo]: "線上演示",
 	[Key.projectsSource]: "原始碼",
