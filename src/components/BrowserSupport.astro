@@ -7,18 +7,18 @@ import type { BrowserSupportConfig } from "../types/config";
 
 // 浏览器内核支持组件属性
 interface Props {
-    config?: BrowserSupportConfig;
-    enable?: boolean;
-    logo?: string;
-    minVersions?: BrowserSupportConfig["minVersions"];
+	config?: BrowserSupportConfig;
+	enable?: boolean;
+	logo?: string;
+	minVersions?: BrowserSupportConfig["minVersions"];
 }
 
 // 浏览器内核支持组件属性默认值
 const {
-    config = browserSupportConfig,
-    enable = config.enable,
-    logo = config.logo,
-    minVersions = config.minVersions,
+	config = browserSupportConfig,
+	enable = config.enable,
+	logo = config.logo,
+	minVersions = config.minVersions,
 } = Astro.props;
 
 // 浏览器内核支持组件默认值
@@ -30,33 +30,33 @@ const hint = i18n(I18nKey.browserUnsupportedHint);
 
 // 浏览器内核支持组件浏览器列表
 const browsers = [
-    {
-        name: i18n(I18nKey.browserUnsupportedChrome),
-        icon: "simple-icons:googlechrome",
-        url: "https://www.google.com/chrome/",
-    },
-    {
-        name: i18n(I18nKey.browserUnsupportedEdge),
-        icon: "simple-icons:microsoftedge",
-        url: "https://www.microsoft.com/edge",
-    },
-    {
-        name: i18n(I18nKey.browserUnsupportedFirefox),
-        icon: "simple-icons:firefox",
-        url: "https://www.mozilla.org/firefox/",
-    },
-    {
-        name: i18n(I18nKey.browserUnsupportedSafari),
-        icon: "simple-icons:safari",
-        url: "https://www.apple.com/safari/",
-    },
+	{
+		name: i18n(I18nKey.browserUnsupportedChrome),
+		icon: "simple-icons:googlechrome",
+		url: "https://www.google.com/chrome/",
+	},
+	{
+		name: i18n(I18nKey.browserUnsupportedEdge),
+		icon: "simple-icons:microsoftedge",
+		url: "https://www.microsoft.com/edge",
+	},
+	{
+		name: i18n(I18nKey.browserUnsupportedFirefox),
+		icon: "simple-icons:firefox",
+		url: "https://www.mozilla.org/firefox/",
+	},
+	{
+		name: i18n(I18nKey.browserUnsupportedSafari),
+		icon: "simple-icons:safari",
+		url: "https://www.apple.com/safari/",
+	},
 ];
 
 // 浏览器内核支持组件默认值
 const thresholds = {
-    chrome: minVersions.chrome,
-    firefox: minVersions.firefox,
-    safari: minVersions.safari,
+	chrome: minVersions.chrome,
+	firefox: minVersions.firefox,
+	safari: minVersions.safari,
 };
 ---
 

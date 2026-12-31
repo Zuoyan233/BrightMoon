@@ -9,7 +9,7 @@ BrightMoon は、モダンなミニマリズムと優雅さを兼ね備えた、
 
 [![Node.js >= 24](https://img.shields.io/badge/node.js-%3E%3D24-brightgreen)](https://nodejs.org/)
 [![pnpm >= `12`](https://img.shields.io/badge/pnpm-%3E%3D12-blue)](https://pnpm.io/)
-[![Astro](https://img.shields.io/badge/Astro-7.5.3-orange)](https://astro.build/)
+[![Astro](https://img.shields.io/badge/Astro-7.5.5-orange)](https://astro.build/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-blue)](https://www.typescriptlang.org/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg?logo=apache)](https://opensource.org/licenses/Apache-2.0)
 
@@ -391,7 +391,7 @@ Mizuki のメンテナンスが停止されたため、BrightMoon は現在独�
   - `mode`：`"meting"`（MetingJS API を使用）または `"local"`（ローカル音楽リストを使用）を選択。
   - `meting_api`：MetingJS API のエンドポイントアドレス。
   - `id`：プレイリストまたは楽曲 ID。
-  - `server`：音楽プラットフォーム — `"netease"`（NetEase Cloud Music）、`"tencent"`（QQ Music）、`"kugou"`（Kugou）。
+  - `server`：音楽プラットフォーム — `"netease"`（NetEase Cloud Music）、`"tencent"`（QQ Music）、`"kugou"`（Kugou Music）。
   - `type`：コンテンツタイプ — `"playlist"`、`"song"`、`"album"`、`"artist"`。
   - `localPlaylist`：ローカル音楽リスト（`mode` が `"local"` の場合に有効）。各楽曲に `title`、`artist`、`cover`、`url`、`duration` を設定。
 

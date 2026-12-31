@@ -282,11 +282,20 @@ for (const [lang, tr] of Object.entries(allTranslations)) {
 		syncCopyrightYear();
 	}
 
-	const swup = (window as any).swup;
-	if (swup?.hooks) {
+	const registerCopyrightYearHooks = () => {
+		const swup = (window as any).swup;
+		if (!swup?.hooks) return false;
+		if ((swup as any).__copyrightYearHooked) return true;
+		(swup as any).__copyrightYearHooked = true;
 		swup.hooks.on("page:view", syncCopyrightYear);
 		swup.hooks.on("content:replace", syncCopyrightYear);
-	}
+		return true;
+	};
+
+	registerCopyrightYearHooks();
+	document.addEventListener("swup:enable", () => {
+		if (registerCopyrightYearHooks()) syncCopyrightYear();
+	});
 </script>
 
 <style is:inline>

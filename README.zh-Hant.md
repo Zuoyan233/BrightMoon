@@ -9,7 +9,7 @@ BrightMoon 是一款兼具現代簡約與優雅氣質的獨特二次元美學靜
 
 [![Node.js >= 24](https://img.shields.io/badge/node.js-%3E%3D24-brightgreen)](https://nodejs.org/)
 [![pnpm >= `12`](https://img.shields.io/badge/pnpm-%3E%3D12-blue)](https://pnpm.io/)
-[![Astro](https://img.shields.io/badge/Astro-7.5.3-orange)](https://astro.build/)
+[![Astro](https://img.shields.io/badge/Astro-7.5.5-orange)](https://astro.build/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-blue)](https://www.typescriptlang.org/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg?logo=apache)](https://opensource.org/licenses/Apache-2.0)
 
@@ -391,7 +391,7 @@ BrightMoon 是一款兼具現代簡約與優雅氣質的獨特二次元美學靜
   - `mode`：選擇 `"meting"`（使用 MetingJS API）或 `"local"`（使用本地音樂列表）。
   - `meting_api`：MetingJS API 接口地址。
   - `id`：歌單或單曲 ID。
-  - `server`：音樂平台 — `"netease"` 網易雲音樂、`"tencent"` QQ音樂、`"kugou"` 酷狗。
+  - `server`：音樂平台 — `"netease"` 網易雲音樂、`"tencent"` QQ音樂、`"kugou"` 酷狗音樂。
   - `type`：內容類型 — `"playlist"` 歌單、`"song"` 單曲、`"album"` 專輯、`"artist"` 歌手。
   - `localPlaylist`：本地音樂列表（`mode` 為 `"local"` 時生效），為每首歌曲配置 `title`、`artist`、`cover`、`url`、`duration`。
 
